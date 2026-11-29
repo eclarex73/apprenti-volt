@@ -1,0 +1,28 @@
+      <button type="button" id="dfMenu" style="width:100%">Retour au menu principal</button></div>`;
+    $("dfCours").addEventListener("click",()=>openCours(nc.T.id));
+    $("dfMenu").addEventListener("click",()=>show("home"));
+    $("dfBody").querySelectorAll('[data-goto="rewards"]').forEach(b=>b.addEventListener("click",()=>show("rewards")));
+  }
+  function renderLois(){const nb=noteBook(),n=LOIS.filter(T=>tres[T.id]).length,nx=LOIS.find(T=>!tres[T.id]);
+    $("loisSpecs").innerHTML=`<span class="spec">${LOIS.length} cours et ${LOIS.length} tests</span><span class="spec">Moyenne ${fmtN(nb.loi.avg)}/20</span><span class="spec">🧮 Calculette autorisée</span>`;
+    const card=(go,ico,t,sub,cls)=>`<button type="button" class="m-card ${cls}" data-go="${go}">${ico}<span>${t}<small>${sub}</small></span></button>`;
+    $("loisGo").dataset.go="k-"+(nx||LOIS[0]).id;$("loisGo").textContent=nx?`${n?"Continuer":"Commencer"} : cours ${LOIS.indexOf(nx)+1} · ${nx.title} →`:"Tout est passé ! Revoir le cours 1 →";
+    $("loisCount").textContent=`· ${LOIS.length}`;$("loisTestCount").textContent=`· ${n} sur ${LOIS.length} passés`;
+    $("loisCours").innerHTML=LOIS.map((T,i)=>card("k-"+T.id,ICON.book,`Cours ${i+1} · ${T.title}`,T.sub,"")).join("");
+    $("loisTests").innerHTML=LOIS.map((T,i)=>{const r=tres[T.id],left=coolLeft(T.id),q=T.qs.length,ts=testState(T);
+      return card("t-"+T.id,ts.ico,`Test ${i+1} · ${T.title}`,left?`Refaisable dans ${fmtLeft(left)} · ${fmtN(r.best/q*20)}/20`:r?`Meilleure note : ${fmtN(r.best/q*20)}/20`:`${q} questions`,ts.cls)}).join("")}
+  $("loisView").addEventListener("click",e=>{const b=e.target.closest("button[data-go]");if(!b)return;const g=b.dataset.go;if(g.startsWith("t-"))openTest(g.slice(2));else if(g.startsWith("k-"))openCours(g.slice(2))});
+  /* ---------- menu principal ---------- */
+  const IND_TITLES=["Commander un contacteur","Marche / arrêt avec auto-maintien","Démarrage direct avec voyants","Protéger le moteur","Inversion du sens de rotation","Commande depuis 2 endroits","Fins de course","Démarrage étoile-triangle"];
+  let parc=store.get("av-parc")==="ind"?"ind":"bat";
+  function renderMenu(){
+    $("menuBat").hidden=parc!=="bat";$("menuInd").hidden=parc!=="ind";
+    $("parcBat").setAttribute("aria-selected",parc==="bat");$("parcInd").setAttribute("aria-selected",parc==="ind");
+    {const iu=indUpTo(),card=(go,ico,t,sub,cls,open)=>open?`<button type="button" class="m-card ${cls}" data-go="${go}">${ico}<span>${t}<small>${sub}</small></span></button>`:`<span class="m-card" role="button" aria-disabled="true">${ICON.lock}<span>${t}<small>${sub}</small></span></span>`;
+      const nx=indNext();$("menuGoInd").dataset.go="i"+nx;$("menuGoInd").textContent=`${indDone.size?"Continuer":"Commencer"} : niveau ${nx+1} · ${IND_LEVELS[nx].title} →`;
+      $("menuCountInd").textContent=`· ${indDone.size} sur ${IND_TITLES.length}`;
+      $("menuLeconsInd").innerHTML=IND_TESTS.map((T,i)=>card("k-"+T.id,ICON.book,`Cours ${i+1} · ${T.title}`,T.sub,"",true)).join("");
+      $("menuCoursInd").innerHTML=IND_TESTS.map((T,i)=>{const r=tres[T.id],left=coolLeft(T.id),n=T.qs.length;
+        const ts=testState(T);return card("t-"+T.id,ts.ico,`Test ${i+1} · ${T.title}`,left?`Refaisable dans ${fmtLeft(left)} · ${r.best}/${n}`:r?`Meilleur score : ${r.best}/${n}`:`${n} questions`,ts.cls,true)}).join("");
+      $("menuTestCountInd").textContent=`· ${IND_TESTS.filter(T=>tres[T.id]).length} sur ${IND_TESTS.length} passés`;
+      $("menuLevelsInd").innerHTML=IND_TITLES.map((t,i)=>{const built=i<IND_LEVELS.length,d=indDone.has(i),o=built&&i<=iu;return built?card("i"+i,d?ICON.check:ICON.bolt,`I${i+1} · ${t}`,d?"Réussi":o?"À faire":"Verrouillé",d?"done":o?"next":"",o):`<span class="m-card soon">${ICON.bolt}<span>I${i+1} · ${t}<small>En construction</small></span></span>`}).join("")}

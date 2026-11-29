@@ -1,0 +1,49 @@
+    if(LV.ind){buildTermsInd(add);
+      LV.dev.forEach(d=>{if(IND2[d.kind])buildDevInd(d,add);else WL(d.kind).forEach(([k,lab],i)=>{add(d.id+"."+k,d.px+27+DX(d.kind)*i,d.py+90,lab,18,`borne ${lab} de « ${d.name} »`);TERMS[d.id+"."+k].tbt=true})});
+      LV.lamps.forEach(l=>buildMotorTerms(l,add));return}
+    add("L",45,135,"L",27,"borne L du tableau");
+    add("N",99,135,"N",27,"borne N du tableau");
+    add("PE",153,135,"⏚",27,"borne de terre du tableau");
+    if(LV.table.mod){const m=MOD[LV.table.mod];m.t.forEach(([k,lab],i)=>add(m.pfx+"."+k,(m.x0||207)+(m.dx||36)*i,135,lab,27,`borne ${lab} ${m.pfx==="h"?"de l'horloge":m.pfx==="k"?"du crépusculaire":m.pfx==="t"?"du télérupteur":"de la "+m.name.toLowerCase()}`))}
+    LV.dev.forEach(d=>WL(d.kind).forEach(([k,lab],i)=>{add(d.id+"."+k,d.px+27+DX(d.kind)*i,d.py+90,lab,18,`borne ${lab} de « ${d.name} »`);
+      if(TBT_KINDS.includes(d.kind)||d.tbt||(TBT_CARD[d.id]&&TBT_CARD[d.id].includes(k)))TERMS[d.id+"."+k].tbt=true}));
+    LV.lamps.forEach(l=>{if(l.kind==="motor")[["U","↑"],["D","↓"],["N","N"],["PE","⏚"]].forEach(([k,lab],i)=>add(l.id+"."+k,l.cx-54+36*i,l.ty,lab,18,`borne ${lab} de « ${l.name} »`));
+      else [["L","L"],["N","N"],["PE","⏚"]].forEach(([k,lab],i)=>add(l.id+"."+k,l.cx-36+36*i,l.ty,lab,18,`borne ${lab} de « ${l.name} »`))});
+  }
+  function buildVars(){
+    vars=[];if(LV.ind)return;
+    LV.dev.forEach(d=>{if(["cell","m24","feu","ctx","crx","carte","carg"].includes(d.kind))return;
+      if(d.kind==="vr"){vars.push({k:d.id+"#u",name:`« ${d.name} » (montée)`,grp:d.id},{k:d.id+"#d",name:`« ${d.name} » (descente)`,grp:d.id});return}
+      if(d.kind==="dbl"){vars.push({k:d.id+"#1",name:`« ${d.name} » (touche 1)`},{k:d.id+"#2",name:`« ${d.name} » (touche 2)`})}else vars.push({k:d.id,name:`« ${d.name} »`})});
+    if(LV.table.mod==="tele")vars.push({k:"tele",name:"le contact du télérupteur"});
+    if(LV.table.mod==="minu")vars.push({k:"minu",name:"la minuterie"});
+    if(LV.table.mod==="clock")vars.push({k:"clk",name:"le contact de l'horloge"});
+    if(LV.table.mod==="dusk")vars.push({k:"nuit",name:"la tombée de la nuit"});
+    if(LV.dev.some(d=>d.kind==="carg"))vars.push({k:"court",name:"l'éclairage de courtoisie"});
+  }
+  function fnVars(F){
+    const ds=[].concat(F.dev);let ks=[];
+    ds.forEach(id=>{const d=LV.dev.find(x=>x.id===id);ks=ks.concat(d.kind==="dbl"?[id+"#1",id+"#2"]:d.kind==="vr"?[id+"#u",id+"#d"]:[id])});
+    if(F.type==="garage")ks.push("court");
+    if(F.type==="tele")ks.push("tele");if(F.type==="minu")ks.push("minu");if(F.type==="clock")ks.push("clk");if(F.type==="dusk")ks.push("nuit");
+    return ks;
+  }
+
+  /* ---------- obstacles & routage à 90° ---------- */
+  const G=9,M=9,DIRS=[[1,0],[0,1],[-1,0],[0,-1]];
+  const ci=(x,y)=>y*W1+x;
+  function block(x1,y1,x2,y2){
+    for(let gy=Math.max(0,Math.ceil(y1/G));gy<=Math.min(ROWS,Math.floor(y2/G));gy++)
+      for(let gx=Math.max(0,Math.ceil(x1/G));gx<=Math.min(COLS,Math.floor(x2/G));gx++)blocked[ci(gx,gy)]=1;
+  }
+  function buildObstacles(){
+    ROWS=LV.H/G;blocked=new Uint8Array(W1*(ROWS+1));
+    block(18-M,18-M,18+LV.table.w+M,152+M);
+    LV.dev.forEach(d=>{const w=wallW(WALL[d.kind].length,DX(d.kind));block(d.px-M,IND2[d.kind]?d.py-29:d.py-24,d.px+w+M,d.py+70+M)});
+    LV.lamps.forEach(l=>{block(l.cx-36-M,l.ty-150-M,l.cx+36+M,l.ty-78);block(l.cx-60-M,l.ty-78,l.cx+60+M,l.ty-18+M);block(l.cx-54,l.ty-176,l.cx+54,l.ty-154)});
+    for(const id in TERMS){const t=TERMS[id];block(t.x-M,t.y-M,t.x+M,t.y+M);if(t.up)block(t.x,t.y-t.stub,t.x,t.y);else block(t.x,t.y,t.x,t.y+t.stub)}
+  }
+  const stubStart=id=>{const t=TERMS[id];return[t.x/G,(t.up?t.y-t.stub:t.y+t.stub)/G]};
+  // O.h / O.v : occupation des nœuds de la grille par des fils horizontaux / verticaux
+  function route(a,b,O){
+    const[sx,sy]=stubStart(a),[gx,gy]=stubStart(b);

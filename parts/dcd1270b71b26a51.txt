@@ -1,0 +1,54 @@
+    const f=x=>p[x]===x?x:(p[x]=f(p[x]));const u=(a,b)=>{if(TERMS[a]&&TERMS[b])p[f(a)]=f(b)};
+    wires.forEach(w=>{if(conducts(w)){u(w.a,w.b);if(w.pinch)u(w.a,w.pinch)}});
+    LV.dev.forEach(d=>{const i=d.id,c=(a,b)=>u(i+"."+a,i+"."+b);
+      if(d.kind==="km"){if(S[i]){c("1","2");c("3","4");c("5","6");c("13","14")}else c("21","22")}
+      if(d.kind==="rt"){c("1","2");c("3","4");c("5","6");if(S[i+"#trip"])c("97","98");else c("95","96")}
+      if(d.kind==="qm"&&S[i]){c("1","2");c("3","4");c("5","6")}
+      if(d.kind==="kt"){if(S[i+"#done"])c("15","18");else c("15","16")}
+      if(d.kind==="bpm"&&S[i])c("13","14");
+      if((d.kind==="bpa"||d.kind==="fdc")&&!S[i])c("11","12");
+    });
+    return f;
+  }
+  function indSim(S){
+    const f=indUnion(S),L=[f("L1"),f("L2"),f("L3")],PE=f("PE"),A=f("T24"),Z=f("T0");
+    const r={f,short:L[0]===L[1]||L[1]===L[2]||L[0]===L[2],earth:L.includes(PE),c24:A===Z||A===PE,coil:{},voy:{}};
+    r.mix=Object.keys(TERMS).some(id=>TERMS[id].pow&&(f(id)===A||f(id)===Z))||L.includes(A)||L.includes(Z);
+    const p1=f("P1"),p2=f("P2");r.tOn=p1!==p2&&L.includes(p1)&&L.includes(p2);
+    const fed=(x,y)=>r.tOn&&A!==Z&&((f(x)===A&&f(y)===Z)||(f(x)===Z&&f(y)===A));
+    LV.dev.forEach(d=>{if(d.kind==="km"||d.kind==="kt")r.coil[d.id]=fed(d.id+".A1",d.id+".A2");if(d.kind==="voy")r.voy[d.id]=fed(d.id+".X1",d.id+".X2")});
+    r.lamps=LV.lamps.map(l=>{
+      const ph=["U1","V1","W1"].map(k=>L.indexOf(f(l.id+"."+k)));
+      const distinct=new Set(ph.filter(x=>x>=0));
+      const run=distinct.size===3&&!r.short;
+      let dir=0;if(run){const inv=(ph[0]>ph[1])+(ph[0]>ph[2])+(ph[1]>ph[2]);dir=inv%2?-1:1}
+      if(l.six){const n=k=>f(l.id+"."+k),star=run&&n("U2")===n("V2")&&n("V2")===n("W2")&&!L.includes(n("U2")),
+          delta=run&&n("W2")===n("U1")&&n("U2")===n("V1")&&n("V2")===n("W1");
+        const live2=["U2","V2","W2"].some(k=>L.includes(n(k)));
+        return{lit:star||delta,mode:star?"étoile":delta?"triangle":null,dir:(star||delta)?dir:0,mono:distinct.size===2,live:distinct.size>0||live2,earthOk:n("PE")===PE,inv:false}}
+      return{lit:run,dir,mono:distinct.size===2,live:distinct.size>0,earthOk:f(l.id+".PE")===PE,inv:false}});
+    return r;
+  }
+  // on laisse les contacteurs coller ou retomber jusqu'à un état stable (auto-maintien, verrouillages)
+  function settle(S0){
+    let S=Object.assign({},S0);const kms=LV.dev.filter(d=>d.kind==="km").map(d=>d.id);
+    for(let it=0;it<10;it++){
+      const r=indSim(S);if(r.c24||r.mix)return{S,osc:false};
+      let ch=false;const N=Object.assign({},S);
+      kms.forEach(k=>{const v=r.coil[k]?1:0;if((S[k]?1:0)!==v){N[k]=v;ch=true}});
+      // le relais temporisé retombe dès que sa bobine n'est plus alimentée
+      LV.dev.forEach(d=>{if(d.kind==="kt"&&!r.coil[d.id]&&N[d.id+"#done"]){N[d.id+"#done"]=0;ch=true}});
+      if(!ch)return{S,osc:false};S=N;
+    }
+    return{S,osc:true};
+  }
+  function indStep(){
+    tripMsg="";
+    if(power){
+      const{S,osc}=settle(liveState());
+      LV.dev.forEach(d=>{if(d.kind==="km")st[d.id]=S[d.id]?1:0});
+      const r=indSim(st);
+      if(r.short){power=false;tripMsg="Court-circuit entre phases : le sectionneur Q0 a déclenché !"}
+      else if(r.earth){power=false;tripMsg="Défaut à la terre : la protection a déclenché !"}
+      else if(r.mix){power=false;tripMsg="Danger : du 400 V sur la commande 24 V !"}
+      else if(r.c24){power=false;tripMsg="Court-circuit sur le 24 V : le fusible du transfo a fondu !"}

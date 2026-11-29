@@ -1,0 +1,53 @@
+  QUIZ.forEach((item,qi)=>{
+    const d=document.createElement("div");d.className="q";
+    d.innerHTML=`<h3>${qi+1}. ${item.q}</h3><div class="opts">${item.o.map((o,oi)=>`<button type="button" class="opt" data-q="${qi}" data-o="${oi}" aria-pressed="false">${o}</button>`).join("")}</div><p class="qfb" hidden></p>${EXPL("<b>Piste :</b> "+item.aide)}`;
+    d.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{
+      const oi=+b.dataset.o;answers[qi]=oi;
+      d.querySelectorAll(".opt").forEach(x=>{x.setAttribute("aria-pressed",x===b);x.classList.remove("right","wrong")});
+      const ok=oi===item.a;b.classList.add(ok?"right":"wrong");
+      const f=d.querySelector(".qfb");f.hidden=false;f.className="qfb "+(ok?"right":"wrong");f.textContent=item.why[oi];
+      const all=answers.every((x,i)=>x===QUIZ[i].a);
+      /* ancien quiz intégré au cours : remplacé par le test 1 */
+    }));
+    $("quiz").appendChild(d);
+  });
+  $("finishCourse").disabled=false;
+  $("finishCourse").addEventListener("click",()=>{
+    const first=!course1Done;course1Done=true;store.set("av-c1","1");
+    renderPath();show("calc");
+  });
+  $("goLevel").addEventListener("click",()=>{$("unlock").hidden=true;show("calc")});
+
+  /* =====================================================================
+     PARCOURS CALCULS
+     ===================================================================== */
+  const CALC=[
+    {title:"La loi d'Ohm",f:"U = R × I",text:"<p><b>U</b> : la tension, en volts (V). <b>R</b> : la résistance, en ohms (Ω). <b>I</b> : l'intensité, en ampères (A). On en tire <b>I = U ÷ R</b> et <b>R = U ÷ I</b>.</p>",
+     ex:[{q:"La résistance d'un chauffe-eau fait 24 Ω, sous 230 V. Quelle intensité la traverse ?",ans:9.58,tol:.15,unit:"A",why:"I = U ÷ R = 230 ÷ 24 ≈ 9,6 A.",hint:"Utilise I = U ÷ R.",ex:"On connaît la tension (U, en volts) et la résistance (R, en ohms). La loi d'Ohm U = R × I se retourne en <b>I = U ÷ R</b>. Divise donc les 230 V par les 24 Ω : le résultat est en ampères."}]},
+    {title:"La puissance",f:"P = U × I",text:"<p><b>P</b> : la puissance, en watts (W). On en tire <b>I = P ÷ U</b>. Exemple : un appareil de 2 300 W sous 230 V consomme 10 A.</p>",
+     ex:[{q:"Un radiateur de 2 000 W est branché en 230 V. Quelle intensité consomme-t-il ?",ans:8.7,tol:.1,unit:"A",why:"I = P ÷ U = 2 000 ÷ 230 ≈ 8,7 A.",hint:"Utilise I = P ÷ U.",ex:"On connaît la puissance (P, en watts) et la tension (U). De P = U × I, on tire <b>I = P ÷ U</b>. Divise les 2 000 W par les 230 V : le résultat est en ampères."}]},
+    {title:"L'énergie consommée",f:"E = P × t",text:"<p><b>E</b> : l'énergie, en kilowattheures (kWh). <b>P</b> en kilowatts (2 000 W = 2 kW), <b>t</b> en heures. Le coût, c'est l'énergie multipliée par le prix du kWh.</p>",
+     ex:[{q:"Ce radiateur de 2 000 W chauffe pendant 5 heures. Combien de kWh consomme-t-il ?",ans:10,tol:.05,unit:"kWh",why:"E = 2 kW × 5 h = 10 kWh.",hint:"Passe d'abord les watts en kilowatts : 2 000 W = 2 kW.",ex:"L'énergie, c'est la puissance multipliée par le temps : <b>E = P × t</b>. Pour avoir des kWh, la puissance doit être en <b>kilowatts</b> (divise les watts par 1 000) et le temps en <b>heures</b>."},
+         {q:"À 0,25 € le kWh, combien coûtent ces 5 heures de chauffage ?",ans:2.5,tol:.02,unit:"€",why:"10 kWh × 0,25 € = 2,50 €.",hint:"Coût = énergie × prix du kWh.",ex:"Le fournisseur fait payer chaque kWh. <b>Coût = énergie (kWh) × prix d'un kWh (€)</b>. Reprends les kWh de la question d'avant et multiplie par 0,25 €."}]},
+    {title:"Choisir le disjoncteur",f:"I appareil ≤ calibre",text:"<p>On calcule l'intensité de l'appareil, puis on prend le <b>calibre juste au-dessus</b>, adapté à la section du câble. Calibres courants : 10, 16, 20, 25, 32, 40 A.</p>",
+     ex:[{q:"Une plaque de cuisson de 7 000 W en 230 V. Quel disjoncteur ?",o:["20 A","32 A","40 A"],a:1,why:"I = 7 000 ÷ 230 ≈ 30,4 A. Le calibre juste au-dessus est 32 A, avec un câble de 6 mm².",hint:"Calcule d'abord I = P ÷ U.",ex:"1) Calcule l'intensité de l'appareil avec <b>I = P ÷ U</b>. 2) Prends le <b>calibre de disjoncteur juste au-dessus</b> de ce résultat parmi les calibres courants (10, 16, 20, 25, 32, 40 A). 3) Vérifie que la section du câble va avec ce calibre."}]},
+    {title:"Choisir la section",f:"Section ↔ calibre",text:"<p>Repères NF C 15-100 : <b>1,5 mm²</b> avec 10 ou 16 A (éclairage : 10 A pour un petit circuit), avec 16 A pour des prises, <b>2,5 mm²</b> avec 20 A (prises en 20 A, chauffe-eau, lave-linge), <b>6 mm²</b> avec 32 A (plaque de cuisson). Ces valeurs viennent du fichier des normes et seront vérifiées à chaque mise à jour.</p>",
+     ex:[{q:"Circuit de prises protégé par un disjoncteur 20 A : quelle section ?",o:["1,5 mm²","2,5 mm²","6 mm²"],a:1,why:"20 A va avec 2,5 mm². En 1,5 mm², le câble chaufferait avant que le disjoncteur coupe.",hint:"Regarde les repères au-dessus.",ex:"Le disjoncteur protège le câble : à chaque calibre sa section minimum. Repères : <b>16 A → 1,5 mm²</b>, <b>20 A → 2,5 mm²</b>, <b>32 A → 6 mm²</b>. Cherche la ligne du 20 A."},
+         {q:"Circuit d'éclairage : quelle section ?",o:["1,5 mm²","2,5 mm²","6 mm²"],a:0,why:"L'éclairage se câble en 1,5 mm², protégé en 10 A (petit circuit) ou 16 A au maximum.",hint:"Regarde les repères au-dessus.",ex:"L'éclairage consomme peu et se protège en 16 A (ou 10 A). Repères : <b>16 A → 1,5 mm²</b>, 20 A → 2,5 mm², 32 A → 6 mm²."}]},
+    {title:"La chute de tension",f:"ΔU = 2 × ρ × L × I ÷ S",text:"<p><b>ρ</b> (rhô) du cuivre ≈ 0,0225 Ω·mm²/m. <b>L</b> : la longueur du câble en mètres. <b>I</b> : l'intensité. <b>S</b> : la section en mm². Le « 2 », c'est l'aller et le retour. Repères : 3 % maximum pour l'éclairage, 5 % pour les autres circuits.</p>",
+     ex:[{q:"Un abri de jardin à 30 m, 16 A, câble de 2,5 mm². Quelle chute de tension en volts ?",ans:8.64,tol:.15,unit:"V",why:"ΔU = 2 × 0,0225 × 30 × 16 ÷ 2,5 ≈ 8,6 V, soit 3,8 % de 230 V : bon pour des prises (5 %), trop pour de l'éclairage (3 %).",hint:"Multiplie 2 × 0,0225 × 30 × 16, puis divise par 2,5.",ex:"Formule simplifiée en monophasé, câble cuivre : <b>ΔU = 2 × ρ × L × I ÷ S</b>. Le 2, c'est l'aller et le retour ; ρ = 0,0225 (cuivre) ; L = longueur en mètres ; I = intensité en ampères ; S = section en mm². Remplace et calcule : le résultat est en volts."},
+         {q:"Avec cette chute de 3,8 %, peut-on y alimenter de l'éclairage ?",o:["Oui","Non"],a:1,why:"Non : l'éclairage est limité à 3 %. Il faut passer en 4 mm² ou réduire la longueur.",hint:"Compare avec les repères 3 % et 5 %.",ex:"Limites de chute de tension en habitation : <b>3 % pour l'éclairage</b>, <b>5 % pour les autres usages</b>. Compare le pourcentage trouvé à la limite de l'éclairage."}]}
+  ];
+  let calcDone=store.get("av-calc")==="1";
+  const calcState=CALC.flatMap(n=>n.ex).map(()=>calcDone);
+  /* ---------- calculette ---------- */
+  (function calculette(){
+    const KEYS=[["C","fn","Effacer tout"],["⌫","fn","Effacer le dernier"],["x²","fn","Au carré"],["√","fn","Racine carrée"],
+      ["(","op"],[")","op"],["1/x","fn","Inverse, un divisé par"],["÷","op","Diviser"],
+      ["7"],["8"],["9"],["×","op","Multiplier"],["4"],["5"],["6"],["−","op","Moins"],["1"],["2"],["3"],["+","op","Plus"],
+      ["0"],[",","","Virgule"],["Ans","fn","Dernier résultat"],["=","eq","Égal"]];
+    $("cpKeys").innerHTML=KEYS.map(([k,c,l])=>`<button type="button" class="${c||""}" data-k="${k}"${l?` aria-label="${l}"`:""}>${k}</button>`).join("");
+    let expr="",ans=0,justDone=false,lastInput=null;
+    const fmt=v=>{if(!isFinite(v))return"Erreur";const r=Math.round(v*1e6)/1e6;return r.toLocaleString("fr-FR",{maximumFractionDigits:6})};
+    function evaluate(e){
+      // on n'autorise que des chiffres et des opérateurs : pas de code

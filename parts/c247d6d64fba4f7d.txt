@@ -1,0 +1,42 @@
+      let j=e.replace(/×/g,"*").replace(/÷/g,"/").replace(/−/g,"-").replace(/,/g,".").replace(/Ans/g,"("+ans+")").replace(/√/g,"Math.sqrt").replace(/²/g,"**2");
+      if(!/^[0-9+\-*/().\s]*$/.test(j.replace(/Math\.sqrt/g,"")))return NaN;
+      j=j.replace(/\)\s*\(/g,")*(").replace(/(\d)\s*\(/g,"$1*(").replace(/(\d)\s*Math/g,"$1*Math");
+      const open=(j.match(/\(/g)||[]).length-(j.match(/\)/g)||[]).length;if(open>0)j+=")".repeat(open);
+      try{return Function('"use strict";return ('+j+')')()}catch(err){return NaN}
+    }
+    const show=()=>{$("cpExpr").textContent=justDone?expr+" =":(expr||" ");$("cpVal").textContent=justDone?fmt(ans):(expr?(()=>{const v=evaluate(expr);return isNaN(v)?"…":fmt(v)})():"0")};
+    $("cpKeys").addEventListener("click",e=>{const b=e.target.closest("[data-k]");if(!b)return;const k=b.dataset.k;
+      if(k==="C"){expr="";justDone=false}
+      else if(k==="⌫"){if(justDone){justDone=false}else expr=expr.endsWith("Ans")?expr.slice(0,-3):expr.endsWith("√(")?expr.slice(0,-2):expr.slice(0,-1)}
+      else if(k==="="){const v=evaluate(expr);if(expr&&!isNaN(v)&&isFinite(v)){ans=v;justDone=true}else{$("cpVal").textContent="Erreur";return}}
+      else if(k==="1/x"){expr=justDone?"1÷Ans":expr?"1÷("+expr+")":"1÷";justDone=false}
+      else{
+        const op="+−×÷".includes(k)||k==="x²";
+        if(justDone){expr=op?(lastInput?fmt(ans).replace(/\u202f|\s/g,""):"Ans"):"";justDone=false}
+        expr+=k==="x²"?"²":k==="√"?"√(":k;
+      }
+      sync();show()});
+    // la case à remplir EST l'écran de la calculette : le calcul s'écrit dedans, « = » y met le résultat
+    const sync=()=>{if(lastInput)lastInput.value=justDone?fmt(ans).replace(/\u202f|\s/g,""):expr};
+    window.__calcEval=v=>{v=String(v).trim();if(/^[-−]?[\d\s.,]+$/.test(v))return parseFloat(v.replace(/[−]/,"-").replace(/\s/g,"").replace(",","."));return evaluate(v)};
+    document.addEventListener("input",e=>{if(e.target===lastInput){expr=lastInput.value;justDone=false;show()}});
+    const toggle=o=>{$("calcPad").hidden=!o;document.querySelectorAll("#calcView,#devisView,#testView").forEach(v=>v.style.paddingBottom=o?"440px":"");$("calcFab").hidden=o;$("calcFab").setAttribute("aria-expanded",o)};
+    // toucher une case à remplir ouvre la calculette (elle remplace le clavier du téléphone)
+    document.addEventListener("focusin",e=>{if(!(e.target.matches&&e.target.matches("#calc input, #devis .dv-tot input, #tvQuiz input")))return;
+      if(lastInput!==e.target){lastInput=e.target;expr=lastInput.value;justDone=false;show()}toggle(true);
+      requestAnimationFrame(()=>{const padTop=$("calcPad").getBoundingClientRect().top,r=(lastInput.closest(".ex")||lastInput).getBoundingClientRect();
+        if(r.bottom>padTop-8)window.scrollBy({top:r.bottom-padTop+16,behavior:"smooth"});else if(r.top<8)window.scrollBy({top:r.top-16,behavior:"smooth"})})});
+    $("calcFab").addEventListener("click",()=>toggle(true));$("cpClose").addEventListener("click",()=>toggle(false));
+    show();
+  })();
+  (function buildCalc(){
+    let k=0;
+    $("calc").innerHTML=CALC.map((n,ni)=>`<div class="notion"><h3>${ni+1}. ${n.title}</h3><div class="formula">${n.f}</div>${n.text}${[].map(ex=>{const id=k++;
+      return `<div class="ex${calcDone?" solved":""}" data-ex="${id}"><span class="qtext">${ex.q}</span>${ex.o?`<div class="opts">${ex.o.map((o,oi)=>`<button type="button" class="opt" data-o="${oi}" aria-pressed="false">${o}</button>`).join("")}</div>`:`<div class="ex-row"><input id="calc-${id}" inputmode="none" autocomplete="off" placeholder="Calcule ici" aria-label="Ta réponse en ${ex.unit}, tu peux y taper un calcul"><span class="unit">${ex.unit}</span><button type="button" class="check">Vérifier</button></div>`}<p class="qfb" hidden></p>${EXPL("<b>Méthode :</b> "+(ex.ex||ex.hint))}</div>`}).join("")}</div>`).join("");
+    const flat=CALC.flatMap(n=>n.ex);
+    const answer=(id,ok,el)=>{const ex=flat[id],f=el.querySelector(".qfb");f.hidden=false;f.className="qfb "+(ok?"right":"wrong");f.textContent=ok?"Juste ! "+ex.why:"Pas tout à fait. "+ex.hint;
+      if(ok){calcState[id]=true;el.classList.add("solved")}
+      if(false){calcDone=true;store.set("av-calc","1");renderTop();$("calcDone").hidden=false;renderPath()}};
+    $("calc").querySelectorAll(".ex").forEach(el=>{
+      const id=+el.dataset.ex,ex=flat[id];
+      if(ex.o)el.querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{el.querySelectorAll(".opt").forEach(x=>{x.setAttribute("aria-pressed",x===b);x.classList.remove("right","wrong")});const ok=+b.dataset.o===ex.a;b.classList.add(ok?"right":"wrong");answer(id,ok,el)}));

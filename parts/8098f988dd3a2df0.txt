@@ -1,0 +1,51 @@
+    const out=[];
+    sc.ref.forEach((w,i)=>{if(w[1].endsWith("PE")||w[2].endsWith("PE"))return;out.push({type:"cut",w:i},{type:"loose",w:i,at:w[1]},{type:"loose",w:i,at:w[2]});
+      // fil pincé (agrafe, vis de boîte…) qui touche le neutre ou la terre
+      if(w[0]!=="bleu")out.push({type:"pinch",w:i,to:"N"},{type:"pinch",w:i,to:"PE"})});
+    sc.lamps.forEach(l=>{if(!l.kind)out.push({type:"bulb",lamp:l.id})});
+    vars.forEach(v=>{if(!["tele","minu","clk","nuit","court"].includes(v.k))out.push({type:"hs",key:v.k})});
+    // erreur de câblage d'un collègue : deux fils inversés sur le même appareil
+    sc.ref.forEach((a,i)=>sc.ref.forEach((b,j)=>{if(j<=i)return;
+      for(const ea of [1,2])for(const eb of [1,2]){const ta=a[ea],tb=b[eb];
+        if(ta!==tb&&devOf(ta)===devOf(tb)&&TERMS[ta]&&a[0]!=="vj"&&b[0]!=="vj"&&!["L","N","PE"].includes(ta)&&!["L","N","PE"].includes(tb))out.push({type:"swap",w:i,ea,w2:j,eb})}}));
+    return out;
+  }
+  function applyFault(F){
+    if(F.type==="cut")wires[F.w].broken=true;
+    if(F.type==="loose")wires[F.w].loose=F.at;
+    if(F.type==="bulb")blown.add(F.lamp);
+    if(F.type==="hs")hs.add(F.key);
+    if(F.type==="pinch")wires[F.w].pinch=F.to;
+    if(F.type==="swap"){const A=wires[F.w],B=wires[F.w2],ka=F.ea===1?"a":"b",kb=F.eb===1?"a":"b",t=A[ka];A[ka]=B[kb];B[kb]=t}
+  }
+  // la panne doit se voir : fonction en défaut, disjoncteur ou différentiel qui saute, ou lampe qui reste sous tension
+  function faultVisible(){
+    if(functional())return true;
+    const all=combos();
+    return all.some(S=>{const r=sim(S);return r.short||r.earth||r.lamps.some(l=>l.inv)});
+  }
+  const DEP_TYPES={cut:"fil coupé",loose:"borne desserrée",bulb:"ampoule grillée",hs:"appareil HS",pinch:"fil pincé",swap:"erreur de câblage"};
+  function pickFault(sc){
+    const valid=candidates(sc).filter(c=>{loadRef(sc);blown=new Set();hs=new Set();applyFault(c);return faultVisible()});
+    const hist=(store.get("av-dephist")||"").split(",").filter(Boolean);
+    const types=[...new Set(valid.map(c=>c.type))];
+    // on évite les types de panne des dernières fois
+    const fresh=types.filter(t=>!hist.includes(t));
+    const t=pick(fresh.length?fresh:types.filter(x=>x!==hist[0]).length?types.filter(x=>x!==hist[0]):types);
+    store.set("av-dephist",[t,...hist].slice(0,3).join(","));
+    return pick(valid.filter(c=>c.type===t));
+  }
+  function openDep(key,forced){
+    if(!modesOpen())return;
+    const pool=DEP_POOL();
+    const shist=(store.get("av-depsc")||"").split(",").filter(Boolean);
+    let sc=key?pool.find(s=>s.key===key):pick(pool.filter(s=>!shist.includes(s.key)&&(!LV||s.key!==LV.key)));
+    if(!key)store.set("av-depsc",[sc.key,...shist].slice(0,4).join(","));
+    client=pick(CLIENT_NAMES);
+    openScenario(sc,"dep",{eyebrow:"Dépannage · Mode réel",boss:"",cours:TOOLS_COURS,coursTitle:"Ta caisse à outils",
+      help:"Observe la panne sous tension, mesure au VAT, coupe le courant, puis répare avec le bon outil."});
+    if(sc.table.mod==="clock")prog=prog.map((v,i)=>HC.includes(i));
+    paired=true;
+    // tirer une panne qui se voit vraiment
+    let F=forced;
+    if(!F)F=pickFault(sc);

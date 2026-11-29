@@ -1,0 +1,21 @@
+    fixed:{vv:2,boite:1,mo:1.5},seg:[{L:6,s:"15",act:3,earth:0,g:"g20",n:"la liaison entre les deux va-et-vient"}],tva:10,
+    hints:{vv:"Il faut deux va-et-vient : on remplace l'ancien et on en ajoute un.",inter:"L'interrupteur simple est remplacé : on n'en achète pas.",boite:"L'ancienne boîte resservira."}},
+   {key:"garage",title:"Éclairage et prises au garage",ask:"Le garage n'a rien du tout : je voudrais un éclairage au plafond et deux prises à l'établi.",house:"Maison de 2003",
+    brief:["<b>Éclairage</b> : 1 point lumineux DCL, 1 interrupteur simple (avec sa boîte), circuit en <b>1,5 mm²</b>. <b>6 m</b> du tableau au DCL avec phase, neutre et terre, puis <b>4 m</b> du DCL à l'interrupteur avec seulement la phase et le retour.","<b>Prises</b> : 2 prises (avec leurs boîtes), circuit en <b>2,5 mm²</b> sur <b>disjoncteur 20 A</b>, <b>14 m</b> avec phase, neutre et terre.","Temps prévu : <b>5 h</b>."],
+    fixed:{dcl:1,inter:1,prise:2,boite:3,d10:1,d20:1,mo:5},seg:[{L:6,s:"15",act:2,earth:1,g:"g20",n:"tableau → DCL"},{L:4,s:"15",act:2,earth:0,g:"g20",n:"DCL → interrupteur"},{L:14,s:"25",act:2,earth:1,g:"g20",n:"le circuit des prises"}],tva:10,
+    hints:{boite:"Une boîte pour l'interrupteur et une pour chaque prise (le DCL a déjà la sienne).",d10:"Un seul point lumineux sur ce circuit : un disjoncteur 10 A suffit.",d16:"Pour un seul point lumineux, on protège en 10 A."}}
+   ,{key:"atelier",title:"Prise triphasée à l'atelier",ask:"J'ai acheté un compresseur en triphasé pour l'atelier, il me faut la prise qui va avec. Le tableau est déjà en triphasé.",house:"Maison de 1998",
+    brief:["Circuit <b>triphasé</b> : 3 phases + neutre + terre, en <b>2,5 mm²</b>, protégé par un <b>disjoncteur tétrapolaire 20 A</b>.","Une <b>prise 3P+N+T 20 A</b> avec sa boîte.","<b>10 m</b> de parcours. En fils, la gaine est en ICTA <b>25 mm</b> (5 fils en 2,5 mm²).","Temps prévu : <b>2 h</b>."],
+    fixed:{ptri:1,boite:1,d4p20:1,mo:2},seg:[{L:10,s:"25",act:4,earth:1,g:"g25",n:"le circuit triphasé"}],tva:10,
+    hints:{ptri:"Une prise triphasée 3P+N+T.",prise:"Une prise 2P+T ne convient pas pour un appareil triphasé.",d20:"En triphasé, il faut couper les 3 phases et le neutre : disjoncteur tétrapolaire.",d4p20:"Un disjoncteur tétrapolaire 20 A protège ce circuit.",boite:"Une boîte pour la prise."}}
+  ];
+  // chaque tronçon se fait au choix en fils sous gaine ICTA ou en câble R2V (le vert/jaune du câble ne sert qu'à la terre)
+  const SECT={"15":"1,5","25":"2,5","6":"6"};
+  const cableKey=g=>`c${g.act+1}g${g.s}`;
+  // rab autorisé pour les raccordements : jusqu'à 2 m de plus par tronçon (par conducteur)
+  const RAB=2;
+  function devisCombos(D){const out=[];const n=D.seg.length;
+    for(let m=0;m<(1<<n);m++){const q=Object.assign({},D.fixed),mx=Object.assign({},D.fixed);
+      const add=(k,a,b)=>{q[k]=(q[k]||0)+a;mx[k]=(mx[k]||0)+b};
+      D.seg.forEach((g,i)=>{if(m&(1<<i))add(cableKey(g),g.L,g.L+RAB);else{const nb=g.act+g.earth;add("f"+g.s,nb*g.L,nb*(g.L+RAB));add(g.g,g.L,g.L+RAB)}});
+      out.push({q,mx,mask:m})}

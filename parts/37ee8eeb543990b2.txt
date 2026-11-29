@@ -1,0 +1,63 @@
+  }
+  function continuity(a,b){
+    const f=unionFind(liveState());const A=f(a),B=f(b);
+    if(A===B)return"Bip ! Continuité : 0 Ω";
+    const e=loadsOf(f).find(([x,y])=>(x===A&&y===B)||(x===B&&y===A));
+    if(e)return e[2]==="lamp"?"≈ 500 Ω : le courant passe à travers une lampe":"≈ 2 kΩ : le courant passe à travers la bobine";
+    return"OL : pas de continuité";
+  }
+
+  /* =====================================================================
+     JEU EN DIRECT
+     ===================================================================== */
+  function flash(){const f=$("flash");f.classList.remove("go");void f.offsetWidth;f.classList.add("go");board.classList.remove("shake");void board.getBoundingClientRect();board.classList.add("shake")}
+  function shock(){
+    shocks++;lives--;flash();
+    if(lives<=0){
+      lives=3;fails++;
+      if(mode==="dep"&&depSnap){restoreDep();showFb("ko3dep")}else{wires=[];power=false;showFb("ko3")}
+    }else showFb("shock");
+    step();
+  }
+  function say(m){measure=m;render()}
+  function tapTerm(id){
+    if(mode==="dep"&&tool!=="main"){
+      if(tool==="vat"||tool==="multiV"||tool==="multiR"){
+        const nm={vat:"VAT",multiV:"Multimètre en V~",multiR:"Multimètre en Ω"}[tool];
+        if(tool==="multiR"&&power){say("Coupe le courant : on ne mesure jamais en ohmmètre ou en continuité sous tension, tu abîmerais l'appareil.");return}
+        if(mSel===null){mSel=id;say(`${nm} : touche une deuxième borne.`);render();return}
+        if(mSel===id){mSel=null;say("");return}
+        const a=mSel;mSel=null;const where=`entre la ${TERMS[a].name} et la ${TERMS[id].name}`;
+        if(tool==="vat"){const v=vat(a,id);say(`VAT ${where} : <b>${v?v+" V":"pas de tension"}</b>`)}
+        else if(tool==="multiV"){const v=vat(a,id);say(`Multimètre en V~ ${where} : <b>${v===230?"229,6":v===115?"114,8":"0,0"} V~</b>`)}
+        else say(`Multimètre en Ω ${where} : <b>${continuity(a,id)}</b>`);
+        return;
+      }
+      if(tool==="tourne"){
+        if(power){shock();return}
+        const lw=wires.filter(w=>w.loose===id);
+        if(lw.length){lw.forEach(w=>w.loose=null);say(`Tu as resserré la ${TERMS[id].name} : elle était desserrée !`)}else{useless++;say(`La ${TERMS[id].name} était déjà bien serrée.`)}
+        return;
+      }
+      say(tool==="pince"?"Avec la pince, touche un fil pour l'enlever.":"Avec « Remplacer », touche une ampoule ou un appareil.");return;
+    }
+    if(power){sel=null;shock();return}
+    if(sel===null){sel=id;if(autoColor()&&!manual){color=guessColor(id,id);renderSwatches()}}
+    else if(sel===id)sel=null;
+    else{
+      const a=sel,b=id;sel=null;hideFb();
+      if(!wires.some(w=>conducts(w)&&((w.a===a&&w.b===b)||(w.a===b&&w.b===a)))){
+        if(autoColor()&&!manual)color=guessColor(a,b);
+        const w={a,b,c:color};wires.push(w);manual=false;
+        const bad=colorFaults().find(x=>x.w===w);alertMsg=bad?colorAdvice(bad):"";
+      }
+    }
+    render();
+  }
+  function tapWire(i){
+    if(mode==="dep"){
+      if(tool==="pince"){if(power){shock();return}wires.splice(i,1);say("Fil enlevé. Reprends la main pour tirer un fil neuf.");return}
+      if(tool==="main"){if(power){shock();return}say("Pour enlever un fil, prends la pince coupante.");return}
+      say(tool==="rempl"?"Avec « Remplacer », touche une ampoule ou un appareil.":"Touche une borne avec cet outil.");return;
+    }
+    if(power){shock();return}

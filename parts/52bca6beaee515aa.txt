@@ -1,0 +1,43 @@
+      return `<div class="q res ${ok?"good":"bad"}"><h3>${ok?"✔":"✘"} ${qi+1}. ${q.q}</h3><p class="mine">Ta réponse : <b>${mine}</b>${ok?"":` · bonne réponse : <b>${good}</b>`}</p><p class="qfb ${ok?"right":"wrong"}">${ok?"<b>Pourquoi c'est juste :</b> ":"<b>Pourquoi c'est faux :</b> "}${why}</p></div>`}).join("");
+    const left=coolLeft(id),nx=listOf(id)[testNo(id)];
+    $("tvDone").className="feedback "+(score===n?"ok":score>=n/2?"ok":"ko");
+    $("tvDone").innerHTML=`<h3>${score===n?"Parfait !":"Résultat"} ${score}/${n} · note ${fmtN(score/n*20)}/20</h3><p>${fresh?(gain==null?"Ta note est enregistrée dans ton carnet. ":score>gain?`Nouvelle meilleure note : ${fmtN(score/n*20)}/20 (avant ${fmtN(gain/n*20)}/20). `:`Ta meilleure note reste ${fmtN(gain/n*20)}/20. `):""}Tu pourras refaire ce test dans ${fmtLeft(left||COOL)}.</p>${normeBox(id)}`;
+    $("tvDone").hidden=false;
+    if(fresh)$("tvBoss").innerHTML=`<b>Le patron :</b> ${score===n?"Sans faute, bravo !":"Regarde bien les explications, surtout celles en rouge, et relis le cours si besoin."} Tu pourras refaire ce test dans 8 h.`;
+    const fin=$("tvFinish");fin.disabled=false;fin.hidden=false;
+    fin.textContent=nx?`Cours suivant : ${nx.title.toLowerCase()} →`:"Retour au menu";
+    fin.onclick=()=>nx?openCours(nx.id):show(backOf(id));
+    if(fresh)$("tvDone").scrollIntoView({behavior:"smooth",block:"start"});
+  }
+
+  $("calcNext").addEventListener("click",()=>openCours("secu"));
+  $("calcPrev").addEventListener("click",()=>show("course"));
+  $("cvPrev").addEventListener("click",()=>{const pv=listOf(curTest)[testNo(curTest)-2];if(pv)openCours(pv.id)});
+  /* ---------- accueil, notes et profil ---------- */
+  const AVAS=["⚡","💡","🔌","🔧","🪛","🧰","🔋","🦺","👷","🏗️","🧲","🔦"];
+  let profile={name:"",ava:"⚡"};try{Object.assign(profile,JSON.parse(store.get("av-profile")||"{}"))}catch(e){}
+  const saveProfile=()=>store.set("av-profile",JSON.stringify(profile));
+  const pName=()=>profile.name.trim()||"Apprenti";
+  function resetProgress(){["av-c1","av-l1","av-done","av-total","av-calc","av-tests","av-tres","av-idone","av-parc","av-notes","av-defi","av-defistreak","av-defihist","av-rewards","av-devis","av-dephist","av-depsc","av-dvhist"].forEach(store.del);location.reload()}
+  // version du contenu et « nouveautés » laissées par la coquille Android après une mise à jour
+  const APP_BUILD=+(document.querySelector('meta[name="av-build"]')||{}).content||1;
+  function renderNews(){let w=null;try{w=JSON.parse(store.get("av-whatsnew")||"null")}catch(e){}
+    if(!w||!w.notes||!w.notes.length){$("homeNews").hidden=true;return}
+    $("newsTitle").textContent=`🆕 Mise à jour installée${w.label?" · version "+w.label:""}`;
+    $("newsList").innerHTML=w.notes.map(n=>`<li>${String(n).replace(/[<>&]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;"}[c]))}</li>`).join("");$("homeNews").hidden=false}
+  $("newsOk").addEventListener("click",()=>{store.del("av-whatsnew");$("homeNews").hidden=true});
+  function renderHome(){const nb=noteBook();renderNews();
+    $("homeAva").textContent=profile.ava;$("homeName").textContent=pName();$("homeRank").textContent=gradeOf();
+    $("homeNote").textContent=fmtN(nb.all);$("homeNote").className=nvCls(nb.all);
+    $("homeHello").textContent=`Salut ${pName()} ! Choisis ton parcours.`;
+    const bt=allTests().filter(T=>tres[T.id]).length,it=IND_TESTS.filter(T=>tres[T.id]).length;
+    {const d=defiToday(),st=defiStreak();const fait=d&&d.done;$("homeDefi").classList.toggle("fait",!!fait);
+      $("homeDefiSub").textContent=fait?`Fait aujourd'hui${st>1?` · 🔥 ${st} jours d'affilée`:""} · le prochain demain`:d&&d.ans.length?`En cours : ${d.ans.length}/${d.ids.length} · reprends où tu en étais`:`5 questions à ton niveau${st?` · 🔥 série de ${st} jour${st>1?"s":""}`:""}`;
+      $("homeDefiN").textContent=fait?`${d.ans.filter(Boolean).length}/${d.ids.length}`:"";$("homeDefiN").className="nt "+(fait?"nv-good":"")}
+    {const lt=LOIS.filter(T=>tres[T.id]).length;$("homeLoiSub").textContent=`Ohm, nœuds, mailles… · ${lt}/${LOIS.length} tests`;
+      $("homeLoiN").textContent=nb.loi.avg==null?"":fmtN(nb.loi.avg)+"/20";$("homeLoiN").className="nt "+nvCls(nb.loi.avg)}
+    {const r=rewards();$("homeRewSub").textContent=`${r.cards.length}/${CARDS.length} cartes · ${Object.keys(r.badges).length}/${BADGES.length} badges`}
+    $("homeBatSub").textContent=`${doneSet.size}/${LEVELS.length} chantiers · ${bt}/${allTests().length} tests`;
+    $("homeIndSub").textContent=`${indDone.size}/${IND_LEVELS.length} chantiers · ${it}/${IND_TESTS.length} tests`;
+    $("homeBatN").textContent=nb.bat.avg==null?"":fmtN(nb.bat.avg)+"/20";$("homeBatN").className="nt "+nvCls(nb.bat.avg);
+    $("homeIndN").textContent=nb.ind.avg==null?"":fmtN(nb.ind.avg)+"/20";$("homeIndN").className="nt "+nvCls(nb.ind.avg)}

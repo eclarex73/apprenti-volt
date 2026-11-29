@@ -1,0 +1,62 @@
+      if(!on(t.S,F.km))return{k:"ydLineDrop"};if(on(t.S,F.y))return{k:"ydStarStays"};if(!on(t.S,F.d))return{k:"ydNoDelta"};
+      const st2=indSim(t.S).lamps[mi];if(st2.mode!=="triangle")return{k:"ydDeltaWiring"};
+      if(st1.dir!==st2.dir)return{k:"ydDir"};
+      if(indSim({[F.km]:1,[F.d]:1,[D]:0}).coil[F.y]||indSim({[F.km]:1,[F.y]:1,[D]:1}).coil[F.d])return{k:"ydInterlock"};
+      const off=settle(Object.assign({},t.S,{[F.stop]:1}));if(on(off.S,F.km)||on(off.S,F.d))return{k:"stopDead"};
+      if(indSim({}).lamps[mi].live)return{k:"motorDirect"};
+      return null}
+    if(F.type==="hold"){const h=hold(F.start,F.km);if(h.e)return h.e;
+      if(F.motor){const mi=LV.lamps.findIndex(l=>l.id===F.motor),run=indSim(h.held).lamps[mi];
+        if(!run.lit)return run.mono?{k:"motorMono"}:{k:"motorNoPower3"};if(indSim({}).lamps[mi].live)return{k:"motorDirect"}}
+      return null}
+    if(F.type==="direct"||F.type==="protect"){
+      const h=hold(F.start,F.km);if(h.e)return h.e;
+      const mi=LV.lamps.findIndex(l=>l.id===F.motor);
+      const run=indSim(h.held).lamps[mi];
+      if(!run.lit)return run.mono?{k:"motorMono"}:{k:"motorNoPower3"};
+      if(indSim(Object.assign({},base)).lamps[mi].live)return{k:"motorDirect"};
+      if(F.voy){const rest=settle(Object.assign({},base)).S;if(!indSim(h.held).voy[F.voy])return{k:"voyRunDead"};if(indSim(rest).voy[F.voy])return{k:"voyRunAlways"}}
+      if(F.voyOff){const rest=settle(Object.assign({},base)).S;if(!indSim(rest).voy[F.voyOff])return{k:"voyStopDead"};if(indSim(h.held).voy[F.voyOff])return{k:"voyStopAlways"}}
+      if(F.type==="protect"){
+        if(indSim(Object.assign({},h.held,{[F.qm]:0})).lamps[mi].lit)return{k:"q1Bypass"};
+        const t=settle(Object.assign({},h.held,{[F.rt+"#trip"]:1}));if(on(t.S,F.km))return{k:"rtNoCut"};
+        const f=indSim({}).f;const outs=["2","4","6"].map(k=>f(F.rt+"."+k));
+        if(!["U1","V1","W1"].every(k=>outs.includes(f(F.motor+"."+k))))return{k:"rtBypass"};
+      }
+      return null;
+    }
+    if(F.type==="reverse"){
+      const mi=LV.lamps.findIndex(l=>l.id===F.motor);
+      const h1=hold(F.start,F.km);if(h1.e)return h1.e;
+      if(on(h1.held,F.km2))return{k:"bothOn"};
+      const r1=indSim(h1.held).lamps[mi];if(!r1.lit)return r1.mono?{k:"motorMono"}:{k:"motorNoPower3"};
+      const h2=hold(F.start2,F.km2);if(h2.e)return h2.e;
+      if(on(h2.held,F.km))return{k:"bothOn"};
+      const r2=indSim(h2.held).lamps[mi];if(!r2.lit)return r2.mono?{k:"motorMono"}:{k:"motorNoPower3"};
+      if(r1.dir===r2.dir)return{k:"sameDir"};
+      // verrouillage : KM1 collé, un appui sur S2 ne doit pas coller KM2 (et inversement)
+      const x1=seq(h1.held,{[F.start2]:1});if(on(x1.S,F.km2))return{k:"noInterlock"};
+      const x2=seq(h2.held,{[F.start]:1});if(on(x2.S,F.km))return{k:"noInterlock"};
+      if(indSim({}).lamps[mi].live)return{k:"motorDirect"};
+      return null;
+    }
+    return null;
+  }
+  Object.assign(MSG,{
+    indShort:{t:"Court-circuit entre phases !",s:"Deux phases se retrouvent reliées : le sectionneur Q0 déclenche aussitôt.",d:"<p>En triphasé, il y a 400 V entre deux phases. Si deux phases se touchent (fil mal placé, deux contacteurs d'inversion collés ensemble…), c'est le <b>court-circuit</b>. Chaque phase doit suivre son propre chemin jusqu'au moteur.</p>",l:W.cc},
+    indMix:{t:"Danger : du 400 V sur la commande 24 V !",s:"Une borne de puissance est reliée au circuit de commande 24 V.",d:"<p>La puissance (L1, L2, L3, bornes 1 à 6 des appareils, bornier du moteur) et la commande 24 V (A1, A2, 13-14, 21-22, 95-96, boutons, voyants) sont deux circuits <b>séparés</b>. Du 400 V sur la commande détruit les bobines et met l'opérateur en danger.</p>",l:WI.km},
+    c24:{t:"Court-circuit sur le 24 V",s:"Le 24 V se retrouve relié au 0 V sans passer par une bobine ou un voyant : le fusible du transformateur fond.",d:"<p>Entre le 24 V et le 0 V, il faut toujours un <b>récepteur</b> : une bobine ou un voyant. Les boutons et les contacts ne font que laisser passer ou couper.</p>",l:W.cc},
+    kmAlways:{t:"Le contacteur colle tout seul",s:"KM1 est enclenché sans qu'on appuie sur marche.",d:"<p>La bobine ne doit recevoir le 24 V qu'à travers le bouton marche (et ensuite par l'auto-maintien). Vérifie qu'aucun fil ne va directement du 24 V à A1.</p>",l:WI.km},
+    kmNoStart:{t:"Le contacteur ne colle pas",s:"",d:"<p>Suis le chemin du 24 V : borne 24 V du transfo → bouton(s) → <b>A1</b> de la bobine. Puis <b>A2</b> → borne <b>0 V</b>. S'il manque un seul fil, la bobine ne reçoit rien.</p>",l:WI.km},
+    kmStays:{t:"Le contacteur reste collé",s:"Dans ce niveau, KM1 doit retomber quand on relâche S1 : il n'y a pas encore d'auto-maintien.",d:"<p>Le contact 13-14 de KM1 sert ici au voyant. S'il est branché en parallèle sur S1, KM1 s'auto-maintient : c'est le niveau suivant !</p>",l:WI.km},
+    voyDead:{t:"Le voyant ne s'allume pas",s:"KM1 est enclenché, mais H1 reste éteint.",d:"<p>Le voyant se branche entre le 24 V et le 0 V, à travers le contact <b>13-14 de KM1</b> : 24 V → 13, 14 → X1 du voyant, X2 → 0 V.</p>",l:WI.km},
+    voyDirect:{t:"Le voyant suit le bouton, pas le contacteur",s:"H1 s'allume dès qu'on appuie sur S1, même si KM1 ne colle pas.",d:"<p>Le voyant doit montrer l'état <b>réel</b> du contacteur. Branche-le sur le contact auxiliaire 13-14 de KM1, pas sur le bouton.</p>",l:WI.km},
+    noHold:{t:"Pas d'auto-maintien",s:"KM1 retombe dès qu'on relâche le bouton marche.",d:"<p>Le contact <b>13-14 de KM1</b> doit être branché <b>en parallèle sur le bouton marche</b> : une borne du côté arrivée de S1 (après S0), l'autre du côté A1. Quand KM1 colle, ce contact prend le relais du bouton.</p>",l:WI.km},
+    stopDead:{t:"Le bouton arrêt ne coupe rien",s:"KM1 reste enclenché pendant l'appui sur S0.",d:"<p>S0 est un contact à ouverture (11-12) : il doit être <b>en série</b>, tout au début, entre le 24 V et tout le reste (S1 et l'auto-maintien). Si l'auto-maintien passe à côté de S0, l'arrêt ne sert à rien.</p>",l:WI.km},
+    restarts:{t:"Le moteur repart tout seul",s:"Après l'arrêt, KM1 se réenclenche dès qu'on relâche S0.",d:"<p>Quelque chose alimente encore la bobine sans passer par le bouton marche. Vérifie que seul S1 et le 13-14 de KM1 mènent à A1.</p>",l:WI.km},
+    stopNotPrior:{t:"L'arrêt n'est pas prioritaire",s:"Avec S0 et S1 appuyés en même temps, KM1 colle quand même.",d:"<p>L'arrêt doit <b>toujours</b> gagner : S0 en série avant S1 et avant l'auto-maintien. C'est une règle de sécurité des machines.</p>",l:WI.km},
+    osc:{t:"Le contacteur bat",s:"KM1 colle et décolle sans arrêt : sa bobine passe par son propre contact à ouverture.",d:"<p>Si la bobine de KM1 est alimentée à travers le <b>21-22 de KM1</b> lui-même, dès qu'il colle il se coupe, retombe, recolle… Le 21-22 sert à verrouiller <b>l'autre</b> contacteur.</p>",l:WI.km},
+    motorNoPower3:{t:"Le moteur ne tourne pas",s:"KM1 est enclenché, mais le moteur ne reçoit pas ses phases.",d:"<p>Chaque phase doit aller de l'armoire jusqu'au bornier : L1, L2, L3 → entrées 1, 3, 5 → sorties 2, 4, 6 → U1, V1, W1.</p>",l:WI.moteur},
+    motorMono:{t:"Le moteur grogne, il manque une phase",s:"Le moteur ne reçoit que deux phases : il ne démarre pas et chauffe.",d:"<p>Un moteur triphasé a besoin des <b>trois</b> phases. Avec deux seulement (« marche en monophasé »), il grogne, ne démarre pas, et grille s'il reste comme ça. Vérifie L1, L2 et L3 tout au long du chemin.</p>",l:WI.moteur},
+    motorDirect:{t:"Le moteur est sous tension sans le contacteur",s:"Même quand KM1 est au repos, une phase arrive au moteur : il est branché en direct.",d:"<p>Les phases doivent passer <b>par les contacts de puissance</b> du contacteur. Les sorties 2, 4, 6 vont au moteur, jamais les phases de l'armoire directement.</p>",l:WI.moteur},
+    q1Bypass:{t:"Q1 ne coupe pas le moteur",s:"Q1 sur arrêt, le moteur tourne encore : le disjoncteur moteur est contourné.",d:"<p>Q1 est en tête : L1, L2, L3 → Q1 (1, 3, 5), puis Q1 (2, 4, 6) → KM1. Toute la puissance doit passer par lui.</p>",l:WI.rt},

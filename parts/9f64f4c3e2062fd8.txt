@@ -1,0 +1,45 @@
+  let indDone=new Set((store.get("av-idone")||"").split(",").filter(Boolean).map(Number));
+  // tous les chantiers industriels sont ouverts d'office
+  const indUpTo=()=>IND_LEVELS.length-1;
+  const indNext=()=>{let i=0;while(indDone.has(i)&&i<IND_LEVELS.length-1)i++;return i};
+
+  // bornes de l'armoire industrielle
+  function buildTermsInd(add){
+    [["L1",45],["L2",81],["L3",117]].forEach(([k,x])=>{add(k,x,135,k,27,"borne "+k+" de l'armoire");TERMS[k].pow=true});
+    add("PE",153,135,"⏚",27,"borne de terre de l'armoire");
+    add("P1",216,135,"P1",27,"borne P1 du primaire du transformateur");TERMS.P1.pow=true;
+    add("P2",243,135,"P2",27,"borne P2 du primaire du transformateur");TERMS.P2.pow=true;
+    add("T24",288,135,"24V",27,"borne 24 V du secondaire du transformateur");TERMS.T24.tbt=true;
+    add("T0",315,135,"0V",27,"borne 0 V du secondaire du transformateur");TERMS.T0.tbt=true;
+  }
+  function buildDevInd(d,add){
+    const D=IND2[d.kind];
+    D.top.forEach((k,i)=>{add(d.id+"."+k,d.px+27+27*i,d.py-18,k,18,`borne ${k} de « ${d.name} »`);TERMS[d.id+"."+k].up=true});
+    D.bot.forEach((k,i)=>add(d.id+"."+k,d.px+27+27*i,d.py+90,k,18,`borne ${k} de « ${d.name} »`));
+    [...D.top,...D.bot].forEach(k=>{const t=TERMS[d.id+"."+k];if(POW_T.has(k))t.pow=true;else t.tbt=true});
+  }
+  function drawTableInd(){
+    let s=`<rect x="18" y="18" width="324" height="134" rx="10" fill="#E9EDF2" stroke="#16233F" stroke-width="3"/>`;
+    s+=txt(99,34,"ARMOIRE 400 V TRIPHASÉ",10,"#56637E");
+    s+=`<g data-ctl="breaker" tabindex="0" role="switch" aria-checked="${power}" aria-label="Sectionneur général Q0">
+      <rect class="focusring" x="32" y="42" width="46" height="66" rx="5" fill="#FFFFFF" stroke="#16233F" stroke-width="2.5"/>
+      <rect x="45" y="50" width="20" height="40" rx="4" fill="#E2E6EC" stroke="#16233F" stroke-width="1.5"/>
+      <rect x="45" y="${power?56:70}" width="20" height="18" rx="4" fill="${power?"#2FBF6A":"#C7CDD8"}" stroke="#16233F" stroke-width="2"/>
+      ${txt(55,103,"Q0",10,"#16233F")}</g>`;
+    s+=txt(130,62,"Sectionneur",11,"#16233F")+txt(130,76,"général",11,"#16233F")+txt(130,96,power?"Sous tension":"Coupé",10,power?"#1E9E5A":"#56637E",700);
+    const tOn=power&&sim(liveState()).tOn;
+    s+=`<rect x="198" y="40" width="132" height="66" rx="6" fill="#FFFFFF" stroke="#16233F" stroke-width="2.5"/>`+txt(264,56,"T1 transfo 400 V / 24 V",10,"#16233F")+txt(229,72,"primaire",8,"#56637E",700)+txt(301,72,"secondaire",8,"#56637E",700)+`<line x1="264" y1="62" x2="264" y2="100" stroke="#C7CDD8" stroke-width="1.5"/>`+txt(264,96,tOn?"24 V présent":power?"pas alimenté":"coupé",9,tOn?"#1E9E5A":"#56637E",700);
+    s+=`<line x1="30" y1="114" x2="330" y2="114" stroke="#C7CDD8" stroke-width="2"/>`;
+    return s;
+  }
+  function drawDevInd(d){
+    const D=IND2[d.kind],labs=D?D.bot:WALL[d.kind],w=wallW(labs.length,DX(d.kind)),cx=d.px+w/2,py=d.py;
+    let s="";
+    const r=sim(liveState());
+    if(D){
+      s+=`<rect x="${d.px}" y="${py}" width="${w}" height="70" rx="10" fill="#FBFBF7" stroke="#16233F" stroke-width="3"/>`;
+      if(d.kind==="km"){const on=!!st[d.id];
+        s+=txt(d.px+153,py+48,"NO",8,"#1E9E5A",800)+txt(d.px+180,py+48,"NF",8,"#D9372B",800);
+        s+=txt(cx-14,py+36,d.name,11,"#16233F")+`<rect x="${cx-48}" y="${py+41}" width="68" height="14" rx="7" fill="${on?"#2FBF6A":"#C7CDD8"}" stroke="#16233F" stroke-width="1.5"/>`+txt(cx-14,py+52,on?"enclenché":"au repos",9,on?"#FFFFFF":"#16233F",800)}
+      if(d.kind==="kt"){const fed=power&&sim(liveState()).coil[d.id],dn=!!st[d.id+"#done"];
+        s+=txt(cx,py+34,d.name,10,"#16233F")+txt(cx,py+48,dn?"3 s écoulées":fed?"compte…":"au repos",9,dn?"#1E9E5A":fed?"#C2410C":"#16233F",800)+txt(d.px+54,py+60,"NF",8,"#D9372B",800)+txt(d.px+81,py+60,"NO",8,"#1E9E5A",800)}

@@ -1,0 +1,45 @@
+      else anim.gdir=v==="gopen"?1:-1;
+      step();return}
+    if(v==="obst"){anim.obstacle=!anim.obstacle;step();return}
+    if(v==="cart0"){cartPos=0;const f=LV.dev.find(d=>d.kind==="fdc");st[f.id]=0;step();return}
+    
+    if(v==="h-")hour=(hour+23)%24;else if(v==="h+")hour=(hour+1)%24;else if(v==="night")night=!night;else if(v[0]==="p"){const i=+v.slice(1);prog[i]=!prog[i]}
+    step();
+  });
+  const WARN='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 19 18H1z" fill="var(--warn)"/><path d="M10 8v4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="15" r="1.3" fill="#fff"/></svg>';
+  function render(){
+    const focused=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.ctl:null;
+    const dv=$("devs"),dh=drawTable()+LV.dev.map(drawWall).join("");
+    if(dv._h!==dh){setH(dv,dh);if(focused){const g=dv.querySelector(`[data-ctl="${focused}"]`);if(g)g.focus()}}
+    const badSet=new Set(colorFaults().filter(x=>!x.w.orig).map(x=>x.w)),paths=routeAll(),focus=sel||mSel;
+    const wk=mode+"|"+focus+"|"+wires.map((w,i)=>paths[i]+wireColor(w).c+badSet.has(w)+w.a+w.b).join(";");
+    if(wiresG._k!==wk){wiresG._k=wk;wiresG.innerHTML="";
+    wires.forEach((w,i)=>{
+      const path=paths[i];const g=document.createElementNS(NS,"g");
+      if(focus)g.setAttribute("class",w.a===focus||w.b===focus?"hl":"dim");
+      g.innerHTML=`${badSet.has(w)?`<path class="wire-bad" d="${path}"/>`:""}<path class="wire" d="${path}" stroke="var(--wire-edge)" stroke-width="9"/><path class="wire" d="${path}" stroke="${wireColor(w).c}" stroke-width="5"/><path class="wire-hit" d="${path}"><title>${mode==="dep"?"Fil":"Enlever ce fil"}</title></path>`;
+      g.querySelector(".wire-hit").addEventListener("click",()=>tapWire(i));
+      wiresG.appendChild(g);
+    });}
+    termsG.querySelectorAll(".term").forEach(g=>g.classList.toggle("sel",g.dataset.id===sel||g.dataset.id===mSel));
+    const r=sim(liveState());
+    LV.lamps.forEach((l,i)=>{const g=$("lamp-"+l.id);g.classList.toggle("lit",power&&r.lamps[i].lit);
+      if(l.kind==="m3"){const m=r.lamps[i],run=power&&m.lit;g.classList.toggle("rev",run&&m.dir<0);g.querySelector(".mv").textContent=run?(m.mode?`${m.dir>0?"↻":"↺"} tourne en ${m.mode}`:m.dir>0?"↻ tourne · sens 1":"↺ tourne · sens 2"):power&&m.mono?"grogne : il manque une phase":""}
+      if(l.kind==="motor"||l.kind==="rmotor"){const sl=g.querySelector(".slats");sl.setAttribute("height",Math.round((anim.pos[l.id]==null?.6:anim.pos[l.id])*80));
+        const up=l.kind==="motor"?power&&r.lamps[i].up:power&&r.lamps[i].lit&&paired&&rmove>0,dn=l.kind==="motor"?power&&r.lamps[i].down:power&&r.lamps[i].lit&&paired&&rmove<0;
+        g.querySelector(".mv").textContent=up?"▲ monte":dn?"▼ descend":""}});
+    const anyLit=power&&r.lamps.some(l=>l.lit);
+    const kinds={};LV.lamps.forEach((l,i)=>{const k=l.kind||"lamp";(kinds[k]=kinds[k]||[]).push(power&&r.lamps[i].lit)});
+    const loadTxt=[kinds.lamp&&(kinds.lamp.some(Boolean)?"lumière allumée":"lumière éteinte"),kinds.socket&&`${kinds.socket.filter(Boolean).length}/${kinds.socket.length} prises sous tension`,kinds.heater&&(kinds.heater.some(Boolean)?"chauffe-eau en chauffe":"chauffe-eau à l'arrêt"),(kinds.motor||kinds.rmotor)&&"volet alimenté : "+((kinds.motor||kinds.rmotor).some(Boolean)?"oui":"non")].filter(Boolean).join(" · ");
+    renderEnv();
+    const s=$("status");
+    if(tripMsg){s.textContent=tripMsg;s.style.color="var(--bad)"}
+    else if(power&&LV.ind){const kms=LV.dev.filter(d=>d.kind==="km").map(d=>`${d.name.split(" ")[0]} ${st[d.id]?"enclenché":"au repos"}`),mt=LV.lamps.length?" · moteur "+(r.lamps[0].lit?"en marche":"à l'arrêt"):"";s.textContent="Sous tension : ne touche plus aux fils · "+kms.join(" · ")+mt;s.style.color=LV.dev.some(d=>d.kind==="km"&&st[d.id])?"var(--good)":"var(--warn)"}
+    else if(power){let t=(mode==="dep"?"Sous tension : touche aux fils uniquement avec le VAT · ":"Sous tension : ne touche plus aux fils · ")+loadTxt;if(minuOn)t+=` · minuterie : encore ${Math.max(0,Math.ceil((minuEnd-Date.now())/1000))} s`;s.textContent=t;s.style.color=anyLit?"var(--good)":"var(--warn)"}
+    else{s.textContent=mode==="dep"?"Hors tension : tu peux mesurer en continuité et réparer":"Hors tension : tu peux câbler en sécurité";s.style.color="var(--muted)"}
+    const ca=$("colorAlert");
+    if(alertMsg){ca.innerHTML=WARN+`<span><b>Attention à la couleur.</b> ${alertMsg}</span>`;ca.hidden=false}
+    else if(badSet.size){ca.innerHTML=WARN+`<span><b>${badSet.size} fil${badSet.size>1?"s":""} de la mauvaise couleur</b>, entouré${badSet.size>1?"s":""} en pointillés rouges.</span>`;ca.hidden=false}
+    else ca.hidden=true;
+    const me=$("measure");me.hidden=mode!=="dep";me.innerHTML=measure||"Choisis un outil, puis touche les bornes, les fils ou les appareils.";
+    $("lives").innerHTML=bolt(lives>=1)+bolt(lives>=2)+bolt(lives>=3);

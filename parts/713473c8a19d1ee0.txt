@@ -1,0 +1,40 @@
+    neutre:"NF C 15-100 / CEI 60364 : schémas des liaisons à la terre TT, TN et IT."
+  };
+  // tous les tests, dans l'ordre : 1 bases, 2 calculs, puis les tests de connaissances
+  function allTests(){
+    const bases={id:"bases",title:"Phase, neutre et terre",sub:"Les couleurs et les règles d'or",cours:"c",
+      qs:QUIZ.map(q=>({q:q.q,o:q.o,a:q.a,why:q.why[q.a],whyNot:q.why,hint:q.aide}))};
+    const calcul={id:"calcul",title:"Les calculs",sub:"Loi d'Ohm, puissance, sections",cours:"calc",
+      qs:CALC.flatMap(n=>n.ex.map(ex=>ex.o?{q:ex.q,o:ex.o,a:ex.a,why:ex.why,hint:ex.ex||ex.hint}:{q:ex.q,num:true,ans:ex.ans,tol:ex.tol,unit:ex.unit,why:ex.why,hint:ex.ex||ex.hint}))};
+    return [bases,calcul,...TESTS];
+  }
+  /* ---------- cours et tests du parcours industriel ---------- */
+  const IND_TESTS=[
+   {id:"i-km",title:"Le contacteur",sub:"Bobine, contacts, repérage",
+    boss:"À l'atelier, le contacteur est partout. Avant de câbler, il faut savoir lire ses bornes les yeux fermés.",
+    learn:["Un <b>contacteur</b> est un interrupteur commandé à distance par une <b>bobine</b> (bornes <b>A1</b> et <b>A2</b>). Bobine alimentée, tous ses contacts changent d'état en même temps.",
+      "Les <b>contacts de puissance</b> sont repérés <b>1-2, 3-4, 5-6</b> : entrée en haut (1, 3, 5), sortie en bas (2, 4, 6). Ils laissent passer le courant du moteur.",
+      "Les <b>contacts auxiliaires</b> servent à la commande. Le chiffre des <b>unités</b> dit le type : <b>1-2 = fermé au repos (NF)</b>, <b>3-4 = ouvert au repos (NO)</b>. Le chiffre des dizaines est le numéro d'ordre : 13-14 est le 1er contact, NO ; 21-22 le 2e, NF.",
+      "Le relais thermique a ses propres repères : <b>95-96</b> (NF) et <b>97-98</b> (NO).",
+      "On choisit le contacteur selon le courant et la puissance du moteur, et la tension de sa bobine (ici 24 V)."],
+    norme:"NF EN 60947-4-1 : contacteurs et démarreurs de moteurs. NF EN 50005 et NF EN 50012 : repérage des bornes des contacts (1-2, 3-4, 5-6 pour la puissance, unités 1-2 et 3-4 pour les auxiliaires).",
+    qs:[{q:"Sur un contacteur, la bobine se branche sur…",o:["Les bornes 1 et 2","Les bornes A1 et A2","Les bornes 13 et 14"],a:1,why:"La bobine est toujours repérée A1 et A2.",hint:"La bobine a des repères avec une lettre, pas seulement des chiffres."},
+     {q:"Le contact auxiliaire 13-14 est…",o:["Ouvert au repos (NO)","Fermé au repos (NF)","Un contact de puissance"],a:0,why:"Chiffre des unités 3-4 : contact ouvert au repos, qui se ferme quand la bobine est alimentée.",hint:"Regarde le chiffre des unités : 3 et 4."},
+     {q:"Le contact auxiliaire 21-22 est…",o:["Ouvert au repos (NO)","Fermé au repos (NF)","La bobine"],a:1,why:"Unités 1-2 : contact fermé au repos. Le 2 des dizaines dit que c'est le 2e contact auxiliaire.",hint:"Le chiffre des dizaines est un numéro d'ordre, celui des unités dit le type."},
+     {q:"Les bornes 1, 3 et 5 d'un contacteur sont…",o:["Les sorties vers le moteur","Les entrées de puissance (côté réseau)","Les contacts de commande"],a:1,why:"Les chiffres impairs 1, 3, 5 sont les entrées ; 2, 4, 6 les sorties vers le moteur.",hint:"Pense au sens du courant : du réseau vers le moteur, du haut vers le bas."},
+     {q:"Bobine alimentée, que font les contacts du contacteur ?",o:["Rien, il faut aussi appuyer dessus","Ils changent tous d'état en même temps","Seuls les contacts de puissance bougent"],a:1,why:"Les contacts de puissance et auxiliaires sont entraînés ensemble : les NO se ferment, les NF s'ouvrent.",hint:"Tous les contacts sont accrochés à la même pièce mobile."}]},
+   {id:"i-cmd",title:"Marche, arrêt et auto-maintien",sub:"La commande de base",
+    boss:"Marche, arrêt, auto-maintien : si tu maîtrises ça, tu sais câbler 80 % des armoires.",
+    learn:["Le bouton <b>marche</b> est à <b>fermeture</b> (NO, 13-14). Le bouton <b>arrêt</b> est à <b>ouverture</b> (NF, 11-12).",
+      "<b>Auto-maintien</b> : le contact 13-14 du contacteur est câblé <b>en parallèle sur le bouton marche</b>. Une fois collé, le contacteur s'alimente tout seul.",
+      "L'arrêt est <b>en série</b>, en tête de la commande : il est <b>prioritaire</b> sur la marche.",
+      "Après une coupure de courant, le contacteur retombe et <b>ne redémarre pas tout seul</b> : c'est une sécurité obligatoire sur les machines.",
+      "On utilise un contact <b>NF pour l'arrêt</b> : si un fil se coupe, la machine s'arrête (sécurité positive)."],
+    norme:"NF EN 60204-1 (équipement électrique des machines) : fonctions d'arrêt, protection contre le redémarrage inattendu après une coupure, couleurs des boutons.",
+    qs:[{q:"Le bouton arrêt utilise un contact…",o:["Ouvert au repos (NO)","Fermé au repos (NF)","Temporisé"],a:1,why:"L'arrêt est un contact NF : au repos il laisse passer, l'appui coupe. Un fil coupé arrête aussi la machine.",hint:"Qu'est-ce qui doit se passer si le fil du bouton arrêt se coupe ?"},
+     {q:"Pour l'auto-maintien, le contact 13-14 du contacteur se câble…",o:["En série avec le bouton arrêt","En parallèle sur le bouton marche","Sur la bobine A2"],a:1,why:"En parallèle sur la marche : quand on lâche le bouton, le contact prend le relais.",hint:"Il doit faire le même travail que le bouton marche, à sa place."},
+     {q:"Pourquoi l'arrêt est-il en tête, en série ?",o:["Pour qu'il soit prioritaire sur tout le reste","Pour économiser du fil","Ça n'a pas d'importance"],a:0,why:"En série en tête, l'arrêt coupe la marche et l'auto-maintien : il gagne toujours.",hint:"Si l'auto-maintien passe à côté de l'arrêt, que se passe-t-il quand on appuie dessus ?"},
+     {q:"Le courant revient après une coupure. La machine…",o:["Redémarre toute seule","Reste à l'arrêt jusqu'à un nouvel appui sur marche","Tourne à l'envers"],a:1,why:"Le contacteur est retombé pendant la coupure : sans appui sur marche, rien ne repart. C'est voulu.",hint:"Pendant la coupure, la bobine n'était plus alimentée."},
+     {q:"On appuie en même temps sur marche et arrêt. Le moteur…",o:["Démarre","Reste à l'arrêt","Démarre puis s'arrête"],a:1,why:"L'arrêt est prioritaire : son contact ouvert coupe tout ce qui est derrière.",hint:"Lequel des deux boutons est placé avant l'autre ?"}]},
+   {id:"i-mot",title:"Le moteur asynchrone triphasé",sub:"Plaque, couplage, sens de rotation",
+    boss:"Avant de brancher un moteur, on lit sa plaque. Elle te dit comment le coupler et comment le protéger.",

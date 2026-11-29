@@ -1,0 +1,42 @@
+    fb.innerHTML=`${m.norm?'<span class="norm">Faute de norme : le circuit marche, mais il n\'est pas conforme</span>':""}<h3>${m.t}</h3><p>${s}</p>${also}
+      <button type="button" class="fb-close" aria-label="Fermer">×</button><div class="fb-actions"><button type="button" id="why">J'ai pas compris</button></div>
+      <div class="more" id="more" hidden>${m.d}${also?MSG.colors.d:""}<a href="${m.l}" target="_blank" rel="noopener">En savoir plus sur Wikipédia</a><span class="tip">Ce lien nécessite une connexion internet.</span></div>`;
+    fb.hidden=false;fb.querySelector(".fb-close").addEventListener("click",hideFb);
+    fb.querySelector("#why").addEventListener("click",e=>{const mo=fb.querySelector("#more");mo.hidden=!mo.hidden;e.target.textContent=mo.hidden?"J'ai pas compris":"Masquer l'explication"});
+    fb.scrollIntoView({behavior:"smooth",block:"nearest"});
+  }
+  function hideFb(){fb.hidden=true}
+
+  $("test").addEventListener("click",()=>{
+    if(done){if(mode==="ind"){if(cur<IND_LEVELS.length-1)openInd(cur+1);else showFb("ok")}else if(mode==="level"){if(cur<LEVELS.length-1)openLevel(cur+1);else showFb("ok")}else if(mode==="client")openClient();else openDep();return}
+    const v=verdict();
+    if(v.k==="ok")win();
+    else if(mode==="dep"&&(FUNCTIONAL.has(v.k)||["shortLN","shortCmd","earth","inverted"].includes(v.k))){fails++;showFb("notFixed",{s:symptom()})}
+    else{if(v.k!=="none")fails++;showFb(v.k,v)}
+  });
+
+  function win(){
+    done=true;
+    const before=gradeOf();
+    const base=mode==="level"||mode==="ind"?100:150;
+    const note=chantierNote(),stars=(fails===0&&shocks===0&&useless===0)?3:(fails+shocks+useless)<=2?2:1;
+    const nkey=mode==="level"?"lv"+cur:mode==="ind"?"ind"+cur:mode,prevN=LISTS.includes(nkey)?null:notes[nkey];addNote(nkey,note);
+    if(mode==="level"){doneSet.add(cur);store.set("av-done",[...doneSet].join(","))}
+    if(mode==="ind"){indDone.add(cur);store.set("av-idone",[...indDone].join(","))}
+    renderTop();renderPath();
+    const star=on=>`<svg viewBox="0 0 24 24"><path d="M12 2l3 6.5 7 .8-5.2 4.8 1.5 7L12 17.6 5.7 21.1l1.5-7L2 9.3l7-.8z" fill="${on?"var(--accent)":"var(--line)"}" stroke="${on?"#C99300":"var(--muted)"}" stroke-width="1.2"/></svg>`;
+    $("winTitle").textContent=mode==="dep"?"Panne réparée !":"Chantier réussi !";
+    $("stars").innerHTML=star(stars>=1)+star(stars>=2)+star(stars>=3);
+    $("winPts").innerHTML=`Note : ${fmtN(note)}/20`+(prevN!=null?`<small style="display:block;font-size:.8rem;color:var(--muted);font-family:var(--f-body)">${note>prevN?`Nouvelle meilleure note (avant ${fmtN(prevN)}/20)`:`Ta meilleure note reste ${fmtN(prevN)}/20`}</small>`:"");
+    $("badge1").hidden=fails!==0||mode==="dep";$("badge2").hidden=shocks!==0;
+    const after=gradeOf();$("badgeGrade").hidden=after===before;$("gradeTxt").innerHTML=`<b>Nouveau grade : ${after}</b><br>Tu montes en grade, l'apprenti !`;
+    $("faultTxt").hidden=mode!=="dep";if(mode==="dep")$("faultTxt").innerHTML="<b>La panne :</b> "+describeFault();
+    const last=mode==="level"&&cur===LEVELS.length-1||mode==="ind"&&cur===IND_LEVELS.length-1;
+    $("winNext").hidden=last;$("endTxt").hidden=!last;
+    $("winNext").textContent=mode==="level"||mode==="ind"?"Niveau suivant":mode==="client"?"Nouvelle demande":"Nouvelle panne";
+    $("win").hidden=false;(last?$("seeWhy"):$("winNext")).focus();
+    render();
+  }
+  $("winNext").addEventListener("click",()=>{$("win").hidden=true;if(mode==="ind")openInd(cur+1);else if(mode==="level")openLevel(cur+1);else if(mode==="client")openClient();else openDep()});
+  $("seeWhy").addEventListener("click",()=>{$("win").hidden=true;showFb("ok")});
+  function resetBoard(){wires=[];power=false;sel=null;mSel=null;fails=0;shocks=0;lives=3;done=false;tripMsg="";alertMsg="";st={};teleC=false;prevCoil=false;minuOn=false;blown=new Set();hs=new Set();fault=null;useless=0;measure="";tool="main";color="rouge";manual=false;prog=Array(24).fill(false);hour=20;night=false;

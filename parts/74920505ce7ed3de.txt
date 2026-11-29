@@ -1,0 +1,23 @@
+    norme:"NF EN 60617 : symboles graphiques. NF EN 81346-2 : classification et lettres repères des appareils (les repères KM, KA restent très utilisés en France).",
+    qs:[{q:"Sur un schéma, KM1 désigne…",o:["Un moteur","Un contacteur","Un bouton"],a:1,why:"KM = contacteur (de puissance).",hint:"C'est l'appareil qui a une bobine A1-A2 et des contacts 1-2, 3-4, 5-6."},
+     {q:"Le repère H1 désigne…",o:["Un voyant","Une horloge","Un fusible"],a:0,why:"H = signalisation : voyants, avertisseurs.",hint:"Cet appareil sert à informer l'opérateur."},
+     {q:"Les contacts sont dessinés…",o:["Au repos (bobines non alimentées, boutons relâchés)","En fonctionnement","Au hasard"],a:0,why:"Convention : tout est dessiné au repos. Un NF apparaît donc fermé.",hint:"Il faut une convention commune pour que tout le monde lise pareil."},
+     {q:"Le circuit de commande comprend…",o:["Le moteur et les fusibles","Les boutons, les bobines et les voyants","Seulement le sectionneur"],a:1,why:"La commande dit quand le contacteur colle : boutons, contacts auxiliaires, bobines, voyants.",hint:"C'est la partie qui décide, pas celle qui fait tourner."},
+     {q:"F1, sous le contacteur, c'est en général…",o:["Le relais thermique","Le transformateur","Le moteur"],a:0,why:"F = protection. Sous le contacteur, c'est le relais thermique.",hint:"F comme… protection, dans les repères usuels."}]}
+  ];
+
+  /* ---------- lois électriques : cours + tests (calculette autorisée) ---------- */
+  const LOIS=[
+   {id:"l-ohm",title:"La loi d'Ohm",sub:"U = R × I",
+    boss:"La loi d'Ohm, c'est la base de tout. Si tu la connais par cœur, la moitié des calculs du métier deviennent faciles.",
+    learn:["Trois grandeurs : la <b>tension U</b> en volts (V), le <b>courant I</b> en ampères (A), la <b>résistance R</b> en ohms (Ω).",
+      "La loi d'Ohm : <b>U = R × I</b>. On en tire <b>I = U ÷ R</b> et <b>R = U ÷ I</b>.",
+      "Astuce du triangle : U en haut, R et I en bas. Tu caches ce que tu cherches : U = R × I, I = U / R, R = U / I.",
+      "À tension égale, plus la résistance est grande, plus le courant est petit. Si R double, I est divisé par 2.",
+      "On mesure U avec un voltmètre <b>en parallèle</b>, I avec un ampèremètre <b>en série</b> (ou une pince), R avec un ohmmètre <b>hors tension</b>."],
+    memo:"<b>U = R × I</b> · I = U / R · R = U / I (U en V, R en Ω, I en A).",
+    qs:[{q:"Une résistance de 10 Ω est traversée par 2 A. Quelle est la tension à ses bornes ?",num:true,ans:20,tol:0.01,unit:"V",why:"U = R × I = 10 × 2 = 20 V.",hint:"Tu cherches U : U = R × I."},
+     {q:"Un radiateur de 46 Ω est branché sur 230 V. Quel courant le traverse ?",num:true,ans:5,tol:0.01,unit:"A",why:"I = U ÷ R = 230 ÷ 46 = 5 A.",hint:"Tu cherches I : cache I dans le triangle."},
+     {q:"Une lampe en 12 V consomme 0,5 A. Quelle est sa résistance ?",num:true,ans:24,tol:0.01,unit:"Ω",why:"R = U ÷ I = 12 ÷ 0,5 = 24 Ω.",hint:"Tu cherches R : R = U / I."},
+     {q:"À tension égale, si la résistance double, le courant…",o:["Double","Est divisé par 2","Ne change pas"],a:1,why:"I = U ÷ R : si R est deux fois plus grand, I est deux fois plus petit.",hint:"Regarde où se trouve R dans I = U / R."},
+     {q:"Pour mesurer une résistance à l'ohmmètre, le circuit doit être…",o:["Sous tension","Hors tension","Peu importe"],a:1,why:"L'ohmmètre envoie son propre petit courant : sous tension, la mesure est fausse et l'appareil peut être abîmé.",hint:"L'ohmmètre a sa propre pile."}]},

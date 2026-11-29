@@ -1,0 +1,56 @@
+  });
+  function openInd(i){
+    if(i>indUpTo())return;
+    cur=i;const L=IND_LEVELS[i];cartPos=0;if(cartTimer){clearInterval(cartTimer);cartTimer=null}if(ktTimer){clearTimeout(ktTimer);ktTimer=null}
+    openScenario(L,"ind",{eyebrow:`Industriel · Niveau ${i+1} sur 8`,boss:"<b>Le chef d'atelier :</b> "+L.boss,cours:L.cours,
+      help:"Ouvre le sectionneur Q0, puis touche une borne et une autre pour tirer un fil. Remets le courant et appuie sur les boutons pour essayer."});
+    render();
+  }
+
+  /* ---------- ouverture d'un chantier ---------- */
+  function openScenario(sc,m,{eyebrow,boss,cours,coursTitle,help}){
+    mode=m;LV=sc;resetBoard();
+    $("lvEyebrow").textContent=eyebrow;$("lvTitle").textContent=sc.title;
+    $("lvSpecs").innerHTML=sc.specs.map(s=>`<span class="spec">${s}</span>`).join("");
+    $("lvBoss").innerHTML=boss;
+    $("lvPoint").hidden=!cours;if(cours){$("lvCours").innerHTML=cours;$("lvPointTitle").textContent=coursTitle||"Le point cours";$("lvPoint").open=true}
+    $("help").textContent=help;
+    $("tools").hidden=m!=="dep";$("clear").hidden=m==="dep";$("actions").classList.toggle("solo",m==="dep");
+    $("playTitle").innerHTML=`<small>${eyebrow}</small>${sc.title}`;
+    setupBoard();show("level");
+    if(store.get("av-nobrief")!=="1")openBrief();
+  }
+  function openLevel(i){
+    if(i>unlockedUpTo())return;
+    cur=i;const L=LEVELS[i];
+    openScenario(L,"level",{eyebrow:`Bâtiment · Niveau ${i+1} sur 17`,boss:"<b>Le patron :</b> "+L.boss,cours:L.cours,
+      help:"Coupe le disjoncteur, puis touche une borne et une autre pour tirer un fil. Touche un fil pour l'enlever. Remets le courant et actionne les commandes pour essayer."});
+    render();
+  }
+  function openClient(key){
+    if(!modesOpen())return;
+    let sc=key?CLIENTS.find(c=>c.key===key):null;
+    if(!sc){const pool=CLIENTS.filter(c=>!LV||c.key!==LV.key);sc=pick(pool)}
+    client=pick(CLIENT_NAMES);
+    openScenario(sc,"client",{eyebrow:"Demande de client · Mode réel",boss:`<b>${client} :</b> « ${sc.ask} »<br><span class="tip">Pas de point cours ici : c'est toi l'électricien.</span>`,cours:null,
+      help:"Câble hors tension, puis teste toutes les commandes avant d'appuyer sur « Tester mon circuit »."});
+    render();
+  }
+
+
+  /* =====================================================================
+     DEVIS (mode réel)
+     ===================================================================== */
+  // catalogue de l'entreprise : prix HT fictifs mais réalistes
+  const CATA=[
+    {k:"prise",n:"Prise 2P+T 16 A",u:"pièce",p:6.5},
+    {k:"inter",n:"Interrupteur simple",u:"pièce",p:5.8},
+    {k:"vv",n:"Interrupteur va-et-vient",u:"pièce",p:7.2},
+    {k:"boite",n:"Boîte d'encastrement",u:"pièce",p:0.9},
+    {k:"dcl",n:"Point lumineux DCL (boîte + douille)",u:"pièce",p:6},
+    {k:"sortie",n:"Sortie de câble 32 A",u:"pièce",p:8},
+    {k:"ptri",n:"Prise triphasée 3P+N+T 20 A",u:"pièce",p:24},
+    {k:"f15",n:"Fil H07V-U 1,5 mm²",u:"mètre",p:0.4},
+    {k:"f25",n:"Fil H07V-U 2,5 mm²",u:"mètre",p:0.55},
+    {k:"f6",n:"Fil H07V-U 6 mm²",u:"mètre",p:1.3},
+    {k:"c3g15",n:"Câble R2V 3G1,5 mm²",u:"mètre",p:0.95},

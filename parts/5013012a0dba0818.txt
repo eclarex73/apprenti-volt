@@ -1,0 +1,45 @@
+     {q:"La fréquence du réseau en France est de…",o:["50 Hz","60 Hz","230 Hz"],a:0,why:"50 Hz en Europe. 60 Hz, c'est en Amérique du Nord par exemple.",hint:"C'est le même chiffre dans presque toute l'Europe."},
+     {q:"Les 230 V affichés par le multimètre sont…",o:["La valeur maximale","La valeur efficace","La valeur minimale"],a:1,why:"Le multimètre (en V~) affiche la valeur efficace. La crête monte à environ 325 V.",hint:"C'est la valeur qui « chauffe » comme du continu."},
+     {q:"En 50 Hz, combien de fois par seconde le courant change-t-il de sens ?",o:["50","100","25"],a:1,why:"50 aller-retour par seconde, chacun avec 2 changements de sens : 100.",hint:"Un aller-retour, c'est deux changements de sens."}]},
+   {id:"l-tri",title:"Les lois du triphasé",sub:"√3 et cos φ",
+    boss:"En atelier, tout est en triphasé. Avec deux formules, tu sais passer du 230 au 400 et calculer la puissance d'un moteur.",
+    learn:["Le triphasé, c'est 3 phases décalées dans le temps. <b>V</b> = tension simple (phase-neutre), <b>U</b> = tension composée (entre deux phases).",
+      "Relation : <b>U = V × √3</b> (√3 ≈ 1,73). 230 × 1,73 ≈ 400 V.",
+      "Le <b>cos φ</b> (facteur de puissance) est entre 0 et 1. Il vaut 1 pour un radiateur, environ 0,8 à 0,85 pour un moteur.",
+      "Puissance en monophasé : <b>P = U × I × cos φ</b>. En triphasé : <b>P = √3 × U × I × cos φ</b>.",
+      "Inversement, le courant d'un moteur triphasé : I = P ÷ (√3 × U × cos φ)."],
+    memo:"<b>U = V × √3</b> · <b>P = √3 × U × I × cos φ</b> (√3 ≈ 1,73).",
+    qs:[{q:"La tension simple vaut 230 V. Quelle est la tension composée ? (√3 ≈ 1,73, arrondis à l'unité)",num:true,ans:398,tol:3,unit:"V",why:"U = 230 × 1,73 ≈ 398 V, qu'on appelle 400 V.",hint:"U = V × √3."},
+     {q:"Un moteur 400 V triphasé tire 10 A avec un cos φ de 0,8. Sa puissance ? (√3 ≈ 1,73)",num:true,ans:5536,tol:30,unit:"W",why:"P = 1,73 × 400 × 10 × 0,8 ≈ 5 536 W (environ 5,5 kW).",hint:"P = √3 × U × I × cos φ."},
+     {q:"Un radiateur monophasé 230 V, 10 A, cos φ = 1. Sa puissance ?",num:true,ans:2300,tol:1,unit:"W",why:"P = U × I × cos φ = 230 × 10 × 1 = 2 300 W.",hint:"Monophasé : P = U × I × cos φ."},
+     {q:"Le cos φ d'un radiateur électrique vaut…",o:["0","0,5","1"],a:2,why:"Un radiateur est purement résistif : tout le courant sert à chauffer, cos φ = 1.",hint:"Un radiateur, c'est juste une résistance."},
+     {q:"La tension entre deux phases s'appelle…",o:["La tension simple","La tension composée","La tension de neutre"],a:1,why:"Entre deux phases : tension composée U (400 V). Entre phase et neutre : tension simple V (230 V).",hint:"Elle est « composée » de deux phases."}]}
+  ];
+  const isLoi=id=>/^l-/.test(id||"");
+  // schémas des cours de lois
+  (()=>{const P="#D7261E",B="#2F6FE0",G="#1E9E3E",O="#F07A12";
+    const svg=(h,lab,b)=>`<svg class="sch-svg" viewBox="0 0 320 ${h}" role="img" aria-label="${lab}"><g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${b}</g></svg>`;
+    const t=(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||11}" font-weight="800" fill="${o.c||"currentColor"}" stroke="none" text-anchor="${o.a||"middle"}" font-family="Nunito,sans-serif">${s}</text>`;
+    const l=(c,p)=>`<polyline points="${p}" stroke="${c}"/>`;
+    const res=(x,y,lab,v)=>v?`<rect x="${x-9}" y="${y-22}" width="18" height="44" rx="2" fill="var(--panel)" stroke="currentColor"/>`+t(x+26,y+4,lab):`<rect x="${x-22}" y="${y-9}" width="44" height="18" rx="2" fill="var(--panel)" stroke="currentColor"/>`+t(x,y-16,lab);
+    const gen=(x,y)=>`<circle cx="${x}" cy="${y}" r="16" fill="var(--panel)" stroke="currentColor"/>`+t(x,y+5,"G",{s:12});
+    const arr=(x1,y1,x2,y2,c)=>{const a=Math.atan2(y2-y1,x2-x1),h=8;return `<path d="M${x1} ${y1}L${x2} ${y2}M${x2} ${y2}l${-h*Math.cos(a-0.5)} ${-h*Math.sin(a-0.5)}M${x2} ${y2}l${-h*Math.cos(a+0.5)} ${-h*Math.sin(a+0.5)}" stroke="${c}"/>`};
+    const meter=(x,y,s)=>`<circle cx="${x}" cy="${y}" r="13" fill="var(--panel)" stroke="currentColor"/>`+t(x,y+4,s,{s:12});
+    SCH["l-ohm"]={s:svg(170,"Loi d'Ohm : générateur, résistance, ampèremètre en série, voltmètre en parallèle",
+      l(P,"60,60 60,30 150,30")+meter(163,30,"A")+l(P,"176,30 250,30 250,62")+res(250,85,"R",1)+l(B,"250,108 250,140 60,140 60,100")+gen(60,80)+
+      l("currentColor","250,50 205,50 205,72")+meter(205,85,"V")+l("currentColor","205,98 205,120 250,120")+
+      arr(95,22,130,22,P)+t(112,16,"I",{c:P})+t(290,86,"U",{c:O,a:"start"})+arr(285,105,285,65,O)),cap:"L'ampèremètre (A) se met en série, le voltmètre (V) en parallèle sur R. U = R × I."};
+    SCH["l-noeuds"]={s:svg(170,"Loi des nœuds : 10 A entrent, 4 A et 6 A sortent",
+      l(P,"30,85 160,85")+`<circle cx="160" cy="85" r="6" fill="currentColor" stroke="none"/>`+l(P,"160,85 200,40 290,40")+l(P,"160,85 200,130 290,130")+
+      arr(50,75,110,75,P)+t(80,68,"I = 10 A",{c:P})+arr(215,30,265,30,P)+t(240,24,"I1 = 4 A",{c:P})+arr(215,145,265,145,P)+t(240,162,"I2 = 6 A",{c:P})+t(160,112,"nœud",{s:10})),cap:"Ce qui entre dans le nœud ressort : 10 A = 4 A + 6 A."};
+    SCH["l-mailles"]={s:svg(180,"Loi des mailles : un générateur de 230 V et deux lampes en série",
+      gen(50,90)+l(P,"50,74 50,35 120,35")+res(140,35,"L1")+l("currentColor","162,35 220,35")+res(240,35,"L2")+l(B,"262,35 290,35 290,150 50,150 50,106")+
+      arr(118,60,162,60,O)+t(140,76,"U1 = 130 V",{c:O,s:10})+arr(218,60,262,60,O)+t(240,76,"U2 = 100 V",{c:O,s:10})+t(30,94,"230 V",{c:P,s:10,a:"end"})+
+      `<path d="M120 112a40 22 0 1 0 80 0" stroke="var(--muted)" stroke-dasharray="4 4"/>`+t(160,128,"la maille",{s:10,c:"var(--muted)"})),cap:"En série : 230 V = 130 V + 100 V. Les tensions s'additionnent autour de la maille."};
+    SCH["l-assoc"]={s:svg(190,"Résistances en série et en parallèle",
+      t(80,20,"En série")+l("currentColor","10,60 30,60")+res(55,60,"R1")+l("currentColor","77,60 85,60")+res(110,60,"R2")+l("currentColor","132,60 150,60")+t(80,100,"Req = R1 + R2",{c:O})+
+      t(240,20,"En parallèle")+l("currentColor","170,90 190,90 190,50 215,50")+res(237,50,"R1")+l("currentColor","259,50 285,50 285,90 305,90")+l("currentColor","190,90 190,130 215,130")+res(237,130,"R2")+l("currentColor","259,130 285,130 285,90")+
+      t(240,170,"Req = R1 × R2 / (R1 + R2)",{c:O,s:10})),cap:"En série, les résistances s'ajoutent. En parallèle, la résistance totale baisse."};
+    SCH["l-joule"]={s:svg(150,"Résistance d'un câble : longueur L et section S",
+      `<rect x="40" y="55" width="220" height="30" rx="15" fill="#E8A060" stroke="#B26A2A"/>`+`<ellipse cx="260" cy="70" rx="8" ry="15" fill="#F6C08A" stroke="#B26A2A"/>`+
+      arr(60,110,250,110,"currentColor")+t(150,128,"longueur L (m)")+t(290,74,"S",{a:"start",c:O})+t(150,40,"R = ρ × L / S",{c:O,s:12})),cap:"Plus long : plus de résistance. Plus gros : moins de résistance. Et tout ce qui résiste chauffe (P = R × I²)."};

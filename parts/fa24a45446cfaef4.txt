@@ -1,0 +1,42 @@
+    loadRef(sc);blown=new Set();hs=new Set();applyFault(F);fault=F;
+    power=true;
+    depSnap={wires:wires.map(w=>Object.assign({},w)),blown:[...blown],hs:[...hs]};
+    $("lvBoss").innerHTML=`<b>${client} :</b> « ${symptom()} »<br><b>Le patron :</b> Trouve la panne avec tes outils, répare-la, puis appuie sur « J'ai réparé ».`;
+    step();
+  }
+  function restoreDep(){wires=depSnap.wires.map(w=>Object.assign({},w));blown=new Set(depSnap.blown);hs=new Set(depSnap.hs);power=true;st={};teleC=false;minuOn=false;sel=null;mSel=null}
+  function symptom(){
+    const all=combos();
+    const nm=id=>(LV.lamps.find(l=>l.id===id)||{}).name;
+    if(fault&&fault.type==="pinch"||all.some(S=>{const r=sim(S);return r.short||r.earth})){
+      const permanent=(()=>{const r=sim({});return r.short||r.earth})(),earth=all.some(S=>sim(S).earth)&&!all.some(S=>sim(S).short);
+      const what=earth?"le différentiel":"le disjoncteur";
+      return permanent?pick([`Impossible de remettre le courant : ${what} saute tout de suite.`,`Dès que je remonte ${what}, il redescend aussitôt.`])
+        :pick([`Tout marche, mais dès que j'allume, ${what} saute.`,`Quand j'appuie sur l'interrupteur, ça fait « clac » et ${what} saute.`]);
+    }
+    for(const S of all){const r=sim(S);const k=r.lamps.findIndex(l=>l.inv);if(k>=0)return pick([`En changeant l'ampoule de « ${LV.lamps[k].name} », j'ai pris une décharge alors que l'interrupteur était éteint !`,`Mon voisin électricien dit que la douille de « ${LV.lamps[k].name} » reste sous tension, lumière éteinte.`])}
+    for(const F of LV.fns){
+      if(["shutter","radio","gate","garage"].includes(F.type)&&checkFn(F))
+        return{shutter:`Le volet « ${(LV.lamps.find(l=>l.id===F.lamps[0])||{}).name} » ne fonctionne plus correctement.`,radio:"Le volet ne répond plus à la télécommande.",gate:"Le portail ne fonctionne plus normalement.",garage:"La porte de garage ne fonctionne plus normalement."}[F.type];
+      for(const id of F.lamps){
+        const i=LV.lamps.findIndex(l=>l.id===id),name=LV.lamps[i].name;
+        if(!all.some(S=>sim(S).lamps[i].lit)){const k=LV.lamps[i].kind;return k==="socket"?pick([`La prise « ${name} » ne marche plus du tout.`,`Plus rien sur la prise « ${name} », j'ai essayé avec deux appareils.`]):k==="heater"?pick(["Le chauffe-eau ne chauffe plus du tout, l'eau est froide.","Douche froide ce matin : le chauffe-eau ne chauffe plus."]):pick([`La lumière « ${name} » ne s'allume plus du tout.`,`« ${name} » reste dans le noir, quoi que je fasse.`,`Plus de lumière dans « ${name} » depuis hier soir.`])}
+      }
+      if(checkFn(F))return pick([`La lumière « ${nm(F.lamps[0])} » ne marche plus depuis toutes les commandes.`,`« ${nm(F.lamps[0])} » marche bizarrement : ça dépend de l'interrupteur qu'on utilise.`,`Depuis que quelqu'un est passé refaire une boîte, « ${nm(F.lamps[0])} » fonctionne mal.`]);
+    }
+    return"Quelque chose ne marche plus dans l'installation.";
+  }
+  function describeFault(){
+    const F=fault;if(!F)return"";
+    if(F.type==="cut"){const w=LV.ref[F.w];return`le fil ${COLORS.find(c=>c.id===w[0]).name.toLowerCase()} entre la ${TERMS[w[1]].name} et la ${TERMS[w[2]].name} était coupé à l'intérieur de sa gaine.`}
+    if(F.type==="loose")return`la ${TERMS[F.at].name} était desserrée : le fil ne faisait plus contact.`;
+    if(F.type==="bulb")return`l'ampoule de « ${LV.lamps.find(l=>l.id===F.lamp).name} » était grillée.`;
+    if(F.type==="pinch"){const w=LV.ref[F.w];return`le fil ${COLORS.find(c=>c.id===w[0]).name.toLowerCase()} entre la ${TERMS[w[1]].name} et la ${TERMS[w[2]].name} était pincé (abîmé par une agrafe) et touchait ${F.to==="N"?"le neutre : court-circuit":"la terre : défaut à la terre"}. On le repère à l'ohmmètre, hors tension, et on remplace le fil.`}
+    if(F.type==="swap"){const a=LV.ref[F.w],b=LV.ref[F.w2];return`deux fils étaient inversés : le fil ${COLORS.find(c=>c.id===a[0]).name.toLowerCase()} et le fil ${COLORS.find(c=>c.id===b[0]).name.toLowerCase()} sur la ${TERMS[a[F.ea]].name} et la ${TERMS[b[F.eb]].name}. Une erreur de câblage : on suit le schéma et on remet chaque fil à sa place.`}
+    const v=vars.find(x=>x.k===F.key);return`${v?v.name:"un appareil"} était hors service : son contact ne se fermait plus.`;
+  }
+
+  if(store.get("av-l1")==="1"&&!doneSet.has(0)){doneSet.add(0);store.set("av-done",[...doneSet].join(","))}
+  renderTop();renderTools();
+  window.__apprentiVolt={LOIS,openLevel,show,noteBook,defiPool,defiQ,openInd,IND_LEVELS,openClient,openDep,openDevis,DEVIS,CATA,devisCombos,CLIENTS,LEVELS,dbg:()=>({fault,trip:tripMsg,boss:$("lvBoss").textContent,why:describeFault()})};
+  store.del("av-total");

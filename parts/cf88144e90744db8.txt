@@ -1,0 +1,70 @@
+    const startDir=TERMS[a].up?3:1,endDir=TERMS[b].up?1:3;
+    const N=W1*(ROWS+1)*4,cost=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1);
+    const heap=[];const push=(f,s)=>{heap.push([f,s]);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}};
+    const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m}}return top};
+    const s0=ci(sx,sy)*4+startDir;cost[s0]=0;push(Math.abs(sx-gx)+Math.abs(sy-gy),s0);
+    const free=(x,y)=>x>=1&&y>=1&&x<=COLS-1&&y<=ROWS-1&&(!blocked[ci(x,y)]||(x===sx&&y===sy)||(x===gx&&y===gy));
+    let end=-1;
+    while(heap.length){
+      const[,s]=pop();const c=s>>2,d=s&3,x=c%W1,y=(c-x)/W1;
+      if(x===gx&&y===gy){end=s;break}
+      for(let nd=0;nd<4;nd++){
+        if(nd===(d+2)%4)continue;
+        const nx=x+DIRS[nd][0],ny=y+DIRS[nd][1];if(!free(nx,ny))continue;
+        const ax=nd&1,ni=ci(nx,ny),same=ax?O.v:O.h,other=ax?O.h:O.v;
+        let step=1+(nd!==d?4:0);
+        if(same[ni])step+=30;              // jamais deux fils dans le même couloir
+        if(other[ni])step+=3;              // un croisement à angle droit, c'est permis
+        if(nd!==d&&(O.h[c]||O.v[c]))step+=10;  // pas de coude sur un autre fil
+        if(same[ax?ci(nx-1,ny):ci(nx,ny-1)])step+=1;  // un peu d'espace entre fils parallèles
+        if(same[ax?ci(nx+1,ny):ci(nx,ny+1)])step+=1;
+        if(nx===gx&&ny===gy&&nd!==endDir)step+=4;
+        const ns=ni*4+nd,nc=cost[s]+step;
+        if(nc<cost[ns]){cost[ns]=nc;prev[ns]=s;push(nc+Math.abs(nx-gx)+Math.abs(ny-gy),ns)}
+      }
+    }
+    const pts=[[TERMS[a].x,TERMS[a].y]],marks=[];
+    if(end<0){pts.push([sx*G,sy*G],[gx*G,sy*G],[gx*G,gy*G])}
+    else{
+      const sts=[];for(let s=end;s>=0;s=prev[s])sts.push(s);sts.reverse();
+      sts.forEach((s,k)=>{const c=s>>2,d=s&3,x=c%W1,y=(c-x)/W1;marks.push([c,d&1]);if(k+1<sts.length&&((sts[k+1]&3)&1)!==(d&1))marks.push([c,(sts[k+1]&3)&1]);pts.push([x*G,y*G])});
+    }
+    pts.push([TERMS[b].x,TERMS[b].y]);
+    const out=[pts[0]];
+    for(let i=1;i<pts.length-1;i++){const p=out[out.length-1],q=pts[i],r=pts[i+1];if(!((p[0]===q[0]&&q[0]===r[0])||(p[1]===q[1]&&q[1]===r[1])))out.push(q)}
+    out.push(pts[pts.length-1]);
+    return{d:"M"+out.map(p=>p.join(" ")).join("L"),marks};
+  }
+  // tracé de tous les fils : un premier passage, puis chaque fil est retracé en connaissant les autres
+  let routeCache={key:"",paths:[]};
+  function routeAll(){
+    const key=(LV.key||LV.title)+"|"+wires.map(w=>w.a+">"+w.b).join(",");
+    if(routeCache.key===key)return routeCache.paths;
+    const n=W1*(ROWS+1),O={h:new Uint8Array(n),v:new Uint8Array(n)};
+    const mark=(ms,dv)=>ms.forEach(([c,ax])=>{(ax?O.v:O.h)[c]+=dv});
+    const R=wires.map(w=>{const r=route(w.a,w.b,O);mark(r.marks,1);return r});
+    for(let pass=0;pass<2;pass++)for(let i=0;i<wires.length;i++){mark(R[i].marks,-1);R[i]=route(wires[i].a,wires[i].b,O);mark(R[i].marks,1)}
+    routeCache={key,paths:R.map(r=>r.d)};return routeCache.paths;
+  }
+
+  /* ---------- dessin des composants ---------- */
+  const txt=(x,y,s,size,fill,w)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${w||800}" fill="${fill}" font-family="Nunito,sans-serif">${s}</text>`;
+  function drawTable(){
+    if(LV.ind)return drawTableInd();
+    const w=LV.table.w;let s=`<rect x="18" y="18" width="${w}" height="134" rx="10" fill="#F4F5F7" stroke="#16233F" stroke-width="3"/>`;
+    const cal=LV.table.cal||10;
+    s+=txt(109,36,LV.table.label||"DÉPART ÉCLAIRAGE",10,"#56637E");
+    s+=`<g data-ctl="breaker" tabindex="0" role="switch" aria-checked="${power}" aria-label="Disjoncteur ${cal} ampères">
+      <rect class="focusring" x="32" y="42" width="46" height="66" rx="5" fill="#FFFFFF" stroke="#16233F" stroke-width="2.5"/>
+      <rect x="45" y="50" width="20" height="40" rx="4" fill="#E2E6EC" stroke="#16233F" stroke-width="1.5"/>
+      <rect x="45" y="${power?56:70}" width="20" height="18" rx="4" fill="${power?"#2FBF6A":"#C7CDD8"}" stroke="#16233F" stroke-width="2"/>
+      ${txt(55,103,"C"+cal,10,"#16233F")}</g>`;
+    s+=txt(135,62,"Disjoncteur",11,"#16233F")+txt(135,76,cal+" A",11,"#16233F")+txt(135,96,power?"Sous tension":"Coupé",10,power?"#1E9E5A":"#56637E",700);
+    s+=`<line x1="30" y1="114" x2="${w+6}" y2="114" stroke="#C7CDD8" stroke-width="2"/>`;
+    if(LV.table.mod==="clock"||LV.table.mod==="dusk"){
+      const r=sim(liveState()),on=r.mOn,m=MOD[LV.table.mod],x0=m.x0||207,rx=x0-18,rw=Math.min((m.dx||36)*(m.t.length-1)+36,336-rx),cx=rx+rw/2;
+      s+=`<rect x="${rx}" y="40" width="${rw}" height="66" rx="6" fill="#FFFFFF" stroke="#16233F" stroke-width="2.5"/>`;
+      s+=txt(cx,57,m.name,12,"#16233F");
+      s+=`<rect x="${cx-40}" y="64" width="80" height="20" rx="4" fill="#16233F"/>`;
+      s+=LV.table.mod==="clock"?txt(cx,79,(r.mPow&&power)?`${String(hour).padStart(2,"0")}:00`:"--:--",12,"#7CFFB2"):txt(cx,79,(r.mPow&&power)?(night?"NUIT":"JOUR"):"----",12,"#7CFFB2");
+      s+=`<circle cx="${rx+rw-12}" cy="52" r="5" fill="${on?"#2FBF6A":"#C7CDD8"}" stroke="#16233F" stroke-width="1.5"/>`;

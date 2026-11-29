@@ -1,0 +1,55 @@
+    const f=x=>p[x]===x?x:(p[x]=f(p[x]));const u=(a,b)=>{p[f(a)]=f(b)};
+    wires.forEach(w=>{if(conducts(w)){u(w.a,w.b);if(w.pinch)u(w.a,w.pinch)}});
+    LV.dev.forEach(d=>{const i=d.id;
+      if(d.kind==="sw"&&S[i]&&!hs.has(i))u(i+".L",i+".1");
+      if(d.kind==="dbl"){if(S[i+"#1"]&&!hs.has(i+"#1"))u(i+".L",i+".1");if(S[i+"#2"]&&!hs.has(i+"#2"))u(i+".L",i+".2")}
+      if(d.kind==="va")u(i+".L",i+(S[i]&&!hs.has(i)?".2":".1"));
+      if(d.kind==="bp"&&S[i]&&!hs.has(i))u(i+".1",i+".2");
+      if(d.kind==="vr"){if(S[i+"#u"]&&!hs.has(i+"#u"))u(i+".L",i+".U");if(S[i+"#d"]&&!hs.has(i+"#d"))u(i+".L",i+".D")}
+    });
+    if(LV.dev.some(d=>d.kind==="carg")&&S.court){const L=f("L"),N=f("N");if(L!==N&&f("cg.L")===L&&f("cg.N")===N)u("cg.L","cg.LP")}
+    if(LV.table.mod==="tele"&&S.tele)u("t.1","t.2");
+    if(LV.table.mod==="minu"&&S.minu)u("m.L","m.3");
+    if(LV.table.mod==="clock"||LV.table.mod==="dusk"){
+      const pf=LV.table.mod==="clock"?"h":"k",L=f("L"),N=f("N"),pw=L!==N&&f(pf+".L")===L&&f(pf+".N")===N;
+      const on=LV.table.mod==="clock"?pw&&!!S.clk:pw&&!!S.nuit&&cellWired(f);
+      if(on)u(pf+".1",pf+".2");
+    }
+    return f;
+  }
+  const cellWired=f=>f("k.C1")!==f("k.C2")&&((f("k.C1")===f("cel.1")&&f("k.C2")===f("cel.2"))||(f("k.C1")===f("cel.2")&&f("k.C2")===f("cel.1")));
+  function sim(S){
+    if(LV.ind)return indSim(S);
+    const f=unionFind(S);
+    const L=f("L"),N=f("N"),PE=f("PE");
+    const r={f,short:L===N,earth:L===PE||N===PE};
+    r.lamps=LV.lamps.map(l=>{
+      if(l.kind==="motor"){const U=f(l.id+".U"),D=f(l.id+".D"),n=f(l.id+".N"),ok=n===N&&L!==N;const up=ok&&U===L,down=ok&&D===L;
+        return{lit:up||down,up,down,live:U===L||D===L,inv:false,earthOk:f(l.id+".PE")===PE}}
+      const a=f(l.id+".L"),b=f(l.id+".N");const lit=(a===L&&b===N)||(a===N&&b===L);
+      return{lit:lit&&!r.short&&!blown.has(l.id),live:a===L||b===L,inv:lit&&a===N&&!l.kind,earthOk:f(l.id+".PE")===PE}});
+    if(LV.table.mod==="tele"){const A1=f("t.A1"),A2=f("t.A2");r.coil=(A1===L&&A2===N)||(A1===N&&A2===L);r.coilLive=A1===L||A2===L}
+    if(LV.table.mod==="minu"){r.powered=f("m.L")===L&&f("m.N")===N;r.trig=r.powered&&f("m.BP")===L}
+    const pair=(a1,a2,b1,b2)=>f(a1)!==f(a2)&&((f(a1)===f(b1)&&f(a2)===f(b2))||(f(a1)===f(b2)&&f(a2)===f(b1)));
+    const tbt230=()=>Object.keys(TERMS).some(id=>TERMS[id].tbt&&(f(id)===L||f(id)===N||f(id)===PE));
+    if(LV.dev.some(d=>d.kind==="carte")){const pw=L!==N&&f("car.L")===L&&f("car.N")===N;
+      r.gate={pow:pw,tbt230:tbt230(),short24:f("car.P")===f("car.Z")||f("car.M1")===f("car.M2")||f("car.F1")===f("car.F2"),
+        motorOk:pair("car.M1","car.M2","mo.1","mo.2"),feuOk:pair("car.F1","car.F2","fc.1","fc.2"),
+        cellPow:[f("tx.P"),f("tx.Z"),f("rx.P"),f("rx.Z")].every(n=>n===f("car.P")||n===f("car.Z"))&&f("tx.P")!==f("tx.Z")&&f("rx.P")!==f("rx.Z"),
+        cellPol:f("tx.P")===f("car.P")&&f("rx.P")===f("car.P")&&f("tx.Z")===f("car.Z")&&f("rx.Z")===f("car.Z"),
+        safety:pair("car.S1","car.S2","rx.C","rx.NF")}}
+    if(LV.dev.some(d=>d.kind==="carg")){const pw=L!==N&&f("cg.L")===L&&f("cg.N")===N;
+      r.garage={pow:pw,tbt230:tbt230(),earth:f("cg.PE")===PE,motorOk:pair("cg.M1","cg.M2","mo.1","mo.2"),bp:f("cg.B1")===f("cg.B2")}}
+    if(LV.table.mod==="clock"||LV.table.mod==="dusk"){const pf=LV.table.mod==="clock"?"h":"k";r.mPow=L!==N&&f(pf+".L")===L&&f(pf+".N")===N;r.mOn=f(pf+".1")===f(pf+".2");if(pf==="k")r.cellOk=cellWired(f)}
+    return r;
+  }
+  function combos(){const out=[];const n=vars.length;for(let m=0;m<(1<<n);m++){const S={};vars.forEach((v,i)=>{if(m&(1<<i))S[v.k]=1});
+    if(LV.dev.some(d=>d.kind==="vr"&&S[d.id+"#u"]&&S[d.id+"#d"]))continue;  // touches verrouillées
+    out.push(S)}return out}
+  const one=k=>({[k]:1});
+
+  /* ---------- vérification : sécurité, puis chaque fonction, puis la norme ---------- */
+  function verdict(){
+    if(LV.ind)return indVerdict();
+    if(!wires.length)return{k:"none"};
+    const all=combos(),base=sim({});

@@ -1,0 +1,77 @@
+      s+=txt(cx,100,on?"contact fermé":"contact ouvert",9,on?"#1E9E5A":"#56637E",700);
+    }
+    else if(LV.table.mod){
+      const m=MOD[LV.table.mod],on=LV.table.mod==="tele"?teleC:minuOn;
+      s+=`<rect x="189" y="40" width="144" height="66" rx="6" fill="#FFFFFF" stroke="#16233F" stroke-width="2.5"/>`;
+      s+=txt(261,58,m.name,12,"#16233F");
+      if(LV.table.mod==="tele")s+=txt(225,76,"bobine",9,"#56637E",700)+txt(297,76,"contact",9,"#56637E",700)+`<line x1="261" y1="66" x2="261" y2="100" stroke="#C7CDD8" stroke-width="1.5"/>`;
+      else{const left=minuOn?Math.max(0,Math.ceil((minuEnd-Date.now())/1000)):0;s+=`<rect x="221" y="66" width="80" height="20" rx="4" fill="#16233F"/>`+txt(261,81,minuOn?`0:0${left}`:"2 min",12,minuOn?"#7CFFB2":"#9AA7C2")}
+      s+=`<circle cx="320" cy="52" r="5" fill="${on?"#2FBF6A":"#C7CDD8"}" stroke="#16233F" stroke-width="1.5"/>`;
+      s+=txt(261,100,on?"contact fermé":"contact ouvert",9,on?"#1E9E5A":"#56637E",700);
+    }
+    return s;
+  }
+  function rocker(cx,y,on,ctl,label){
+    return `<g data-ctl="${ctl}" tabindex="0" role="switch" aria-checked="${on}" aria-label="${label}">
+      <rect class="focusring" x="${cx-17}" y="${y}" width="34" height="48" rx="7" fill="#E9ECF1" stroke="#16233F" stroke-width="2"/>
+      <rect x="${cx-14}" y="${y+3}" width="28" height="21" rx="5" fill="${on?"#C7CDD8":"#FFFFFF"}" stroke="#16233F" stroke-width="2"/>
+      <rect x="${cx-14}" y="${y+24}" width="28" height="21" rx="5" fill="${on?"#FFFFFF":"#C7CDD8"}" stroke="#16233F" stroke-width="2"/></g>`;
+  }
+  function drawWall(d){
+    if(LV.ind)return drawDevInd(d);
+    const labs=WALL[d.kind],w=wallW(labs.length,DX(d.kind)),cx=d.px+w/2,py=d.py;
+    let s=txt(cx,py-8,d.name,12,"var(--label)");
+    s+=`<rect x="${d.px}" y="${py}" width="${w}" height="70" rx="12" fill="#FBFBF7" stroke="#16233F" stroke-width="3"/>`;
+    if(d.kind==="sw")s+=rocker(cx,py+8,!!st[d.id],d.id,d.name);
+    if(d.kind==="va")s+=rocker(cx,py+8,!!st[d.id],d.id,d.name)+txt(cx-30,py+30,"1",10,st[d.id]?"#9AA7C2":"#16233F")+txt(cx+30,py+30,"2",10,st[d.id]?"#16233F":"#9AA7C2");
+    if(d.kind==="dbl")s+=rocker(cx-21,py+8,!!st[d.id+"#1"],d.id+"#1",d.name+" touche 1")+rocker(cx+21,py+8,!!st[d.id+"#2"],d.id+"#2",d.name+" touche 2");
+    if(d.kind==="vr"){const u=!!st[d.id+"#u"],dn=!!st[d.id+"#d"];
+      const btn=(dx,ctl,on,sym,lab)=>`<g data-ctl="${d.id}#${ctl}" tabindex="0" role="button" aria-pressed="${on}" aria-label="${d.name} ${lab}"><rect class="focusring" x="${cx+dx-17}" y="${py+9}" width="34" height="38" rx="7" fill="${on?"#FFC21A":"#FFFFFF"}" stroke="#16233F" stroke-width="2"/>${txt(cx+dx,py+33,sym,14,"#16233F")}</g>`;
+      s+=btn(-40,"u",u,"▲","montée")+btn(0,"s",false,"■","arrêt")+btn(40,"d",dn,"▼","descente")}
+    if(d.kind==="m24"){const mv=anim.dev[d.id]||0;s+=`<circle cx="${cx}" cy="${py+28}" r="21" fill="#E9ECF1" stroke="#16233F" stroke-width="2"/>`+txt(cx,py+30,mv>0?"↻":mv<0?"↺":"M",15,mv?"#1E9E5A":"#16233F")+txt(cx,py+42,"24 V",8,"#56637E",700)}
+    if(d.kind==="feu"){const on=anim.blink&&Math.floor(Date.now()/350)%2===0;s+=`<path d="M${cx-22} ${py+46}a22 22 0 0 1 44 0z" fill="${on?"#FF9E00":"#FFE2B8"}" stroke="#16233F" stroke-width="2"/>`+txt(cx,py+42,"24 V",8,"#7A4A00",700)}
+    if(d.kind==="ctx"||d.kind==="crx"){s+=`<rect x="${cx-16}" y="${py+9}" width="32" height="34" rx="6" fill="#2B3755"/><circle cx="${cx}" cy="${py+26}" r="9" fill="${anim.obstacle?"#D9372B":"#9FD3FF"}"/>`}
+    if(d.kind==="carte"||d.kind==="carg"){s+=`<rect x="${d.px+12}" y="${py+10}" width="${w-24}" height="40" rx="5" fill="#1F6B45" stroke="#16233F" stroke-width="2"/>`+txt(cx,py+30,"CARTE DE COMMANDE",10,"#E2F6EA")+txt(cx,py+44,d.kind==="carte"?"230 V → 24 V · portail":"230 V → 24 V · garage",8,"#BDE8CF",700)}
+    if(d.kind==="cell")s+=`<path d="M${cx-22} ${py+46}a22 22 0 0 1 44 0z" fill="#EEF4FA" stroke="#16233F" stroke-width="2"/><circle cx="${cx}" cy="${py+38}" r="6" fill="${night?"#2B3755":"#FFC21A"}"/>`+txt(cx,py+60,"capteur de lumière",8,"#56637E",700);
+    if(d.kind==="bp"){const on=!!st[d.id];s+=`<g data-ctl="${d.id}" tabindex="0" role="button" aria-label="${d.name}"><circle class="focusring" cx="${cx}" cy="${py+32}" r="22" fill="#E9ECF1" stroke="#16233F" stroke-width="2"/><circle cx="${cx}" cy="${py+32}" r="${on?13:16}" fill="${on?"#FFC21A":"#FFFFFF"}" stroke="#16233F" stroke-width="2"/><circle cx="${cx}" cy="${py+32}" r="3" fill="#FFC21A"/></g>`}
+    return s;
+  }
+  function drawLamps(){
+    return LV.lamps.map(l=>{const{cx,ty}=l,by=ty-114;
+      if(l.kind==="m3")return drawMotorInd(l);
+      if(l.kind==="socket")return `<g class="lamp socket" id="lamp-${l.id}" data-lamp="${l.id}">
+        ${txt(cx,ty-158,l.name,12,"var(--label)")}
+        <rect x="${cx-36}" y="${by-36}" width="72" height="72" rx="14" fill="#FBFBF7" stroke="#16233F" stroke-width="3"/>
+        <circle cx="${cx}" cy="${by}" r="25" fill="#EEF0F3" stroke="#16233F" stroke-width="2"/>
+        <circle cx="${cx-10}" cy="${by+2}" r="4.5" fill="#16233F"/><circle cx="${cx+10}" cy="${by+2}" r="4.5" fill="#16233F"/>
+        <rect x="${cx-3}" y="${by-22}" width="6" height="9" rx="2" fill="#AEB6C2" stroke="#16233F" stroke-width="1.5"/>
+        <circle class="led" cx="${cx+26}" cy="${by+26}" r="5" stroke="#16233F" stroke-width="1.5"/>
+        <rect x="${cx-60}" y="${ty-50}" width="120" height="32" rx="8" fill="#FBFBF7" stroke="#16233F" stroke-width="3"/>
+        ${txt(cx,ty-36,"SOCLE 2P+T 16 A",9,"#56637E")}</g>`;
+      if(l.kind==="motor"||l.kind==="rmotor"){const pos=anim.pos[l.id]==null?.6:anim.pos[l.id],hgt=Math.round(pos*80);
+        return `<g class="lamp shutter" id="lamp-${l.id}" data-lamp="${l.id}">
+        ${txt(cx,ty-158,l.name,12,"var(--label)")}
+        <rect x="${cx-42}" y="${ty-150}" width="84" height="94" rx="4" fill="#BFE3FF" stroke="#16233F" stroke-width="3"/>
+        <rect x="${cx-42}" y="${ty-150}" width="84" height="12" fill="#C7CDD8" stroke="#16233F" stroke-width="2"/>
+        <rect class="slats" x="${cx-40}" y="${ty-138}" width="80" height="${hgt}" fill="url(#slats)"/>
+        <text class="mv" x="${cx}" y="${ty-60}" text-anchor="middle" font-size="9" font-weight="800" fill="#16233F" font-family="Nunito,sans-serif"></text>
+        <rect x="${cx-60}" y="${ty-50}" width="120" height="32" rx="8" fill="#FBFBF7" stroke="#16233F" stroke-width="3"/>
+        ${txt(cx,ty-36,l.kind==="motor"?"MOTEUR 4 FILS":"MOTEUR RADIO",9,"#56637E")}</g>`}
+      if(l.kind==="heater")return `<g class="lamp heater" id="lamp-${l.id}" data-lamp="${l.id}">
+        ${txt(cx,ty-158,l.name,12,"var(--label)")}
+        <rect class="tank" x="${cx-32}" y="${ty-150}" width="64" height="98" rx="26" stroke="#16233F" stroke-width="3"/>
+        ${txt(cx,ty-108,"200 L",12,"#16233F")}${txt(cx,ty-92,"2 200 W",9,"#56637E",700)}
+        <text class="heat" x="${cx}" y="${ty-70}" text-anchor="middle" font-size="9" font-weight="800" fill="#C2410C" font-family="Nunito,sans-serif">en chauffe</text>
+        <rect x="${cx-60}" y="${ty-50}" width="120" height="32" rx="8" fill="#FBFBF7" stroke="#16233F" stroke-width="3"/>
+        ${txt(cx,ty-36,"BOÎTE DE CONNEXION",9,"#56637E")}</g>`;
+      return `<g class="lamp" id="lamp-${l.id}" data-lamp="${l.id}">
+        <circle class="glow" cx="${cx}" cy="${by-8}" r="72" fill="url(#glowGrad)"/>
+        ${txt(cx,ty-158,l.name,12,"var(--label)")}
+        <rect x="${cx-60}" y="${ty-50}" width="120" height="32" rx="8" fill="#FBFBF7" stroke="#16233F" stroke-width="3"/>
+        <rect x="${cx-14}" y="${ty-78}" width="28" height="28" fill="#AEB6C2" stroke="#16233F" stroke-width="3"/>
+        <path d="M${cx-14} ${ty-69}h28M${cx-14} ${ty-60}h28" stroke="#16233F" stroke-width="2"/>
+        <circle class="glass" cx="${cx}" cy="${by}" r="36" fill="#EEF4FA" stroke="#16233F" stroke-width="3" opacity=".95"/>
+        <path class="fil" d="M${cx-10} ${by+24}V${by+8}l4-9 6 9 6-9 4 9v16" fill="none" stroke="#6B7385" stroke-width="2.5" stroke-linejoin="round"/></g>`}).join("");
+  }
+
+  function setupBoard(){

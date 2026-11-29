@@ -1,0 +1,35 @@
+    {let d="M20 80";for(let x=0;x<=280;x+=4)d+=` L${20+x} ${80-50*Math.sin(x/280*2*Math.PI*1.5)}`;
+    SCH["l-ac"]={s:svg(170,"Sinusoïde du courant alternatif : valeur maximale 325 V, période 20 ms",
+      l("var(--muted)","20,80 305,80")+l("var(--muted)","20,20 20,140")+`<path d="${d}" stroke="${P}"/>`+l(O,"20,30 300,30")+t(300,24,"Umax ≈ 325 V",{c:O,s:10,a:"end"})+
+      l(G,"20,45 300,45")+t(300,58,"230 V efficaces",{c:G,s:10,a:"end"})+arr(22,155,206,155,"currentColor")+arr(206,155,22,155,"currentColor")+t(114,150,"T = 20 ms",{s:10})),cap:"La tension monte à environ 325 V, mais sa valeur efficace (celle qui chauffe) est de 230 V. Un aller-retour dure 20 ms."}}
+  })();
+  const isInd=id=>/^i-/.test(id||"");
+  const testState=(T)=>{const r=tres[T.id],n=T.qs.length;if(!r)return{ico:ICON.bolt,cls:""};if(r.best===n)return{ico:ICON.check,cls:"done"};if(coolLeft(T.id)&&r.score<n)return{ico:ICON.cross,cls:"fail"};return{ico:ICON.bolt,cls:""}};
+  const listOf=id=>isLoi(id)?LOIS:isInd(id)?IND_TESTS:allTests();
+  const parcName=id=>isLoi(id)?"Lois électriques":isInd(id)?"Industriel":"Bâtiment";
+  const backOf=id=>isLoi(id)?"lois":"menu";
+  const normeLab=id=>isLoi(id)?"La formule à retenir :":"Ce que dit la norme :";
+  const testNo=id=>listOf(id).findIndex(t=>t.id===id)+1;
+  let tres={};try{tres=JSON.parse(store.get("av-tres")||"{}")}catch(e){tres={}}
+  let testsDone=new Set(Object.keys(tres));
+  const coolLeft=id=>{const r=tres[id];if(!r||store.get("av-nocool")==="1")return 0;return Math.max(0,r.t+COOL-Date.now())};
+  const fmtLeft=ms=>{const m=Math.ceil(ms/60000),h=Math.floor(m/60);return h?`${h} h ${String(m%60).padStart(2,"0")}`:`${m} min`};
+  let curTest=null;
+  function openCours(id){
+    if(id==="bases"){show("course");return}
+    if(id==="calcul"){show("calc");return}
+    const T=listOf(id).find(t=>t.id===id);if(!T)return;
+    mode="cours";curTest=id;
+    $("cvEyebrow").textContent=`${parcName(id)} · Cours ${testNo(id)}`;$("cvTitle").textContent=T.title;
+    $("cvBoss").innerHTML=(isLoi(id)?"<b>Le formateur :</b> ":isInd(id)?"<b>Le chef d'atelier :</b> ":"<b>Le patron :</b> ")+T.boss;
+    $("cvBody").innerHTML="<ul class=\"learn\">"+T.learn.map(l=>`<li>${l}</li>`).join("")+"</ul>"+schFig(id);
+    $("cvNorme").innerHTML=`<b>${normeLab(id)}</b> `+(T.memo||NORMES[id]||T.norme);
+    $("cvPrev").hidden=testNo(id)===1;
+    const nx=listOf(id)[testNo(id)];$("cvGo").textContent=nx?`Cours suivant : ${nx.title.toLowerCase()} →`:"Retour au menu";
+    show("cours");
+  }
+  // schémas des cours 1 et 2 (pages fixes)
+  [["courseView","bases"],["calcView","calcul"]].forEach(([v,id])=>{const n=document.querySelector(`#${v} .norme`);if(n)n.insertAdjacentHTML("beforebegin",schFig(id))});
+  $("cvGo").addEventListener("click",()=>{const nx=listOf(curTest)[testNo(curTest)];nx?openCours(nx.id):show(backOf(curTest))});
+  const normeBox=id=>{const T=listOf(id).find(t=>t.id===id)||{};return `<div class="norme"><b>${normeLab(id)}</b> ${T.memo||NORMES[id]||T.norme}</div>`};
+  function openTest(id){

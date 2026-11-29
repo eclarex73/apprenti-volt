@@ -1,0 +1,45 @@
+      else{const inp=el.querySelector("input"),go=()=>{const v=window.__calcEval(inp.value);if(isNaN(v)||!isFinite(v)){const f=el.querySelector(".qfb");f.hidden=false;f.className="qfb wrong";f.textContent="Tape un nombre ou un calcul, par exemple 7000 ÷ 230.";return}answer(id,Math.abs(v-ex.ans)<=ex.tol,el)};
+        el.querySelector(".check").addEventListener("click",go);inp.addEventListener("keydown",e=>{if(e.key==="Enter")go()})}
+    });
+  })();
+
+  /* =====================================================================
+     PLATINE — composants, bornes, routage
+     ===================================================================== */
+  const COLORS=[
+    {id:"rouge",name:"Rouge",c:"#D7261E",k:"phase"},
+    {id:"marron",name:"Marron",c:"#7A4A22",k:"phase"},
+    {id:"noir",name:"Noir",c:"#1C2130",k:"phase"},
+    {id:"orange",name:"Orange",c:"#F07A12",k:"phase"},
+    {id:"violet",name:"Violet",c:"#7B3FC4",k:"phase"},
+    {id:"gris",name:"Gris",c:"#8A8F98",k:"phase"},
+    {id:"blanc",name:"Blanc",c:"#F4F4EE",k:"phase"},
+    {id:"bleu",name:"Bleu",c:"#2F6FE0",k:"neutre"},
+    {id:"vj",name:"Vert/jaune",c:"url(#vj)",k:"terre",css:"repeating-linear-gradient(45deg,#1E9E3E 0 5px,#F5D000 5px 9px)"}
+  ];
+  const WALL={sw:["L","1"],dbl:["L","1","2"],va:["L","1","2"],bp:["1","2"],cell:["1","2"],
+    vr:["L",["U","↑"],["D","↓"]],m24:["1","2"],feu:["1","2"],ctx:[["P","+"],["Z","−"]],crx:[["P","+"],["Z","−"],["C","C"],["NF","NF"]],
+    carte:["L","N",["M1","M"],["M2","M"],["F1","F"],["F2","F"],["P","+"],["Z","−"],["S1","S"],["S2","S"]],
+    carg:["L","N",["PE","⏚"],["M1","M"],["M2","M"],["B1","BP"],["B2","BP"],"LP"],
+    kt:["A2","16","18"],km:["A2","2","4","6","14","22"],rt:["2","4","6","96"],qm:["2","4","6"],bpm:["13","14"],bpa:["11","12"],fdc:["11","12"],voy:["X1","X2"]};
+  const WL=k=>WALL[k].map(x=>Array.isArray(x)?x:[x,x]);
+  const DX=k=>["carte","carg","km","rt","qm","kt"].includes(k)?27:36;
+  const TBT_KINDS=["m24","feu","ctx","crx"];
+  const TBT_CARD={car:["M1","M2","F1","F2","P","Z","S1","S2"],cg:["M1","M2","B1","B2"]};
+  const MOD={tele:{name:"Télérupteur",t:[["A1","A1"],["A2","A2"],["1","1"],["2","2"]],pfx:"t"},
+             minu:{name:"Minuterie",t:[["L","L"],["N","N"],["BP","BP"],["3","3"]],pfx:"m"},
+             clock:{name:"Horloge",t:[["L","L"],["N","N"],["1","1"],["2","2"]],pfx:"h"},
+             dusk:{name:"Crépusculaire",t:[["L","L"],["N","N"],["1","1"],["2","2"],["C1","C1"],["C2","C2"]],pfx:"k",x0:198,dx:27}};
+  const HC=[22,23,0,1,2,3,4,5];
+  const board=$("board"),wiresG=$("wires"),termsG=$("terms"),fb=$("feedback");
+  let LV,TERMS,vars,blocked,COLS=40,ROWS,W1=41;
+  let wires=[],power=false,sel=null,color="rouge",manual=false,fails=0,shocks=0,lives=3,done=false,tripMsg="",alertMsg="";
+  let st={},teleC=false,prevCoil=false,minuOn=false,minuEnd=0,minuTimer=null,prog=Array(24).fill(false),hour=20,night=false,
+    anim={pos:{},dev:{},blink:false,obstacle:false,gate:0,gdir:0,door:0,ddir:0,msg:""},paired=false,pairWait=0,rmove=0,courtOn=false,courtEnd=0,prevBp=false,animTimer=null;
+  // dépannage
+  let tool="main",mSel=null,measure="",blown=new Set(),hs=new Set(),fault=null,useless=0,depSnap=null,client="";
+
+  function wallW(n,dx){return (dx||36)*(n-1)+54}
+  function buildTerms(){
+    TERMS={};
+    const add=(id,x,y,lab,stub,name)=>TERMS[id]={x,y,lab,dir:[0,1],stub,name};

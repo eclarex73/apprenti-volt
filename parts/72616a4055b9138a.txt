@@ -1,0 +1,58 @@
+.prog{display:grid;grid-template-columns:repeat(12,1fr);gap:4px}
+.prog button{padding:6px 0;font-size:.75rem;border-radius:7px;font-variant-numeric:tabular-nums;min-width:0}
+.prog button[aria-pressed="true"]{background:var(--accent);border-color:#C99300;color:var(--accent-ink)}
+.prog button.now{outline:2px solid var(--ink);outline-offset:1px}
+.tools{display:flex;gap:6px;flex-wrap:wrap;padding:0 4px}
+.tl{padding:7px 11px;border-radius:10px;font-size:.82rem}
+.tl[aria-pressed="true"]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+.measure{background:#16233F;color:#C8F7DC;border-radius:12px;padding:9px 12px;font-size:.88rem;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;min-height:2.6em}
+.measure b{color:#7CFFB2;font-size:1.05rem}
+.link{background:none;border:none;padding:4px;color:var(--muted);font-size:.82rem;text-decoration:underline;font-weight:700;align-self:center}
+
+.feedback{border-radius:16px;padding:14px;border:2px solid;display:flex;flex-direction:column;gap:8px}
+.feedback.ok{background:var(--good-bg);border-color:var(--good)}
+.feedback.ko{background:var(--bad-bg);border-color:var(--bad)}
+.feedback h3{font-size:1.3rem}
+.feedback.ok h3{color:var(--good)} .feedback.ko h3{color:var(--bad)}
+.feedback p{margin:0}
+.feedback .also{border-top:2px dashed var(--line);padding-top:8px;font-size:.92rem}
+.norm{font-size:.72rem;font-weight:800;text-transform:uppercase;letter-spacing:.06em;color:var(--warn)}
+.more{display:flex;flex-direction:column;gap:8px;border-top:2px dashed var(--line);padding-top:10px;font-size:.95rem}
+.more p{margin:0}
+.more a{color:inherit;font-weight:800}
+.fb-actions{display:flex;gap:8px;flex-wrap:wrap}
+.fb-actions button{padding:8px 12px;font-size:.9rem}
+.tip{font-size:.85rem;color:var(--muted)}
+
+/* ---- écran de jeu : tout tient dans l'écran, sans défiler ---- */
+.menu-btn{display:inline-flex;align-items:center;gap:5px;padding:5px 10px;border-radius:999px;font-size:.8rem}
+body.menu .path{display:none}
+body.home .topbar,body.home .path{display:none}
+/* ---- accueil ---- */
+.h-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.prof-btn{display:flex;align-items:center;gap:8px;padding:5px 12px 5px 5px;border-radius:999px;min-width:0;max-width:62%}
+.prof-btn b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block;line-height:1.1}
+.prof-btn small{display:block;font-size:.68rem;color:var(--muted);font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.prof-btn span{min-width:0;text-align:left}
+.ava{width:40px;height:40px;flex:0 0 40px;border-radius:50%;display:grid;place-items:center;font-size:1.35rem;background:var(--accent);border:2px solid #C99300;line-height:1}
+.ava.big{width:76px;height:76px;flex-basis:76px;font-size:2.6rem}
+.note-chip{display:flex;flex-direction:column;align-items:flex-end;line-height:1;padding:6px 12px;border-radius:14px;background:var(--panel);border:2px solid var(--line)}
+.note-chip small{font-size:.66rem;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.note-chip b{font-family:var(--f-display);font-size:1.6rem;font-variant-numeric:tabular-nums;margin-top:3px}
+.note-chip b i{font-style:normal;font-size:.9rem;color:var(--muted)}
+.h-hero{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;padding:18px 0 6px}
+.h-hero svg{width:64px;height:64px}
+.h-hero h1{font-size:2.2rem}
+.h-hero p{margin:0;color:var(--muted);font-weight:700}
+.h-btns{display:flex;flex-direction:column;gap:12px}
+.h-btn{display:flex;align-items:center;gap:14px;text-align:left;padding:16px;border-radius:18px;box-shadow:0 4px 0 var(--line)}
+.h-btn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
+.h-btn .ico{width:54px;height:54px;flex:0 0 54px;border-radius:14px;display:grid;place-items:center;font-size:1.9rem;background:var(--bg)}
+.h-btn b{font-family:var(--f-display);font-size:1.35rem;display:block;line-height:1.1}
+.h-btn small{display:block;color:var(--muted);font-size:.8rem;font-weight:700;margin-top:2px}
+.h-btn .nt{margin-left:auto;font-family:var(--f-display);font-size:1.1rem;font-variant-numeric:tabular-nums;white-space:nowrap}
+.h-btn.rew .ico{background:#FFE3EC}.h-btn.loi .ico{background:#EADFFF;color:#4B2A8C;font-family:var(--f-display);font-weight:800}.h-btn.bat .ico{background:#FFE7A3}.h-btn.ind .ico{background:#CFE0FF}.h-btn.not .ico{background:#D6F2E1}
+.h-btn.defi{border-color:var(--accent);box-shadow:0 4px 0 #C99300}
+.h-btn.defi .ico{background:var(--accent)}
+.h-btn.defi.fait{border-color:var(--good);box-shadow:0 4px 0 var(--line)}
+.h-btn.defi.fait .ico{background:var(--good-bg)}

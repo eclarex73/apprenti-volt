@@ -1,0 +1,46 @@
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="winTitle">
+    <h2 id="winTitle">Chantier réussi !</h2>
+    <div class="stars" id="stars"></div>
+    <div class="pts" id="winPts"></div>
+    <div class="badge" id="badgeGrade" hidden>
+      <svg viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="22" r="20" fill="var(--accent)" stroke="#C99300" stroke-width="3"/><path d="M22 9l3.6 7.6 8.2.9-6.1 5.6 1.8 8.1L22 27.1l-7.5 4.1 1.8-8.1-6.1-5.6 8.2-.9z" fill="#16233F"/></svg>
+      <div id="gradeTxt"></div>
+    </div>
+    <div class="badge" id="badge1" hidden>
+      <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M14 2h16l-4 14H18z" fill="#3B6FD9"/><circle cx="22" cy="28" r="14" fill="var(--accent)" stroke="#C99300" stroke-width="3"/><path d="M24 18l-7 11h5l-2 8 8-12h-5z" fill="#16233F"/></svg>
+      <div><b>Badge : Du premier coup</b><br>Circuit conforme sans aucune erreur.</div>
+    </div>
+    <div class="badge" id="badge2" hidden>
+      <svg viewBox="0 0 44 44" aria-hidden="true"><path d="M14 2h16l-4 14H18z" fill="#1E9E5A"/><circle cx="22" cy="28" r="14" fill="#E2F6EA" stroke="#1E9E5A" stroke-width="3"/><path d="M15 28l5 5 9-10" stroke="#1E9E5A" stroke-width="4" fill="none" stroke-linecap="round"/></svg>
+      <div><b>Badge : Zéro châtaigne</b><br>Tout câblé hors tension.</div>
+    </div>
+    <p id="faultTxt" hidden></p>
+    <p id="endTxt" hidden>Tu as fini tous les niveaux du prototype. La suite arrive bientôt !</p>
+    <button type="button" class="btn-main next" id="winNext">Niveau suivant</button>
+    <button type="button" id="seeWhy">Voir l'explication</button>
+    <button type="button" id="replay">Rejouer le niveau</button>
+  </div>
+</div>
+
+<script>
+(function(){
+  const NS="http://www.w3.org/2000/svg";
+  const $=id=>document.getElementById(id);
+  const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+  const pick=a=>a[Math.floor(Math.random()*a.length)];
+  const W={
+    circuit:"https://fr.wikipedia.org/wiki/Circuit_%C3%A9lectrique",
+    cc:"https://fr.wikipedia.org/wiki/Court-circuit",
+    terre:"https://fr.wikipedia.org/wiki/Prise_de_terre",
+    norme:"https://fr.wikipedia.org/wiki/NF_C_15-100",
+    diff:"https://fr.wikipedia.org/wiki/Disjoncteur_diff%C3%A9rentiel",
+    inter:"https://fr.wikipedia.org/wiki/Interrupteur",
+    vv:"https://fr.wikipedia.org/wiki/Circuit_va-et-vient",
+    tele:"https://fr.wikipedia.org/wiki/T%C3%A9l%C3%A9rupteur",
+    minu:"https://fr.wikipedia.org/wiki/Minuterie"
+  };
+  const GRADES=["Touche-à-fil","Dénudeur de câbles","Apprenti des bornes","Maître du va-et-vient","Électricien confirmé","Seigneur du tableau","Légende des volts"];
+
+  /* =====================================================================
+     NIVEAUX — coordonnées sur la grille de 9 (un trou sur deux de la platine)
+     fns = les « fonctions » du chantier, vérifiées une par une

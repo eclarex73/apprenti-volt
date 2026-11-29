@@ -1,0 +1,37 @@
+    renderSwatches();renderTools();
+    const t=$("test");
+    t.textContent=done?(mode==="ind"?(cur<IND_LEVELS.length-1?"Niveau suivant →":"Fin du prototype"):mode==="level"?(cur<LEVELS.length-1?"Niveau suivant →":"Fin du prototype"):mode==="client"?"Nouvelle demande →":"Nouvelle panne →"):(mode==="dep"?"J'ai réparé":"Tester mon circuit");
+    t.classList.toggle("next",done);
+  }
+
+  /* =====================================================================
+     MESSAGES
+     ===================================================================== */
+  const MSG={
+    none:{t:"Aucun fil branché",s:"Disjoncteur coupé, choisis une couleur, puis touche une borne et une autre pour tirer ton premier fil.",
+      d:"<p>Commence par la phase : elle part de la borne L du tableau.</p>",l:W.circuit},
+    shortLN:{t:"Aïe, court-circuit !",s:"La phase et le neutre se retrouvent reliés sans passer par une lampe. Le disjoncteur saute aussitôt.",
+      d:"<p>Un <b>court-circuit</b>, c'est quand la phase rejoint le neutre sans rien à alimenter entre les deux. Le courant devient énorme en une fraction de seconde. Le disjoncteur 10 A coupe pour éviter que les fils chauffent et prennent feu.</p><p>Une lampe (ou une bobine) doit toujours se trouver <b>entre</b> la phase et le neutre.</p>",l:W.cc},
+    shortCmd:{t:"Aïe, court-circuit à la manœuvre !",s:"",
+      d:"<p>Un interrupteur ou un poussoir fermé, c'est juste un contact métallique : il ne freine pas le courant. S'il relie la phase au neutre, chaque manœuvre provoque un <b>court-circuit</b>.</p><p>Une commande coupe la <b>phase</b> qui va vers la lampe ou vers la bobine. Elle ne doit jamais la relier au neutre.</p>",l:W.cc},
+    earth:{t:"Défaut à la terre !",s:"Un conducteur actif (phase ou neutre) est relié à la terre. Le différentiel 30 mA déclenche.",
+      d:"<p>La terre ne transporte normalement <b>aucun courant</b>. Le différentiel 30 mA compare le courant qui part par la phase et celui qui revient par le neutre. S'il en manque, c'est qu'il fuit ailleurs, peut-être à travers quelqu'un : il coupe tout.</p><p>Le fil de terre ne se raccorde qu'aux bornes ⏚.</p>",l:W.diff},
+    open:{t:"Rien ne s'allume",s:"Le circuit est ouvert : la phase n'arrive pas à la lampe, ou le neutre ne revient pas au tableau.",
+      d:"<p>Le courant ne circule que dans une <b>boucle fermée</b>. Suis le chemin depuis la borne L du tableau jusqu'à la borne L de la lampe, puis de la borne N de la lampe jusqu'à la borne N du tableau. S'il manque un seul fil, rien ne passe.</p>",l:W.circuit},
+    noControl:{t:"Allumée… mais impossible d'éteindre",s:"Une lampe reste allumée même quand les commandes sont au repos : elle est branchée en direct sur la phase.",
+      d:"<p>Le courant prend le chemin qu'on lui offre. Si la phase va directement à la lampe, les commandes ne servent plus à rien. La phase doit être <b>obligée</b> de passer par la commande pour atteindre la lampe.</p>",l:W.inter},
+    lampDead:{t:"Une lampe ne s'allume jamais",s:"",
+      d:"<p>Chaque lampe a besoin de trois choses : son <b>retour</b> (la phase commandée), son <b>neutre</b> et sa <b>terre</b>. Vérifie les trois bornes de la lampe qui reste éteinte.</p>",l:W.circuit},
+    dblLogic:{t:"La commande ne suit pas la touche",s:"",
+      d:"<p>Chaque lampe doit s'allumer avec <b>une seule</b> touche, et s'éteindre quand on la remet, quoi que fasse l'autre touche. La borne L reçoit la phase, la borne 1 part vers une lampe, la borne 2 vers l'autre.</p>",l:W.inter},
+    sameKey:{t:"Les deux lampes sur la même touche",s:"Les deux lampes s'allument avec la même touche : l'autre touche ne sert à rien.",
+      d:"<p>Le principe du double allumage : <b>une touche par lampe</b>. Relie la borne 1 de l'interrupteur à une lampe et la borne 2 à l'autre.</p>",l:W.inter},
+    vvLogic:{t:"Le va-et-vient ne marche pas dans tous les cas",s:"Dans certaines positions, un des interrupteurs ne change rien à la lampe.",
+      d:"<p>Teste les quatre positions : chaque basculement, d'un côté ou de l'autre, doit changer l'état de la lampe.</p><p>Vérifie que la phase arrive sur le <b>L</b> du premier, que le <b>L</b> du second part vers la lampe, et que les <b>navettes</b> relient les bornes 1 et 2 d'un interrupteur aux bornes 1 et 2 de l'autre.</p>",l:W.vv},
+    crossed:{t:"Les circuits sont mélangés",s:"",
+      d:"<p>Chaque lampe ne doit obéir qu'à <b>ses</b> commandes. Ici, un retour ou une navette d'une pièce rejoint le circuit d'une autre pièce.</p><p>Suis le retour de chaque lampe jusqu'à sa commande : il ne doit croiser aucun fil d'une autre fonction.</p>",l:W.circuit},
+    directLamp:{t:"La lampe ne s'éteint jamais",s:"",
+      d:"<p>La lampe est alimentée directement, sans passer par l'appareil qui doit la commander. La phase de la lampe doit sortir de l'appareil : borne 2 du télérupteur, ou borne 3 de la minuterie.</p>",l:W.tele},
+    bpOnLamp:{t:"Le poussoir allume la lampe en direct",s:"La lampe ne s'allume que pendant l'appui sur le poussoir : le poussoir est dans le circuit de la lampe.",
+      d:"<p>Un poussoir ne reste fermé que le temps de l'appui. Il ne doit pas alimenter la lampe, mais <b>donner un ordre</b> à l'appareil du tableau (bobine A1 du télérupteur, ou borne BP de la minuterie). C'est l'appareil qui alimente la lampe.</p>",l:W.tele},
+    teleNoPower:{t:"La lampe ne s'allume jamais",s:"Même contact fermé, la lampe reste éteinte : le circuit de puissance est incomplet.",

@@ -1,0 +1,99 @@
+    }
+    if(t==="tele"||t==="minu"){
+      const k=t==="tele"?"tele":"minu";
+      if(t==="minu"&&!sim({}).powered)return{k:"minuNoPower"};
+      const on=LL.map(x=>lt(one(k),x)),off=LL.map(x=>lt({},x));
+      const dl=LL.filter((x,j)=>on[j]&&off[j]);if(dl.length)return{k:"directLamp",dev:t==="tele"?"télérupteur":"minuterie",who:multi?names(dl):""};
+      if(ds.some(p=>LL.some(x=>lt(one(p),x))))return{k:"bpOnLamp"};
+      if(on.every(v=>!v))return{k:t==="tele"?"teleNoPower":"minuNoLamp"};
+      const dead=LL.filter((x,j)=>!on[j]);if(dead.length)return{k:"lampDead",who:names(dead)};
+      if(t==="tele"){if(sim({}).coil)return{k:"coilAlways"};const dp=ds.find(p=>!sim(one(p)).coil);if(dp)return{k:"bpDeadTele",who:LV.dev.find(d=>d.id===dp).name}}
+      else{if(sim({}).trig)return{k:"minuAlways"};const dp=ds.find(p=>!sim(one(p)).trig);if(dp)return{k:"bpDeadMinu",who:LV.dev.find(d=>d.id===dp).name}}
+    }
+    if(t==="shutter"){
+      const u=F.dev+"#u",d=F.dev+"#d";
+      for(const x of LL){
+        const s3=[{},one(u),one(d)].map(S=>{const m=sim(S).lamps[x.i];return m.up&&m.down?"B":m.up?"U":m.down?"D":"0"});
+        if(s3[0]!=="0")return{k:"motorAlways",who:x.name};
+        if(s3[1]==="B"||s3[2]==="B")return{k:"motorBoth"};
+        if(s3[1]==="0"&&s3[2]==="0")return{k:"motorNoPower",who:x.name};
+        if(s3[1]==="D"&&s3[2]==="U")return{k:"motorReversed",who:x.name};
+        if(s3[1]!=="U"||s3[2]!=="D")return{k:"motorOneWay",who:x.name};
+      }
+    }
+    if(t==="radio"){
+      if(LL.some(x=>!lt({},x)))return{k:"radioNoPower"};
+      if(!paired)return{k:"radioNotPaired"};
+    }
+    if(t==="gate"||t==="garage"){
+      const g=t==="gate"?sim({}).gate:sim({}).garage;
+      if(!g.pow)return{k:"carteNoPower"};
+      if(g.tbt230)return{k:"tbt230"};
+      if(t==="gate"&&g.short24)return{k:"short24"};
+      if(!g.motorOk)return{k:"motorNotWired"};
+      if(t==="gate"){if(!g.feuOk)return{k:"feuNotWired"};if(!g.cellPow)return{k:"cellNoPower"};if(!g.cellPol)return{k:"cellPolarity"};if(!g.safety)return{k:"safetyNotWired"}}
+      else{
+        if(g.bp||!sim(one("bm")).garage.bp)return{k:"bpNotWired"};
+        const on=LL.map(x=>lt(one("court"),x)),off=LL.map(x=>lt({},x));
+        if(LL.some((x,j)=>on[j]&&off[j]))return{k:"directLamp",dev:"courtoisie"};
+        if(on.every(v=>!v))return{k:"courtesyNoLamp"};
+      }
+    }
+    if(t==="socket"){
+      const on=LL.map(x=>lt({},x));
+      if(on.every(v=>!v))return{k:"open",who:names(LL)};
+      const dead=LL.filter((x,j)=>!on[j]);if(dead.length)return{k:"socketDead",who:names(dead)};
+    }
+    if(t==="clock"||t==="dusk"){
+      const k=t==="clock"?"clk":"nuit",b=sim({});
+      if(!b.mPow)return{k:t==="clock"?"clkNoPower":"duskNoPower"};
+      if(t==="dusk"&&!b.cellOk)return{k:"cellNotWired"};
+      const on=LL.map(x=>lt(one(k),x)),off=LL.map(x=>lt({},x));
+      const dl=LL.filter((x,j)=>on[j]&&off[j]);if(dl.length)return{k:"directLamp",dev:t==="clock"?"horloge":"crépusculaire",who:multi?names(dl):""};
+      if(on.every(v=>!v))return{k:t==="clock"?"clkNoLoad":"duskNoLoad"};
+    }
+    // une lampe ne doit réagir qu'à ses propres commandes
+    const own=fnVars(F);
+    for(const v of vars){if(own.includes(v.k))continue;for(const x of LL){if(lt(one(v.k),x)!==lt({},x))return{k:"crossed",who:x.name,cmd:v.name}}}
+    return null;
+  }
+
+  /* ---------- couleurs ---------- */
+  const wireColor=w=>COLORS.find(c=>c.id===w.c);
+  function needOf(w,r){
+    if(LV.ind)return needOfInd(w,r);
+    const net=r.f(w.a),has=id=>TERMS[id]&&r.f(id)===net;
+    if(Object.keys(TERMS).some(id=>TERMS[id].tbt&&has(id))&&!has("L")&&!has("N")&&!has("PE"))return"tbt";
+    const src=[has("L")&&"phase",has("N")&&"neutre",has("PE")&&"terre"].filter(Boolean);
+    if(src.length>1)return null;if(src.length===1)return src[0];
+    const ids=Object.keys(TERMS).filter(has);
+    const hint=new Set(ids.map(id=>/\.N$/.test(id)?"neutre":/\.PE$/.test(id)?"terre":id==="t.A2"?null:"phase").filter(Boolean));
+    return hint.size===1?[...hint][0]:null;
+  }
+  function colorFaults(){
+    const saved=wires;wires=wires.map(w=>Object.assign({},w,{broken:false,loose:null}));
+    const r=sim({});const out=wires.map((w,i)=>({w:saved[i],need:needOf(w,r)})).filter(x=>x.need&&(x.need==="tbt"?wireColor(x.w).k==="terre":x.need!==wireColor(x.w).k));
+    wires=saved;return out;
+  }
+  const ROLE={phase:"une phase",neutre:"le neutre",terre:"la terre",tbt:"de la très basse tension (le vert/jaune est réservé à la terre)"};
+  function colorAdvice(x){
+    const c=wireColor(x.w).name.toLowerCase();
+    if(x.need==="neutre")return `Ce fil ${c} est relié au neutre : il doit être bleu.`;
+    if(x.need==="terre")return `Ce fil ${c} est relié à la terre : il doit être vert/jaune.`;
+    if(x.need==="tbt")return `Ce fil vert/jaune est en très basse tension : le vert/jaune est réservé à la terre, prends une autre couleur.`;
+    return `Ce fil ${c} transporte une phase : ${x.w.c==="bleu"?"le bleu est réservé au neutre":"le vert/jaune est réservé à la terre"}. Prends du rouge, du marron, du noir, de l'orange ou du violet.`;
+  }
+
+  /* ---------- mesures (dépannage) ---------- */
+  function loadsOf(f){
+    const e=[];
+    LV.lamps.forEach(l=>{if(!blown.has(l.id))e.push([f(l.id+".L"),f(l.id+".N"),"lamp"])});
+    if(LV.table.mod==="tele")e.push([f("t.A1"),f("t.A2"),"coil"]);
+    return e;
+  }
+  function vat(a,b){
+    if(!power)return 0;
+    const f=unionFind(liveState()),L=f("L"),NR=new Set([f("N"),f("PE")]),E=loadsOf(f);
+    const cls=n=>{if(n===L)return"P";if(NR.has(n))return"N";let p=false,q=false;E.forEach(([x,y])=>{const o=x===n?y:y===n?x:null;if(o===null||o===n)return;if(o===L)p=true;if(NR.has(o))q=true});return p&&q?"M":p?"P":q?"N":"F"};
+    const A=cls(f(a)),B=cls(f(b)),s=[A,B].sort().join("");
+    if(s==="NP")return 230;if(s==="MN"||s==="MP")return 115;return 0;

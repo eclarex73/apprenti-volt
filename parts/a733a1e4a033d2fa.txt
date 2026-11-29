@@ -1,0 +1,35 @@
+      </div>`;
+    $("devis").querySelectorAll(".dv-line input").forEach(inp=>inp.addEventListener("input",()=>{const l=inp.closest(".dv-line"),c=CATA.find(x=>x.k===l.dataset.k),q=num(inp.value);l.querySelector(".lt").textContent=q>0?euro(q*c.p):"–";l.classList.remove("bad","good");dvRecalc()}));
+    dvTva=DV.tva;dvRecalc();
+    $("dvFb").hidden=true;$("dvCheck").textContent="Vérifier mon devis";show("devis");
+  }
+  // totaux automatiques à partir des quantités saisies et du taux choisi
+  function dvTotals(){let ht=0;$("devis").querySelectorAll(".dv-line").forEach(l=>{const c=CATA.find(x=>x.k===l.dataset.k),q=num(l.querySelector("input").value);if(q>0)ht+=q*c.p});
+    ht=Math.round(ht*100)/100;const tv=dvTva==null?null:Math.round(ht*dvTva)/100;return{ht,tv,ttc:tv==null?null:Math.round((ht+tv)*100)/100}}
+  function dvRecalc(){const t=dvTotals(),o=c=>$("devis").querySelector(".dv-sum."+c+" output");
+    o("ht").textContent=euro(t.ht);o("tv").textContent=t.tv==null?"choisis le taux":euro(t.tv);o("ttc").textContent=t.ttc==null?"–":euro(t.ttc)}
+  function dvShow(ok,title,html){const f=$("dvFb");f.className="feedback "+(ok?"ok":"ko");f.innerHTML=`<h3>${title}</h3>${html}`;f.hidden=false;f.scrollIntoView({behavior:"smooth",block:"nearest"})}
+  $("dvNew").addEventListener("click",()=>openDevis());
+  $("dvCheck").addEventListener("click",()=>{
+    if(dvDone){openDevis();return}
+    const errs=[];
+    const got={};$("devis").querySelectorAll(".dv-line").forEach(l=>{got[l.dataset.k]=num(l.querySelector("input").value)||0});
+    const diff=cb=>CATA.filter(c=>{const v=got[c.k]||0,lo=cb.q[c.k]||0,hi=cb.mx[c.k]||0;return v<lo-1e-6||v>hi+1e-6}).map(c=>c.k);
+    // on compare à toutes les façons justes (fils ou câble pour chaque tronçon, avec un peu de rab) et on garde la plus proche
+    let best=null;devisCombos(DV).forEach(cb=>{const d=diff(cb);if(!best||d.length<best.d.length)best={d,q:cb.q,mx:cb.mx}});
+    $("devis").querySelectorAll(".dv-line").forEach(l=>{const k=l.dataset.k,bad=best.d.includes(k);l.classList.toggle("bad",bad);l.classList.toggle("good",!bad&&(best.q[k]||0)>0)});
+    best.d.forEach(k=>{const c=CATA.find(x=>x.k===k),want=best.q[k]||0,v=got[k]||0,lng=/^[fgc]\d|^c\dg/.test(k)&&want>0;
+      const sens=lng?(v<want?"trop court. ":"trop de rab. "):"";
+      errs.push(`<b>${c.n}</b> : ${sens}${DV.hints[k]||segHint(DV,k)||(/^c\dg/.test(k)&&!want?"ce câble n'a pas le bon nombre de conducteurs ou la bonne section pour ce chantier.":/^[fg]\d/.test(k)&&!want?"pas besoin de cette ligne avec ce que tu as choisi.":want?"relis ce qu'il faut prévoir, cette ligne est utile.":"pas besoin de cette ligne pour ce chantier.")}`)});
+    if(errs.length){dvFails++;dvShow(false,"Les quantités ne sont pas bonnes",`<p>${errs.length} ligne${errs.length>1?"s":""} à revoir (en rouge) :</p><p>${errs.join("<br>")}</p>`);return}
+    const {ht,tv,ttc}=dvTotals();
+    dvDone=true;const dn=addNote("devis",Math.max(4,20-dvFails*3));store.set("av-devis",String((+store.get("av-devis")||0)+1));renderTop();
+    dvShow(true,"Devis validé !",`<p>Total HT ${euro(ht)} · TVA ${String(DV.tva).replace(".",",")} % ${euro(tv)} · <b>TTC ${euro(ttc)}</b></p><p>Note : <b>${fmtN(dn)}/20</b>. Le client peut signer : n'oublie pas qu'un devis signé t'engage sur le prix.</p>`);
+    $("dvCheck").textContent="Nouveau devis →";
+  });
+
+  /* ---------- dépannage : panne cachée ---------- */
+  const DEP_POOL=()=>LEVELS.map((L,i)=>Object.assign({key:"N"+(i+1)},L)).concat(CLIENTS);
+  function loadRef(sc){wires=sc.ref.map(([c,a,b])=>({a,b,c,orig:true}))}
+  const devOf=t=>t.split(".")[0];
+  function candidates(sc){

@@ -1,0 +1,59 @@
+    wires.splice(i,1);alertMsg="";hideFb();render();
+  }
+  function replaceAt(target){
+    if(power){shock();return}
+    if(target.lamp){const l=LV.lamps.find(x=>x.id===target.lamp);if(blown.delete(l.id))say(`Ampoule de « ${l.name} » remplacée : elle était grillée !`);else{useless++;say(`L'ampoule de « ${l.name} » était bonne. Remplacée quand même.`)}return}
+    const d=LV.dev.find(x=>x.id===target.dev);const keys=d.kind==="dbl"?[d.id+"#1",d.id+"#2"]:d.kind==="vr"?[d.id+"#u",d.id+"#d"]:[d.id];
+    if(keys.some(k=>hs.delete(k))){keys.forEach(k=>hs.delete(k));say(`« ${d.name} » remplacé : il était hors service !`)}else{useless++;say(`« ${d.name} » marchait bien. Remplacé quand même.`)}
+  }
+  const liveState=()=>Object.assign({},st,{tele:teleC?1:0,minu:minuOn?1:0,clk:prog[hour]?1:0,nuit:night?1:0,court:courtOn?1:0});
+  function step(){
+    if(LV.ind)return indStep();
+    tripMsg="";
+    if(power){
+      let r=sim(liveState());
+      if(!r.short&&!r.earth){
+        if(LV.table.mod==="tele"){if(r.coil&&!prevCoil)teleC=!teleC;prevCoil=!!r.coil}
+        if(LV.table.mod==="minu"){if(r.trig){minuOn=true;minuEnd=Date.now()+6000;startMinu()}if(!r.powered)minuOn=false}
+        r=sim(liveState());
+      }
+      if(r.short){power=false;tripMsg="Court-circuit : le disjoncteur a sauté !"}
+      else if(r.earth){power=false;tripMsg="Défaut à la terre : le différentiel 30 mA a déclenché !"}
+      if(tripMsg)flash();
+    }
+    if(!power){prevCoil=false;minuOn=false}
+    // porte de garage : chaque appui sur le bouton fait ouvrir / arrêter / fermer
+    if(power&&LV.dev.some(d=>d.kind==="carg")){const g=sim(liveState()).garage;const pressed=g.pow&&g.bp;
+      if(pressed&&!prevBp&&g.motorOk){anim.ddir=anim.ddir?0:(anim.door<.5?1:-1);courtOn=true;courtEnd=Date.now()+6000}
+      prevBp=pressed}
+    if(!power){anim.gdir=0;anim.ddir=0;courtOn=false;rmove=0}
+    startAnim();
+    render();
+  }
+  function moving(){
+    if(!power)return false;const r=sim(liveState());
+    return LV.lamps.some((l,i)=>l.kind==="motor"&&r.lamps[i].lit)||(rmove&&paired)||anim.gdir||anim.ddir||courtOn||pairWait>Date.now();
+  }
+  function startAnim(){
+    if(animTimer||!moving())return;
+    animTimer=setInterval(()=>{
+      const r=sim(liveState());
+      LV.lamps.forEach((l,i)=>{let p=anim.pos[l.id]==null?.6:anim.pos[l.id];
+        if(l.kind==="motor"&&power){if(r.lamps[i].up)p-=.05;if(r.lamps[i].down)p+=.05}
+        if(l.kind==="rmotor"&&power&&r.lamps[i].lit&&paired&&rmove)p-=rmove*.05;
+        anim.pos[l.id]=Math.max(0,Math.min(1,p))});
+      // fin de course : le moteur s'arrête et la touche de l'inverseur s'éteint
+      LV.fns.forEach(F=>{if(F.type!=="shutter")return;F.lamps.forEach(id=>{const i=LV.lamps.findIndex(l=>l.id===id),m=r.lamps[i],p=anim.pos[id];
+        if(m.up&&p<=0||m.down&&p>=1){st[F.dev+"#u"]=0;st[F.dev+"#d"]=0}})});
+      // volet radio : en fin de course le moteur coupe et oublie l'ordre reçu
+      LV.lamps.forEach(l=>{if(l.kind!=="rmotor"||!rmove)return;const p=anim.pos[l.id];if(rmove>0&&p<=0||rmove<0&&p>=1)rmove=0});
+      if(r.gate){const g=r.gate,ok=power&&g.pow&&g.motorOk;
+        if(anim.gdir<0&&anim.obstacle&&g.safety&&g.cellPow&&g.cellPol){anim.gdir=1;anim.msg="Obstacle détecté par les cellules : le portail se rouvre."}
+        if(ok&&anim.gdir){anim.gate=Math.max(0,Math.min(1,anim.gate+anim.gdir*.04));if(anim.gate===0||anim.gate===1)anim.gdir=0}else anim.gdir=0;
+        anim.dev.mo=ok?anim.gdir:0;anim.blink=!!anim.gdir&&g.feuOk}
+      if(r.garage){const ok=power&&r.garage.pow&&r.garage.motorOk;
+        if(ok&&anim.ddir){anim.door=Math.max(0,Math.min(1,anim.door+anim.ddir*.04));if(anim.door===0||anim.door===1)anim.ddir=0}else anim.ddir=0;
+        anim.dev.mo=ok?anim.ddir:0;if(courtOn&&Date.now()>courtEnd&&!anim.ddir)courtOn=false}
+      if(!moving()){clearInterval(animTimer);animTimer=null}
+      render();
+    },100);

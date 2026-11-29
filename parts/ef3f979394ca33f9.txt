@@ -1,0 +1,27 @@
+    return out}
+  function segHint(D,k){
+    const parts=[];D.seg.forEach(g=>{const c=cableKey(g),fil="f"+g.s,nb=g.act+g.earth;
+      if(k===fil)parts.push(`${g.n} en fils : ${nb} fils × ${g.L} m (jusqu'à ${nb} × ${g.L+RAB} m avec le rab)`);
+      if(k===g.g)parts.push(`${g.n} en fils : ${g.L} m de gaine (jusqu'à ${g.L+RAB} m)`);
+      if(k===c)parts.push(`${g.n} en câble : ${g.L} m de ${c[1]}G${SECT[g.s]}, jusqu'à ${g.L+RAB} m avec le rab (${g.act} conducteurs actifs + le vert/jaune${g.earth?" pour la terre":", qui ne peut servir qu'à la terre"})`)});
+    return parts.length?parts.join(" ; ")+".":null}
+  const euro=v=>v.toLocaleString("fr-FR",{minimumFractionDigits:2,maximumFractionDigits:2})+" €";
+  const num=t=>parseFloat(String(t).replace(/\s| |€/g,"").replace(",","."));
+  let DV=null,dvTva=null,dvFails=0,dvDone=false;
+  function openDevis(key){
+    if(!modesOpen())return;
+    const hist=(store.get("av-dvhist")||"").split(",").filter(Boolean);
+    DV=key?DEVIS.find(d=>d.key===key):pick(DEVIS.filter(d=>!hist.includes(d.key)));
+    if(!key)store.set("av-dvhist",[DV.key,...hist].slice(0,3).join(","));
+    mode="devis";dvTva=null;dvFails=0;dvDone=false;client=pick(CLIENT_NAMES);
+    $("dvTitle").textContent=DV.title;
+    $("dvSpecs").innerHTML=`<span class="spec">${DV.house}</span><span class="spec">Prix HT du catalogue</span>`;
+    $("dvBoss").innerHTML=`<b>${client} :</b> « ${DV.ask} »<br><b>Le patron :</b> Je suis passé voir. Fais-moi le devis : les quantités, le total HT, la TVA et le TTC.`;
+    $("dvBrief").innerHTML="<b>Ce qu'il faut prévoir :</b><ul>"+DV.brief.map(b=>`<li>${b}</li>`).join("")+"<li>Pour chaque tronçon, à toi de choisir : <b>fils H07V-U sous gaine ICTA</b> (un fil par conducteur) ou <b>câble R2V</b> 3G, 4G ou 5G (sans gaine ; le vert/jaune du câble ne sert qu'à la terre).</li><li>Les longueurs données sont le parcours : tu peux prévoir du <b>rab pour les raccordements</b>, jusqu'à <b>2 m de plus par tronçon</b> (pour chaque fil).</li></ul>";
+    $("devis").innerHTML=`<div class="dv-head"><span>Désignation · prix unitaire HT</span><span>Qté · total</span></div>`
+      +CATA.map(c=>`<div class="dv-line" data-k="${c.k}"><span class="nm">${c.n}<small>${euro(c.p)} / ${c.u}</small></span><input inputmode="decimal" autocomplete="off" aria-label="Quantité : ${c.n}" placeholder="0"><span class="lt">–</span></div>`).join("")
+      +`<div class="dv-tot">
+        <div class="dv-sum ht"><span>Total HT</span><output aria-live="polite">0,00 €</output></div>
+        <div class="dv-sum tv"><span>TVA ${String(DV.tva).replace(".",",")} %<small>${DV.tva===10?"logement de plus de 2 ans":"logement neuf, moins de 2 ans"}</small></span><output aria-live="polite">0,00 €</output></div>
+        <div class="dv-sum ttc"><span>Total TTC</span><output aria-live="polite">–</output></div>
+        ${EXPL("<b>Comment c'est calculé :</b> chaque ligne = quantité × prix unitaire. <b>Total HT</b> = la somme des lignes. <b>TVA</b> = total HT × taux ÷ 100. <b>TTC</b> = HT + TVA. Les totaux et le taux se mettent tout seuls : ton travail, ce sont les bonnes quantités.<br><b>Le taux de TVA :</b> 10 % pour des travaux dans un logement terminé depuis <b>plus de 2 ans</b> ; 20 % dans le <b>neuf</b> (moins de 2 ans) ; 5,5 % seulement pour certains travaux de rénovation énergétique.")}

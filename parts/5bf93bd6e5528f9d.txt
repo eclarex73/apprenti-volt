@@ -1,0 +1,22 @@
+      "<b>IT</b> : neutre isolé (ou impédant). Un premier défaut ne coupe pas : continuité de service (hôpitaux, industrie)."],
+    qs:[{q:"Dans une maison en France, le régime de neutre est…",o:["TT","TN","IT"],a:0,why:"Les logements raccordés au réseau public sont en TT.",hint:"La 1re lettre dit comment le neutre du distributeur est relié, la 2e où vont les masses de la maison. Chez un particulier, les deux sont reliés à une terre."},
+     {q:"En TT, les masses de l'installation sont reliées…",o:["Au neutre","À la terre de l'installation","À rien du tout"],a:1,why:"T pour terre : la deuxième lettre dit où vont les masses.",hint:"Que veut dire la deuxième lettre T ?"},
+     {q:"Quel régime garde le courant au premier défaut, pour la continuité de service ?",o:["TT","TN","IT"],a:2,why:"En IT, le neutre est isolé : un premier défaut ne fait pas couper. On le cherche sans tout arrêter.",hint:"On l'utilise dans les blocs opératoires."},
+     {q:"En TN, les masses sont reliées…",o:["Au neutre","À une terre séparée","À la phase"],a:0,why:"N pour neutre : les masses sont reliées au conducteur neutre (ou PEN).",hint:"Regarde la deuxième lettre."}]}
+  ];
+
+  // bouton « Explication » sous chaque exercice
+  const EXPL=t=>`<button type="button" class="expl-btn" aria-expanded="false">💡 Explication</button><div class="expl" hidden>${t}</div>`;
+  document.addEventListener("click",e=>{const b=e.target.closest(".expl-btn");if(!b)return;const d=b.nextElementSibling;d.hidden=!d.hidden;b.setAttribute("aria-expanded",!d.hidden);b.textContent=d.hidden?"💡 Explication":"Masquer l'explication"});
+  /* ---------- schémas d'exemple pour les cours ---------- */
+  const SCH=(()=>{
+  const SC={ph:"#D7261E",ne:"#2F6FE0",pe:"#1E9E3E",rt:"#F07A12",nav:"#7B3FC4",ink:"currentColor",l1:"#7A4A22",l2:"#1C2130",l3:"#8A8F98",z:"#9AA3B2"};
+  const sv={
+    svg:(h,lab,body)=>`<svg class="sch-svg" viewBox="0 0 320 ${h}" role="img" aria-label="${lab}"><g fill="none" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">${body}</g></svg>`,
+    l:(c,...p)=>`<polyline points="${p.join(" ")}" stroke="${c}"/>`,
+    t:(x,y,s,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||10}" font-weight="${o.w||700}" fill="${o.c||"currentColor"}" stroke="none" text-anchor="${o.a||"middle"}" font-family="Nunito,sans-serif">${s}</text>`,
+    dot:(x,y,c)=>`<circle cx="${x}" cy="${y}" r="3" fill="${c||"currentColor"}" stroke="none"/>`,
+    lamp:(x,y)=>`<circle cx="${x}" cy="${y}" r="12" stroke="currentColor"/><path d="M${x-8} ${y-8}l16 16M${x+8} ${y-8}l-16 16" stroke="currentColor"/>`,
+    // contact vertical entre y1 et y2 (NO : ouvert, NF : fermé avec trait d'appui)
+    no:(x,y1,y2)=>`<path d="M${x} ${y1}v${(y2-y1)/3}M${x} ${y2}v${-(y2-y1)/3}M${x} ${y2-(y2-y1)/3}l-10 ${-(y2-y1)/3}" stroke="currentColor"/>`,
+    nf:(x,y1,y2)=>`<path d="M${x} ${y1}v${(y2-y1)/3}M${x} ${y2}v${-(y2-y1)/3}M${x} ${y2-(y2-y1)/3}l10 ${-(y2-y1)/3-3}M${x} ${y1+(y2-y1)/3}h12" stroke="currentColor"/>`,

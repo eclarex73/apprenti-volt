@@ -1,0 +1,50 @@
+     fns:[{type:"minu",dev:["p1","p2","p3"],lamps:["a","b"]}],
+     ref:[["rouge","L","m.L"],["bleu","N","m.N"],["rouge","L","p1.1"],["rouge","p1.1","p2.1"],["rouge","p2.1","p3.1"],["orange","p1.2","m.BP"],["orange","p2.2","m.BP"],["orange","p3.2","m.BP"],["violet","m.3","a.L"],["violet","a.L","b.L"],["bleu","N","a.N"],["bleu","a.N","b.N"],["vj","PE","a.PE"],["vj","a.PE","b.PE"]],
+     ok:"La minuterie est alimentée, les trois poussoirs envoient la phase sur BP, et la borne 3 alimente les deux paliers en parallèle.",
+     okD:"<p>Avec plusieurs lampes, la borne 3 alimente toutes les lampes <b>en parallèle</b>. Les poussoirs, eux aussi en parallèle, peuvent être aussi nombreux que les étages.</p>",link:W.minu},
+    {key:"deux-volets",title:"Chambre et salon",specs:["2 volets roulants","2 inverseurs","Moteurs 4 fils"],
+     ask:"J'ai deux volets roulants, un dans la chambre et un dans le salon. Je veux un inverseur pour chacun, près de chaque fenêtre.",
+     table:{w:182,label:"DÉPART VOLETS",cal:16}, dev:[{id:"v1",kind:"vr",name:"Inverseur chambre",px:216,py:171},{id:"v2",kind:"vr",name:"Inverseur salon",px:18,py:207}],
+     lamps:[{id:"a",kind:"motor",name:"Volet chambre",cx:270,ty:468},{id:"b",kind:"motor",name:"Volet salon",cx:90,ty:540}], H:585,
+     fns:[{type:"shutter",dev:"v1",lamps:["a"]},{type:"shutter",dev:"v2",lamps:["b"]}],
+     ref:[["rouge","L","v1.L"],["rouge","v1.L","v2.L"],["noir","v1.U","a.U"],["marron","v1.D","a.D"],["noir","v2.U","b.U"],["marron","v2.D","b.D"],["bleu","N","a.N"],["bleu","a.N","b.N"],["vj","PE","a.PE"],["vj","a.PE","b.PE"]],
+     ok:"Chaque inverseur commande son volet dans le bon sens, et les deux moteurs ont leur neutre et leur terre.",
+     okD:"<p>Chaque moteur a <b>son propre inverseur</b>. On peut repiquer la phase d'un inverseur à l'autre, mais jamais relier les fils ↑ ou ↓ de deux moteurs entre eux : il faudrait un module ou un relais par moteur pour une commande générale.</p>",link:"https://fr.wikipedia.org/wiki/Volet_roulant"}
+  ];
+  const TOOLS_COURS="<p><b>Main</b> : tirer des fils, actionner les interrupteurs et poussoirs.</p><p><b>VAT</b> : touche deux bornes pour lire la tension entre elles. Sans danger, même sous tension.</p><p><b>Multimètre</b>, deux positions. <b>V~</b> : voltmètre, il donne la valeur précise de la tension, utilisable sous tension. <b>Ω</b> : ohmmètre et continuité (bip), pour savoir si un fil, un contact ou une ampoule conduit. Toujours <b>hors tension</b>.</p><p><b>Tournevis</b> : resserre une borne. <b>Pince</b> : enlève un fil abîmé, à remplacer ensuite avec la main. <b>Remplacer</b> : change une ampoule ou un appareil HS. Ces trois-là, uniquement hors tension.</p><p>Quand tout est réparé, appuie sur « J'ai réparé ».</p>";
+  const TOOLS=[["main","Main"],["vat","VAT"],["multiV","Multimètre V~"],["multiR","Multimètre Ω"],["tourne","Tournevis"],["pince","Pince"],["rempl","Remplacer"]];
+
+  /* ---------- progression ---------- */
+  let course1Done=store.get("av-c1")==="1";
+  let doneSet=new Set((store.get("av-done")||"").split(",").filter(Boolean).map(Number));
+  /* ---------- notes sur 20 (remplacent les points) ---------- */
+  let notes={};try{notes=JSON.parse(store.get("av-notes")||"{}")||{}}catch(e){notes={}}
+  const LISTS=["dep","client","devis"];
+  const fmtN=v=>v==null?"–":String(Math.round(v*10)/10).replace(".",",");
+  const avgOf=a=>{a=a.filter(x=>x!=null);return a.length?a.reduce((t,x)=>t+x,0)/a.length:null};
+  const nvCls=v=>v==null?"":v>=14?"nv-good":v>=10?"nv-mid":"nv-bad";
+  function addNote(key,v){v=Math.max(0,Math.min(20,v));
+    if(LISTS.includes(key)){notes[key]=[v,...(notes[key]||[])].slice(0,10)}else notes[key]=Math.max(v,notes[key]??0);
+    store.set("av-notes",JSON.stringify(notes));return v}
+  const testNote=T=>{const r=tres[T.id];return r?r.best/T.qs.length*20:null};
+  function noteBook(){
+    const bt=allTests().map((T,i)=>({t:`Test ${i+1} · ${T.title}`,v:testNote(T)}));
+    const bc=LEVELS.map((L,i)=>({t:`N${i+1} · ${L.title.replace(/^(Le |La |Les |L')/,"").replace(/^./,c=>c.toUpperCase())}`,v:notes["lv"+i]??null,old:doneSet.has(i)&&notes["lv"+i]==null}));
+    const br=[["dep","Dépannage"],["client","Demandes clients"],["devis","Devis"]].map(([k,t])=>({t,v:avgOf(notes[k]||[]),k:(notes[k]||[]).length}));
+    const it=IND_TESTS.map((T,i)=>({t:`Test ${i+1} · ${T.title}`,v:testNote(T)}));
+    const ic=IND_LEVELS.map((L,i)=>({t:`I${i+1} · ${L.title}`,v:notes["ind"+i]??null,old:indDone.has(i)&&notes["ind"+i]==null}));
+    const vals=a=>a.map(x=>x.v);
+    const bat={tests:bt,chantiers:bc,real:br,avg:avgOf([...vals(bt),...vals(bc),...vals(br)])};
+    const ind={tests:it,chantiers:ic,avg:avgOf([...vals(it),...vals(ic)])};
+    const lt=LOIS.map((T,i)=>({t:`Test ${i+1} · ${T.title}`,v:testNote(T)})),loi={tests:lt,avg:avgOf(vals(lt))};
+    const every=[...vals(bt),...vals(bc),...vals(br),...vals(it),...vals(ic),...vals(lt)];
+    return {bat,ind,loi,all:avgOf(every),count:every.filter(x=>x!=null).length};
+  }
+  const chantierNote=()=>Math.max(4,20-fails*3-shocks*2-useless);
+  // plus aucun blocage : tous les chantiers et le mode réel sont ouverts d'office
+  const unlockedUpTo=()=>LEVELS.length-1;
+  const batNext=()=>{let i=0;while(doneSet.has(i)&&i<LEVELS.length-1)i++;return i};
+  const modesOpen=()=>true;
+  const gradeOf=()=>GRADES[Math.min(GRADES.length-1,Math.floor((doneSet.size+(typeof indDone==="undefined"?0:indDone.size))/2))];
+  function renderTop(){$("total").textContent=fmtN(noteBook().all);$("grade").textContent=gradeOf()}
+  const ICON={

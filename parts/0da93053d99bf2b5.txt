@@ -1,0 +1,53 @@
+    <p class="tip">Test : ta meilleure note (bonnes réponses sur 20). Chantier : 20, moins 3 par vérification ratée, 2 par châtaigne et 1 par geste inutile ; on garde la meilleure. Dépannage, demandes clients et devis : la moyenne de tes 10 dernières notes. La note générale est la moyenne de tout ce qui est noté.</p>
+  </section>
+
+  <!-- ===== PROFIL ===== -->
+  <section class="view" id="profileView" hidden>
+    <button type="button" class="back" data-back>← Menu principal</button>
+    <div class="level"><span class="eyebrow">Profil</span><h2>Mon profil</h2></div>
+    <div class="p-card" style="flex-direction:row;align-items:center"><span class="ava big" id="profAva">⚡</span><div><b id="profName" style="font-family:var(--f-display);font-size:1.4rem;display:block;line-height:1.1"></b><span class="chip grade" id="profRank" style="display:inline-block;margin-top:6px"></span></div></div>
+    <div class="p-card">
+      <label class="f">Mon pseudo<input type="text" id="profInput" maxlength="18" autocomplete="off" placeholder="Apprenti"></label>
+      <span style="font-weight:800;font-size:.9rem">Mon avatar</span>
+      <div class="ava-grid" id="avaGrid"></div>
+    </div>
+    <p class="tip" id="profVer" style="text-align:center"></p>
+    <div class="p-card"><span style="font-weight:800;font-size:.9rem">Mes progrès</span><div class="p-stats" id="profStats"></div></div>
+    <button type="button" class="h-btn rew" id="profRew"><span class="ico" aria-hidden="true">🏅</span><span><b>Mes récompenses</b><small id="profRewSub"></small></span></button>
+    <div class="p-card">
+      <span style="font-weight:800;font-size:.9rem">Réglages</span>
+      <label class="dalto"><input type="checkbox" id="profDalto">Je suis daltonien (les fils portent leur nom)</label>
+      <button type="button" class="danger" id="profReset">Effacer toute ma progression</button>
+      <div class="confirm" id="profConfirm" hidden><p>Tout effacer ? Tes notes, tes tests et tes chantiers repartent de zéro. Ton pseudo et ton avatar sont gardés.</p><div><button type="button" class="yes" id="profYes">Oui, tout effacer</button><button type="button" id="profNo">Annuler</button></div></div>
+    </div>
+  </section>
+
+  <!-- ===== MENU PRINCIPAL ===== -->
+  <section class="view" id="menuView" hidden>
+    <div class="level">
+      <span class="eyebrow">Parcours</span>
+      <h2 id="menuH">Bâtiment</h2>
+      <div class="specs" id="menuSpecs"></div>
+    </div>
+    <div class="parc" role="tablist" aria-label="Parcours" hidden>
+      <button type="button" role="tab" id="parcBat" data-parc="bat">🏠 Bâtiment</button>
+      <button type="button" role="tab" id="parcInd" data-parc="ind">🏭 Industriel</button>
+    </div>
+    <div id="menuBat">
+      <button type="button" class="btn-main" id="menuGo"></button>
+      <h3 class="m-title">Les cours <small>· sans questions, avec les normes</small></h3>
+      <div class="m-grid" id="menuLecons"></div>
+      <h3 class="m-title">Les tests <small id="menuTestCount"></small></h3>
+      <div class="m-grid" id="menuCours"></div>
+      <h3 class="m-title">Les chantiers <small id="menuCount"></small></h3>
+      <div class="m-grid" id="menuLevels"></div>
+      <h3 class="m-title">Mode réel</h3>
+      <div class="m-grid" id="menuReal"></div>
+    </div>
+    <div id="menuInd" hidden>
+      <button type="button" class="btn-main" id="menuGoInd"></button>
+      <h3 class="m-title">Les cours <small>· sans questions, avec les normes</small></h3>
+      <div class="m-grid" id="menuLeconsInd"></div>
+      <h3 class="m-title">Les tests <small id="menuTestCountInd"></small></h3>
+      <div class="m-grid" id="menuCoursInd"></div>
+      <h3 class="m-title">Les chantiers industriels <small id="menuCountInd"></small></h3>

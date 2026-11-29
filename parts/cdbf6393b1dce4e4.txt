@@ -1,0 +1,39 @@
+    coil:(x,y,lab)=>`<rect x="${x-14}" y="${y-9}" width="28" height="18" stroke="currentColor"/>`+(lab?`<text x="${x+20}" y="${y+4}" font-size="10" font-weight="800" fill="currentColor" stroke="none" font-family="Nunito,sans-serif">${lab}</text>`:""),
+    mot:(x,y)=>`<circle cx="${x}" cy="${y}" r="18" stroke="currentColor"/><text x="${x}" y="${y+1}" font-size="11" font-weight="800" fill="currentColor" stroke="none" text-anchor="middle" font-family="Nunito,sans-serif">M</text><text x="${x}" y="${y+12}" font-size="8" font-weight="800" fill="currentColor" stroke="none" text-anchor="middle" font-family="Nunito,sans-serif">3~</text>`,
+    earth:(x,y)=>`<path d="M${x} ${y}v8M${x-9} ${y+8}h18M${x-6} ${y+12}h12M${x-3} ${y+16}h6" stroke="${SC.pe}"/>`,
+    box:(x,y,w,h,lab,c)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="6" fill="var(--panel)" stroke="${c||"currentColor"}"/>`+(lab?`<text x="${x+w/2}" y="${y+h/2+4}" font-size="10" font-weight="800" fill="currentColor" stroke="none" text-anchor="middle" font-family="Nunito,sans-serif">${lab}</text>`:""),
+    arrow:(x1,y1,x2,y2)=>`<path d="M${x1} ${y1}L${x2} ${y2}" stroke="currentColor"/><path d="M${x2} ${y2}l-6 -3v6z" fill="currentColor" stroke="none" transform="rotate(${Math.atan2(y2-y1,x2-x1)*180/Math.PI} ${x2} ${y2})"/>`
+  };
+  const {svg,l,t,dot,lamp,no,nf,coil,mot,earth,box,arrow}=sv;
+  // schéma de commande marche / arrêt / auto-maintien (24 V)
+  const schCmd=(x0=60)=>l(SC.rt,`${x0},20`,`${x0},24`)+nf(x0,24,48)+t(x0-22,40,"F1 95-96",{a:"end",s:9})+l(SC.rt,`${x0},48`,`${x0},52`)+nf(x0,52,72)+t(x0-22,64,"S0",{a:"end"})+l(SC.rt,`${x0},72`,`${x0},85`,`${x0+60},85`)+dot(x0,85,SC.rt)
+    +no(x0,85,120)+t(x0-22,106,"S1",{a:"end"})+no(x0+60,85,120)+t(x0+76,106,"KM1 13-14",{a:"start",s:9})+l(SC.rt,`${x0+60},120`,`${x0+60},135`,`${x0},135`)+dot(x0,135,SC.rt)
+    +l(SC.rt,`${x0},120`,`${x0},150`)+coil(x0,160,"KM1 (A1-A2)")+l("#C9C9C2",`${x0},169`,`${x0},190`)
+    +t(x0,14,"24 V",{c:SC.rt,w:800})+t(x0,202,"0 V",{w:800});
+  return {
+    bases:{cap:"Schéma développé d'un simple allumage : la phase passe par l'interrupteur, le neutre et la terre vont directement à la lampe.",
+      s:svg(200,"Schéma d'un simple allumage",
+        t(40,14,"L",{c:SC.ph,w:800})+t(80,14,"N",{c:SC.ne,w:800})+t(120,14,"PE",{c:SC.pe,w:800})
+        +l(SC.ph,"40,20","40,30","210,30","210,45")+no(210,45,85)+t(232,68,"interrupteur",{a:"start"})
+        +l(SC.rt,"210,85","210,124")+t(222,108,"retour",{a:"start",c:SC.rt})+lamp(210,138)+t(192,142,"lampe",{a:"end"})
+        +l(SC.ne,"80,20","80,175","210,175","210,150")+t(140,170,"neutre",{c:SC.ne})
+        +l(SC.pe,"120,20","120,190","262,190","262,138","224,138")+t(185,186,"terre",{c:SC.pe}))},
+    calcul:{cap:"Un circuit simple : la tension U pousse le courant I à travers la résistance R. U = R × I et P = U × I.",
+      s:svg(170,"Circuit avec tension, courant et résistance",
+        box(30,60,50,50,"230 V")+l(SC.ph,"55,60","55,30","265,30","265,60")+arrow(130,30,170,30)+t(150,22,"I (ampères)",{c:SC.ph})
+        +`<rect x="245" y="60" width="40" height="50" stroke="currentColor"/>`+t(265,90,"R",{w:800,s:13})+t(300,90,"Ω",{a:"start"})
+        +l(SC.ne,"265,110","265,140","55,140","55,110")+l(SC.z,"20,60","20,110")+t(14,88,"U",{w:800,a:"end"})
+        +t(160,160,"P = U × I   ·   E = P × t",{w:800}))},
+    secu:{cap:"Les 5 étapes de la consignation, toujours dans cet ordre.",
+      s:svg(170,"Étapes de la consignation",
+        [["1 Séparer",10,20],["2 Condamner",115,20],["3 Identifier",220,20],["4 VAT",60,100],["5 Terre + CC",170,100]].map(([s,x,y])=>box(x,y,90,40,s)).join("")
+        +arrow(100,40,113,40)+arrow(205,40,218,40)+l("currentColor","265,60","265,75","105,75")+arrow(105,75,105,98)+arrow(150,120,168,120)
+        +t(160,160,"Le VAT se teste avant et après sur une source connue.",{s:9}))},
+    schema:{cap:"Le même va-et-vient en unifilaire (un trait par circuit) : les petits traits obliques comptent les conducteurs.",
+      s:svg(150,"Schéma unifilaire",
+        lamp(60,50)+t(60,82,"point lumineux")+l("currentColor","72,50","150,50")+`<path d="M98 56l6 -12M106 56l6 -12M114 56l6 -12" stroke="currentColor"/>`+t(110,38,"3 fils",{s:9})
+        +`<circle cx="160" cy="50" r="6" stroke="currentColor"/><path d="M164 46l10 -10" stroke="currentColor"/>`+t(160,82,"va-et-vient")
+        +l("currentColor","166,50","240,50")+`<path d="M190 56l6 -12M198 56l6 -12M206 56l6 -12" stroke="currentColor"/>`
+        +`<circle cx="250" cy="50" r="6" stroke="currentColor"/><path d="M254 46l10 -10" stroke="currentColor"/>`+t(250,82,"va-et-vient")
+        +earth(60,110)+t(60,145,"terre")+`<path d="M150 118h16M166 106a12 12 0 0 0 0 24M166 102v8" stroke="currentColor"/>`+t(165,145,"prise 2P+T"))},
+    mesure:{cap:"À gauche, le multimètre en V~ se branche en parallèle, entre phase et neutre. À droite, la pince enserre un seul conducteur.",

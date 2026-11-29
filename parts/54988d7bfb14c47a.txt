@@ -1,0 +1,37 @@
+  }
+  function startMinu(){if(minuTimer)return;minuTimer=setInterval(()=>{if(!minuOn||Date.now()>=minuEnd){minuOn=false;clearInterval(minuTimer);minuTimer=null;step()}else render()},250)}
+  function control(ctl){
+    if(ctl==="breaker"){power=!power;sel=null;step();return}
+    const d=LV.dev.find(d=>d.id===ctl.split("#")[0]);if(!d)return;
+    if(mode==="dep"&&tool==="rempl"){replaceAt({dev:d.id});return}
+    if(d.kind==="bp"||d.kind==="bpm"||d.kind==="bpa"){if(st[ctl])return;st[ctl]=1;step();setTimeout(()=>{st[ctl]=0;step()},350);return}
+    if(d.kind==="vr"){st[d.id+"#u"]=ctl.endsWith("#u")?1:0;st[d.id+"#d"]=ctl.endsWith("#d")?1:0;step();return}  // un seul clic : ▲, ■ ou ▼
+    st[ctl]=st[ctl]?0:1;step();
+  }
+  $("devs").addEventListener("click",e=>{const g=e.target.closest("[data-ctl]");if(g)control(g.dataset.ctl)});
+  $("devs").addEventListener("keydown",e=>{const g=e.target.closest("[data-ctl]");if(g&&(e.key==="Enter"||e.key===" ")){e.preventDefault();control(g.dataset.ctl)}});
+  $("lampsG").addEventListener("click",e=>{const g=e.target.closest("[data-lamp]");if(g&&mode==="dep"&&tool==="rempl")replaceAt({lamp:g.dataset.lamp})});
+
+  // ne réécrit un bloc que si son contenu a changé : sinon un appui lent pendant une animation est perdu
+  // mise à jour « douce » : on garde les mêmes éléments (boutons) et on ne change que les textes et attributs
+  function morph(o,n){
+    if(o.nodeType!==n.nodeType||o.nodeName!==n.nodeName)return false;
+    if(o.nodeType===3){if(o.nodeValue!==n.nodeValue)o.nodeValue=n.nodeValue;return true}
+    if(o.nodeType!==1)return true;
+    const oc=o.childNodes,nc=n.childNodes;if(oc.length!==nc.length)return false;
+    for(let i=0;i<oc.length;i++)if(oc[i].nodeType!==nc[i].nodeType||oc[i].nodeName!==nc[i].nodeName)return false;
+    for(const at of [...o.attributes])if(!n.hasAttribute(at.name))o.removeAttribute(at.name);
+    for(const at of [...n.attributes])if(o.getAttribute(at.name)!==at.value)o.setAttribute(at.name,at.value);
+    for(let i=0;i<oc.length;i++)if(!morph(oc[i],nc[i]))o.replaceChild(nc[i].cloneNode(true),oc[i]);
+    return true;
+  }
+  const setH=(el,h)=>{if(el._h===h)return;
+    if(el._h!=null){const t=document.createElementNS(el.namespaceURI,el.nodeName);t.innerHTML=h;
+      if(t.childNodes.length===el.childNodes.length&&[...t.childNodes].every((c,i)=>morph(el.childNodes[i],c))){el._h=h;return}}
+    el._h=h;el.innerHTML=h};
+  function renderEnv(){
+    const e={set innerHTML(h){setH($("envUI"),h)},set hidden(v){$("envUI").hidden=v}},m=LV.table.mod;
+    if(m==="clock"){
+      e.hidden=false;
+      e.innerHTML=`<div class="env-row"><span>Heure simulée : <b>${hour} h</b></span><span class="env-btns"><button type="button" data-env="h-">−1 h</button><button type="button" data-env="h+">+1 h</button></span></div>
+        <div class="prog" role="group" aria-label="Programme de l'horloge">${prog.map((v,i)=>`<button type="button" data-env="p${i}" aria-pressed="${v}" class="${i===hour?"now":""}" aria-label="${i} heures">${i}</button>`).join("")}</div>

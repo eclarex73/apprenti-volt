@@ -1,0 +1,46 @@
+    if(base.short)return{k:"shortLN"};
+    const sc=all.find(S=>sim(S).short);
+    if(sc){const v=vars.find(v=>sc[v.k]);return{k:"shortCmd",who:v?v.name:"une commande"}}
+    if(all.some(S=>sim(S).earth))return{k:"earth"};
+    const fn=functional();if(fn)return fn;
+    for(const S of all){const r=sim(S);if(r.lamps.some(l=>!l.lit&&l.live))return{k:"neutralCut"}}
+    for(const S of all){const r=sim(S);if(r.lamps.some(l=>l.inv))return{k:"inverted"}}
+    const miss=LV.lamps.filter((l,i)=>!base.lamps[i].earthOk).map(l=>l.name);
+    if(base.garage&&!base.garage.earth)miss.push("Carte de commande garage");
+    if(miss.length)return{k:"noEarth",who:miss.join(" » et « ")};
+    if(LV.table.mod==="tele"&&base.coilLive)return{k:"coilNeutral"};
+    if(colorFaults().length)return{k:"colors"};
+    return{k:"ok"};
+  }
+  const FUNCTIONAL=new Set(["open","noControl","lampDead","dblLogic","sameKey","vvLogic","crossed","directLamp","bpOnLamp","teleNoPower","coilAlways","bpDeadTele","minuNoPower","minuNoLamp","minuAlways","bpDeadMinu","socketDead","clkNoPower","clkNoLoad","duskNoPower","duskNoLoad","cellNotWired","motorAlways","motorBoth","motorNoPower","motorReversed","motorOneWay","radioNoPower","radioNotPaired","carteNoPower","tbt230","short24","motorNotWired","feuNotWired","cellNoPower","cellPolarity","safetyNotWired","bpNotWired","courtesyNoLamp"]);
+  const progOk=()=>prog.every((v,i)=>v===HC.includes(i));
+  function functional(){for(const F of LV.fns){const e=checkFn(F);if(e)return e}return null}
+  function checkFn(F){
+    const LL=F.lamps.map(id=>({i:LV.lamps.findIndex(l=>l.id===id),name:LV.lamps.find(l=>l.id===id).name}));
+    const lt=(S,x)=>sim(S).lamps[x.i].lit;
+    const names=xs=>xs.map(x=>x.name).join(" » et « ");
+    const multi=LV.lamps.length>1;
+    const t=F.type,ds=[].concat(F.dev);
+    if(t==="simple"){
+      const on=LL.map(x=>lt(one(F.dev),x)),off=LL.map(x=>lt({},x));
+      if(on.every(v=>!v)&&off.every(v=>!v))return{k:"open",who:multi?names(LL):""};
+      const nc=LL.filter((x,j)=>off[j]);if(nc.length)return{k:"noControl",who:multi?names(nc):""};
+      const dead=LL.filter((x,j)=>!on[j]);if(dead.length)return{k:"lampDead",who:names(dead)};
+    }
+    if(t==="double"){
+      const d=F.dev,C=[{},one(d+"#1"),one(d+"#2"),{[d+"#1"]:1,[d+"#2"]:1}];
+      const tt=LL.map(x=>C.map(S=>lt(S,x)?1:0).join(""));
+      if(tt.every(s=>s==="0000"))return{k:"open",who:multi&&LV.lamps.length>2?names(LL):""};
+      const nc=LL.filter((x,j)=>tt[j][0]==="1");if(nc.length)return{k:"noControl",who:multi?names(nc):""};
+      const dead=LL.filter((x,j)=>tt[j]==="0000");if(dead.length)return{k:"lampDead",who:names(dead)};
+      const map=tt.map(s=>s==="0101"?1:s==="0011"?2:0);
+      const bad=LL.filter((x,j)=>!map[j]);if(bad.length)return{k:"dblLogic",who:bad[0].name};
+      if(map[0]===map[1])return{k:"sameKey"};
+    }
+    if(t==="vv"){
+      const[a,b]=ds,C=[{},one(a),one(b),{[a]:1,[b]:1}];
+      const tt=LL.map(x=>C.map(S=>lt(S,x)?1:0));
+      if(tt.every(s=>s.every(v=>!v)))return{k:"open",who:multi?names(LL):""};
+      const nc=LL.filter((x,j)=>tt[j].every(v=>v));if(nc.length)return{k:"noControl",who:multi?names(nc):""};
+      const dead=LL.filter((x,j)=>tt[j].every(v=>!v));if(dead.length)return{k:"lampDead",who:names(dead)};
+      if(tt.some(s=>!(s[0]!==s[1]&&s[0]!==s[2]&&s[3]===s[0])))return{k:"vvLogic"};

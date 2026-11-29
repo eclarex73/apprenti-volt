@@ -1,0 +1,45 @@
+        l("currentColor","10,130","310,130")+`<path d="M40 130v35" stroke="${SC.pe}" stroke-width="4"/>`+t(55,160,"piquet ou fond de fouille",{a:"start",s:9})
+        +l(SC.pe,"40,130","40,90","100,90")+box(100,75,70,30,"barrette")+l(SC.pe,"170,90","210,90")+box(210,70,90,40,"borne princ.")+l(SC.pe,"255,70","255,30")+t(255,22,"vers les circuits",{s:9})+t(70,82,"cond. de terre",{s:9}))},
+    tri:{cap:"Réseau triphasé : 230 V entre une phase et le neutre, 400 V entre deux phases.",
+      s:svg(160,"Tensions en triphasé",
+        [["L1",30,SC.l1],["L2",60,SC.l2],["L3",90,SC.l3],["N",120,SC.ne]].map(([s,y,c])=>l(c,`40,${y}`,`280,${y}`)+t(28,y+4,s,{a:"end",c,w:800})).join("")
+        +l("currentColor","120,30","120,60")+dot(120,30)+dot(120,60)+t(130,48,"400 V",{a:"start",w:800})
+        +l("currentColor","220,90","220,120")+dot(220,90)+dot(220,120)+t(230,108,"230 V",{a:"start",w:800}))},
+    compteur:{cap:"Du réseau au tableau : compteur, disjoncteur de branchement réglé selon l'abonnement, puis le tableau. Le contact heures creuses commande le contacteur du chauffe-eau.",
+      s:svg(170,"Compteur et branchement",
+        box(10,40,70,40,"Compteur")+l(SC.ph,"80,60","110,60")+box(110,40,80,40,"Disj. branch.")+l(SC.ph,"190,60","220,60")+box(220,40,84,40,"Tableau")
+        +t(150,96,"6 kVA → 30 A",{s:9})+l(SC.rt,"45,80","45,130","220,130")+box(214,112,96,36,"Contacteur J/N")+t(130,124,"contact heures creuses",{s:9,c:SC.rt}))},
+    neutre:{cap:"Le régime TT (maisons) : neutre relié à la terre chez le distributeur, masses reliées à la terre de l'installation.",
+      s:svg(170,"Schéma TT",
+        box(10,30,90,70,"Transfo")+l(SC.ne,"55,100","55,120")+earth(55,120)+t(55,155,"terre du réseau",{s:9})
+        +l(SC.ph,"100,45","210,45")+l(SC.ne,"100,80","210,80")+box(210,30,90,70,"Appareil")+l(SC.pe,"255,100","255,120")+earth(255,120)+t(255,155,"terre de la maison",{s:9}))},
+    "i-km":{cap:"Le contacteur : la bobine A1-A2 fait basculer tous les contacts. Puissance 1-2, 3-4, 5-6 ; auxiliaires 13-14 (NO) et 21-22 (NF).",
+      s:svg(170,"Symbole du contacteur",
+        coil(40,90)+t(40,118,"A1-A2")+`<path d="M60 90h230" stroke="${SC.z}" stroke-dasharray="4 4"/>`
+        +[90,130,170].map((x,i)=>no(x,40,140)+t(x+4,34,String(1+2*i))+t(x+4,154,String(2+2*i))).join("")+no(220,40,140)+t(224,34,"13")+t(224,154,"14")+t(220,166,"NO",{c:SC.pe,w:800})
+        +nf(270,40,140)+t(274,34,"21")+t(274,154,"22")+t(270,166,"NF",{c:SC.ph,w:800}))},
+    "i-cmd":{cap:"Marche / arrêt avec auto-maintien : le 95-96 du relais thermique F1 et S0 (NF) en tête, S1 (NO) et le 13-14 de KM1 en parallèle, puis la bobine.",
+      s:svg(210,"Schéma de commande avec auto-maintien",schCmd(110))},
+    "i-mot":{cap:"Le bornier du moteur : barrettes en étoile (à gauche) ou en triangle (à droite).",
+      s:svg(170,"Couplages étoile et triangle",
+        t(80,18,"Étoile",{w:800})+t(240,18,"Triangle",{w:800})
+        +[0,160].map(o=>["U1","V1","W1"].map((s,i)=>`<circle cx="${40+o+40*i}" cy="50" r="8" stroke="currentColor"/>`+t(40+o+40*i,34,s,{s:9})).join("")+["W2","U2","V2"].map((s,i)=>`<circle cx="${40+o+40*i}" cy="110" r="8" stroke="currentColor"/>`+t(40+o+40*i,134,s,{s:9})).join("")).join("")
+        +l(SC.rt,"32,110","128,110")+[200,240,280].map(x=>l(SC.rt,`${x},58`,`${x},102`)).join("")+t(80,158,"réseau 400 V, plaque 230/400",{s:9})+t(240,158,"réseau 400 V, plaque 400/690",{s:9}))},
+    "i-prot":{cap:"Le départ moteur : Q1 contre les courts-circuits, KM1 pour commander, F1 contre les surcharges, puis le moteur.",
+      s:svg(222,"Schéma de puissance d'un départ moteur",
+        [["L1",100,SC.l1],["L2",130,SC.l2],["L3",160,SC.l3]].map(([s,x,c])=>t(x,14,s,{c,w:800})+l(c,`${x},20`,`${x},180`)).join("")
+        +box(80,35,100,26,"")+t(200,52,"Q1 disjoncteur moteur",{a:"start",s:9})+box(80,85,100,26,"")+t(200,102,"KM1 contacteur",{a:"start",s:9})+box(80,135,100,26,"")+t(200,152,"F1 relais thermique",{a:"start",s:9})+mot(130,196))},
+    "i-inv":{cap:"Inversion du sens : KM2 croise L1 et L3 par rapport à KM1, puis le relais thermique F1 protège le moteur. KM1 et KM2 ne doivent jamais coller ensemble.",
+      s:svg(222,"Schéma de puissance de l'inversion",
+        [["L1",40,SC.l1],["L2",60,SC.l2],["L3",80,SC.l3]].map(([s,x,c])=>t(x,14,s,{c,w:800})+l(c,`${x},20`,`${x},50`,`${x+130},50`,`${x+130},60`)+l(c,`${x},50`,`${x},60`)).join("")
+        +box(30,60,60,24,"KM1")+box(160,60,60,24,"KM2")
+        +l(SC.l1,"40,84","40,130","140,130","140,160")+l(SC.l2,"60,84","60,120","160,120","160,160")+l(SC.l3,"80,84","80,110","180,110","180,160")
+        +l(SC.l3,"170,84","170,100","290,100","290,140","140,140")+l(SC.l2,"190,84","190,95","300,95","300,148","160,148")+l(SC.l1,"210,84","210,90","310,90","310,152","180,152")
+        +t(240,82,"inverse L1 et L3",{a:"start",s:9})+box(120,156,80,18,"F1")+mot(160,200))},
+    "i-24v":{cap:"Le transformateur de commande : primaire sur deux phases, secondaire 24 V pour la commande, 0 V relié à la terre.",
+      s:svg(180,"Transformateur de commande",
+        l(SC.l1,"30,20","30,60","70,60")+l(SC.l2,"50,20","50,90","70,90")+t(30,14,"L1",{c:SC.l1})+t(50,14,"L2",{c:SC.l2})
+        +box(70,45,90,60,"T1")+t(115,120,"400 V / 24 V",{s:9})+l(SC.rt,"160,60","262,60")+t(268,64,"24 V",{a:"start",c:SC.rt,w:800})
+        +l("#C9C9C2","160,90","262,90")+t(268,94,"0 V",{a:"start",w:800})+l(SC.pe,"230,90","230,130")+dot(230,90)+earth(230,130)+t(200,170,"0 V relié à la terre",{s:9}))},
+    "i-yd":{cap:"Étoile-triangle : KM1 (ligne) reste collé ; KM2 (étoile) au démarrage, puis KM3 (triangle) après la temporisation. F1, après KM1, se règle à In ÷ √3.",
+      s:svg(170,"Principe du démarrage étoile-triangle",

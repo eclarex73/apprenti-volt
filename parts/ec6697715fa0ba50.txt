@@ -1,0 +1,33 @@
+     ref:[["rouge","L","a.L"],["bleu","N","a.N"],["vj","PE","a.PE"]],
+     ok:"Le moteur radio est alimenté en permanence en phase, neutre et terre, et la télécommande est appairée.",
+     okD:"<p>Avec un moteur radio, on gagne le câble entre l'inverseur et le moteur. En contrepartie, l'appairage doit être refait si on change de télécommande. On peut appairer plusieurs émetteurs sur un même moteur, et un même émetteur sur plusieurs moteurs pour faire une <b>commande générale sans fil</b>.</p>",
+     link:"https://fr.wikipedia.org/wiki/Volet_roulant"},
+    {title:"Le portail motorisé",specs:["230 V ~ et 24 V","Carte de commande","Cellules de sécurité"],
+     boss:"Chantier dehors : Monsieur Rossi a un portail motorisé. Tout est posé, il reste à raccorder la carte de commande : l'alimentation, le moteur, le feu clignotant et les cellules de sécurité.",
+     cours:"<p>La <b>carte de commande</b> est alimentée en <b>230 V</b> (L et N) depuis le tableau. Elle fournit ensuite la <b>très basse tension 24 V</b> à tout le reste.</p><p>Le <b>moteur 24 V</b> se branche sur les bornes <b>M</b>, le <b>feu clignotant</b> sur les bornes <b>F</b>.</p><p>Les <b>cellules</b> : l'émetteur et le récepteur sont alimentés en 24 V sur les bornes <b>+</b> et <b>−</b> de la carte, en respectant la polarité. Le contact <b>C – NF</b> du récepteur va sur l'entrée de sécurité <b>S</b> : si quelqu'un coupe le faisceau pendant la fermeture, le portail se rouvre.</p><p>Attention : jamais de 230 V sur les bornes 24 V. Teste avec la télécommande et le bouton « Obstacle » sous la platine.</p>",
+     table:{w:182,label:"DÉPART PORTAIL",cal:16}, dev:[{id:"car",kind:"carte",name:"Carte de commande portail",px:36,py:207},{id:"mo",kind:"m24",name:"Moteur 24 V",px:18,py:369},{id:"fc",kind:"feu",name:"Feu clignotant",px:144,py:369},{id:"tx",kind:"ctx",name:"Cellule émetteur",px:261,py:369},{id:"rx",kind:"crx",name:"Cellule récepteur",px:18,py:531}],
+     lamps:[], H:666,
+     fns:[{type:"gate",dev:[],lamps:[]}],
+     ref:[["rouge","L","car.L"],["bleu","N","car.N"],["noir","car.M1","mo.1"],["noir","car.M2","mo.2"],["marron","car.F1","fc.1"],["marron","car.F2","fc.2"],["rouge","car.P","tx.P"],["noir","car.Z","tx.Z"],["rouge","tx.P","rx.P"],["noir","tx.Z","rx.Z"],["orange","car.S1","rx.C"],["orange","car.S2","rx.NF"]],
+     ok:"La carte est alimentée en 230 V, le moteur, le feu et les cellules sont sur leurs bornes 24 V, et l'entrée de sécurité est câblée sur le contact NF du récepteur.",
+     okD:"<p>Le contact des cellules est <b>normalement fermé</b> (NF) : tant que le faisceau passe, le contact est fermé et la carte autorise la fermeture. Si un fil se coupe, le contact s'ouvre et la carte refuse de fermer : c'est une sécurité <b>positive</b>.</p><p>En très basse tension, les couleurs ne sont pas imposées, mais le vert/jaune reste réservé à la terre.</p>",
+     link:"https://fr.wikipedia.org/wiki/Portail_automatique"},
+    {title:"La porte de garage",specs:["230 V ~ et 24 V","Carte de commande","Éclairage de courtoisie"],
+     boss:"Madame Haddad veut ouvrir sa porte de garage avec un bouton au mur, et que la lumière du garage s'allume quand la porte bouge.",
+     cours:"<p>La carte est alimentée en <b>230 V</b> (L, N et terre). Le <b>moteur 24 V</b> se branche sur les bornes <b>M</b>.</p><p>Le <b>bouton mural</b> est un simple poussoir en très basse tension, raccordé sur les bornes <b>BP</b> : chaque appui ouvre, arrête ou ferme la porte.</p><p>L'<b>éclairage de courtoisie</b> est en 230 V : la carte envoie la phase sur sa borne <b>LP</b> quand la porte bouge, puis pendant quelques minutes. LP va donc sur la borne L de la lampe, le neutre et la terre viennent du tableau.</p>",
+     table:{w:182,label:"DÉPART GARAGE",cal:16}, dev:[{id:"cg",kind:"carg",name:"Carte de commande garage",px:36,py:207},{id:"mo",kind:"m24",name:"Moteur 24 V",px:18,py:369},{id:"bm",kind:"bp",tbt:true,name:"Bouton mural",px:144,py:369}],
+     lamps:[{id:"a",name:"Éclairage garage",cx:288,ty:630}], H:675,
+     fns:[{type:"garage",dev:["bm"],lamps:["a"]}],
+     ref:[["rouge","L","cg.L"],["bleu","N","cg.N"],["vj","PE","cg.PE"],["noir","cg.M1","mo.1"],["noir","cg.M2","mo.2"],["orange","cg.B1","bm.1"],["orange","cg.B2","bm.2"],["violet","cg.LP","a.L"],["bleu","N","a.N"],["vj","PE","a.PE"]],
+     ok:"La carte est alimentée et reliée à la terre, le moteur et le bouton sont sur leurs bornes 24 V, et la sortie LP alimente l'éclairage de courtoisie.",
+     okD:"<p>Ici, deux tensions cohabitent : la <b>très basse tension</b> pour le moteur et le bouton, le <b>230 V</b> pour l'alimentation de la carte et la lampe. On ne les mélange jamais dans un même fil.</p><p>La carte remplace en quelque sorte un télérupteur et une minuterie : chaque appui fait bouger la porte, et la lumière reste allumée un moment.</p>",
+     link:"https://fr.wikipedia.org/wiki/Porte_de_garage"}
+  ];
+
+  /* ---------- chantiers clients (plusieurs montages mélangés) ---------- */
+  const CLIENT_NAMES=["Mme Martin","M. Leroy","Mme Diallo","M. Nguyen","Mme Petit","M. Rossi","Mme Haddad","M. Lefebvre","Mme Moreau","M. Garcia"];
+  const CLIENTS=[
+    {key:"entree-wc",title:"Entrée et WC",specs:["Va-et-vient","Simple allumage","2 points lumineux"],
+     ask:"Dans l'entrée, je veux allumer depuis la porte et depuis le bas de l'escalier. Et aux WC, un simple interrupteur suffit.",
+     table:{w:182}, dev:[{id:"s",kind:"sw",name:"Inter WC",px:252,py:171},{id:"v1",kind:"va",name:"Entrée porte",px:18,py:207},{id:"v2",kind:"va",name:"Entrée escalier",px:216,py:315}],
+     lamps:[{id:"a",name:"WC",cx:90,ty:504},{id:"b",name:"Entrée",cx:270,ty:612}], H:657,

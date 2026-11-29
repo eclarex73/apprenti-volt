@@ -1,0 +1,25 @@
+        box(20,30,80,34,"KM1 ligne")+box(120,30,80,34,"KM2 étoile")+box(220,30,80,34,"KM3 triangle")
+        +arrow(60,64,60,74)+box(30,74,60,20,"F1")+arrow(60,94,60,102)+mot(60,122)+t(160,90,"0 → 3 s : KM1 + KM2",{s:10,w:800})+t(160,112,"après : KM1 + KM3",{s:10,w:800})+t(160,140,"jamais KM2 et KM3 ensemble",{s:9,c:SC.ph}))},
+    "i-sch":{cap:"Un schéma industriel se lit en deux parties : la puissance à gauche, la commande à droite (dessinée au repos).",
+      s:svg(210,"Schéma de puissance et de commande",
+        t(70,14,"Puissance",{w:800})+[["L1",40,SC.l1],["L2",70,SC.l2],["L3",100,SC.l3]].map(([s,x,c])=>l(c,`${x},22`,`${x},170`)).join("")
+        +box(25,50,90,24,"KM1")+box(25,100,90,24,"F1")+mot(70,188)+`<path d="M160 10v195" stroke="${SC.z}" stroke-dasharray="4 4"/>`+t(250,14,"Commande (24 V)",{w:800})+schCmd(220).replace(/<text[^>]*>KM1 13-14<\/text>/,"").replace(/<text[^>]*>24 V<\/text>/,""))}
+  };
+  })();
+  const schFig=id=>SCH[id]?`<figure class="sch"><div class="sch-scroll">${SCH[id].s}</div><figcaption>${SCH[id].cap}</figcaption></figure>`:"";
+
+  /* ---------- cours (sans questions) puis tests (résultats à la fin, 8 h avant de le refaire) ---------- */
+  const COOL=8*3600e3;
+  const NORMES={
+    bases:"NF C 15-100 : couleurs réservées (bleu clair pour le neutre, vert/jaune pour la terre, jamais pour autre chose) ; l'interrupteur coupe la phase ; travaux hors tension (NF C 18-510).",
+    calcul:"NF C 15-100 : chute de tension maximale de 3 % pour l'éclairage et 5 % pour les autres usages (installation alimentée par le réseau public basse tension) ; la section se choisit selon le courant admissible et la protection.",
+    secu:"NF C 18-510 : habilitation électrique et consignation. Le VAT doit être conforme à la norme NF EN 61243-3.",
+    schema:"NF EN 60617 (CEI 60617) : symboles graphiques des schémas électriques. Sur un plan d'habitation, on utilise les symboles architecturaux.",
+    mesure:"NF EN 61243-3 pour le VAT ; NF EN 61010 pour la sécurité des multimètres et des pinces (catégories CAT III, CAT IV selon l'endroit où l'on mesure).",
+    sections:"NF C 15-100 : tableau des sections et des protections. Éclairage 1,5 mm² protégé en 16 A au plus (8 points lumineux maximum) ; prises 1,5 mm² / 16 A (8 maximum) ou 2,5 mm² / 20 A (12 maximum) ; circuits spécialisés. NF EN 60898-1 : disjoncteurs pour usage domestique (calibres, courbes B, C et D, pouvoir de coupure). Les courbes Z, K et MA relèvent surtout de la NF EN 60947-2 (disjoncteurs industriels).",
+    diff:"NF C 15-100 : tous les circuits protégés par des dispositifs différentiels 30 mA ; type A au minimum pour la plaque de cuisson et le lave-linge ; au moins 2 interrupteurs différentiels, 8 circuits au plus par différentiel (amendement A5 de 2015) ; calibre choisi d'après le disjoncteur de branchement et la somme des circuits en aval. La NF C 15-100-1 de 2024 ajoute le type F pour les appareils à variateur de vitesse. NF EN 61008 : interrupteurs différentiels (ID) ; NF EN 61009 : disjoncteurs différentiels (DD).",
+    sdb:"NF C 15-100, partie 7-701 : locaux contenant une baignoire ou une douche (volumes 0, 1 et 2, indices de protection IP, TBTS 12 V).",
+    pieces:"NF C 15-100, partie 10-1 (logements) : nombre minimum de prises et de points d'éclairage par pièce, hauteurs de pose.",
+    terre:"NF C 15-100 : prise de terre, conducteur de terre, borne principale et barrette de mesure ; résistance compatible avec les différentiels (100 Ω au plus conseillé en habitation).",
+    tri:"NF C 15-100 : tensions normalisées 230 V / 400 V ; NF EN 50160 : caractéristiques de la tension fournie par le réseau.",
+    compteur:"NF C 14-100 : installations de branchement en basse tension. La puissance souscrite et le réglage du disjoncteur de branchement sont gérés par le gestionnaire du réseau (Enedis).",

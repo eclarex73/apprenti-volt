@@ -1,0 +1,34 @@
+      if(d.kind==="rt"){const tr=!!st[d.id+"#trip"];
+        s+=txt(cx,py+32,d.name+" · thermique",10,"#16233F")+txt(cx-14,py+47,tr?"DÉCLENCHÉ":"armé",9,tr?"#D9372B":"#1E9E5A",800)+txt(d.px+108,py+58,"NF",8,"#D9372B",800)}
+      if(d.kind==="qm"){const on=!!st[d.id];
+        s+=`<g data-ctl="${d.id}" tabindex="0" role="switch" aria-checked="${on}" aria-label="${d.name} disjoncteur moteur"><rect class="focusring" x="${cx-30}" y="${py+18}" width="60" height="30" rx="6" fill="${on?"#2FBF6A":"#E9ECF1"}" stroke="#16233F" stroke-width="2"/>${txt(cx,py+37,on?"I marche":"O arrêt",9,on?"#FFFFFF":"#16233F",800)}</g>`+txt(cx,py+60,d.name,9,"#56637E",800)}
+      return s;
+    }
+    s+=txt(cx,py-8,d.name,12,"var(--label)");
+    s+=`<rect x="${d.px}" y="${py}" width="${w}" height="70" rx="12" fill="#FBFBF7" stroke="#16233F" stroke-width="3"/>`;
+    if(d.kind==="bpm"||d.kind==="bpa"){const on=!!st[d.id],col=d.kind==="bpm"?"#2FBF6A":"#D9372B";
+      s+=`<g data-ctl="${d.id}" tabindex="0" role="button" aria-label="${d.name}"><circle class="focusring" cx="${cx}" cy="${py+33}" r="22" fill="#E9ECF1" stroke="#16233F" stroke-width="2"/><circle cx="${cx}" cy="${py+33}" r="${on?13:16}" fill="${col}" stroke="#16233F" stroke-width="2"/>${txt(cx,py+37,d.kind==="bpm"?"I":"O",11,"#FFFFFF")}</g>`+txt(cx+32,py+64,d.kind==="bpm"?"NO":"NF",8,d.kind==="bpm"?"#1E9E5A":"#D9372B",800)}
+    if(d.kind==="fdc"){const act=!!st[d.id];s+=`<rect x="${cx-26}" y="${py+14}" width="52" height="30" rx="5" fill="#E9ECF1" stroke="#16233F" stroke-width="2"/><path d="M${cx} ${py+14}v-8" stroke="#16233F" stroke-width="3"/><circle cx="${cx}" cy="${py+5}" r="5" fill="${act?"#D9372B":"#FFFFFF"}" stroke="#16233F" stroke-width="2"/>`+txt(cx,py+34,act?"actionné":"libre",9,act?"#D9372B":"#16233F",800)+txt(cx+32,py+64,"NF",8,"#D9372B",800)}
+    if(d.kind==="voy"){const on=power&&r.voy&&r.voy[d.id];
+      s+=`<circle cx="${cx}" cy="${py+33}" r="18" fill="${on?"#FFC21A":"#F1F3F6"}" stroke="#16233F" stroke-width="2"/>`+(on?`<circle cx="${cx}" cy="${py+33}" r="26" fill="none" stroke="#FFC21A" stroke-width="3" opacity=".6"/>`:"")+txt(cx,py+37,"24 V",8,"#56637E",800)}
+    return s;
+  }
+  function drawMotorInd(l){
+    const{cx,ty}=l,cy=ty-108;
+    return `<g class="lamp m3" id="lamp-${l.id}" data-lamp="${l.id}">
+      ${txt(cx,ty-158,l.name,12,"var(--label)")}
+      <rect x="${cx-46}" y="${cy-40}" width="92" height="80" rx="16" fill="#C9D3E0" stroke="#16233F" stroke-width="3"/>
+      <circle cx="${cx}" cy="${cy}" r="28" fill="#FFFFFF" stroke="#16233F" stroke-width="2.5"/>
+      <g class="rotor"><path d="M${cx} ${cy-20}v40M${cx-20} ${cy}h40" stroke="#16233F" stroke-width="4" stroke-linecap="round"/></g>
+      ${txt(cx,cy+52,"M 3~",10,"#16233F")}
+      <text class="mv" x="${cx}" y="${cy-48}" text-anchor="middle" font-size="9" font-weight="800" fill="#1E9E5A" font-family="Nunito,sans-serif"></text>
+      <rect x="${cx-(l.six?96:72)}" y="${ty-50}" width="${l.six?192:144}" height="32" rx="8" fill="#FBFBF7" stroke="#16233F" stroke-width="3"/>
+      ${txt(cx,ty-36,l.six?"BORNIER 6 BORNES · 400/690 V":"BORNIER MOTEUR",9,"#56637E")}</g>`;
+  }
+  function buildMotorTerms(l,add){
+    if(l.six){[["U1","U1"],["V1","V1"],["W1","W1"],["W2","W2"],["U2","U2"],["V2","V2"],["PE","⏚"]].forEach(([k,lab],i)=>{add(l.id+"."+k,l.cx-81+27*i,l.ty,lab,18,`borne ${lab} de « ${l.name} »`);if(k!=="PE")TERMS[l.id+"."+k].pow=true});return}
+    [["U1","U1"],["V1","V1"],["W1","W1"],["PE","⏚"]].forEach(([k,lab],i)=>{add(l.id+"."+k,l.cx-54+36*i,l.ty,lab,18,`borne ${lab} de « ${l.name} »`);if(k!=="PE")TERMS[l.id+"."+k].pow=true});
+  }
+  // contacts selon l'état S : boutons appuyés, contacteurs collés, relais déclenché, disjoncteur sur marche
+  function indUnion(S){
+    const p={};for(const k in TERMS)p[k]=k;

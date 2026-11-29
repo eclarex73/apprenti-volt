@@ -1,0 +1,45 @@
+      let s1=settle({[start]:1});if(F.type!=="coil")s1=settle(Object.assign({},s1.S,{[start]:0}));
+      const t=settle(Object.assign({},s1.S,{[F.rt+"#trip"]:1}));if(kms.some(k=>t.S[k]))return{k:"rtNoCut"}}
+    const base=indSim({});const miss=LV.lamps.filter((l,i)=>!base.lamps[i].earthOk).map(l=>l.name);
+    if(miss.length)return{k:"motorNoEarth",who:miss.join(", ")};
+    if(colorFaults().length)return{k:"colors"};
+    return{k:"ok"};
+  }
+  function indCheck(F){
+    const on=(S,k)=>!!S[k];
+    const base=F.qm?{[F.qm]:1}:{};
+    const seq=(S,changes)=>settle(Object.assign({},S,changes));
+    if(F.type==="coil"){
+      let s=settle(Object.assign({},base));if(on(s.S,F.km))return{k:"kmAlways"};
+      s=seq(s.S,{[F.bp]:1});if(s.osc)return{k:"osc"};if(!on(s.S,F.km))return{k:"kmNoStart"};
+      s=seq(s.S,{[F.bp]:0});if(on(s.S,F.km))return{k:"kmStays"};
+      if(!indSim({[F.km]:1}).voy[F.voy])return{k:"voyDead"};
+      if(indSim({[F.bp]:1}).voy[F.voy])return{k:"voyDirect"};
+      if(F.motor){const mi=LV.lamps.findIndex(l=>l.id===F.motor),on1=indSim({[F.km]:1}).lamps[mi];
+        if(!on1.lit)return on1.mono?{k:"motorMono"}:{k:"motorNoPower3"};if(indSim({}).lamps[mi].live)return{k:"motorDirect"}}
+      return null;
+    }
+    const hold=(start,km,stopId)=>{const F2=Object.assign({},F,{stop:stopId||F.stop});{const F=F2;
+      let s=settle(Object.assign({},base));if(on(s.S,km))return{e:{k:"kmAlways"}};
+      s=seq(s.S,{[start]:1});if(s.osc)return{e:{k:"osc"}};if(!on(s.S,km))return{e:{k:"kmNoStart",who:LV.dev.find(d=>d.id===start).name}};
+      s=seq(s.S,{[start]:0});if(!on(s.S,km))return{e:{k:"noHold"}};
+      const held=s.S;
+      s=seq(held,{[F.stop]:1});if(on(s.S,km))return{e:{k:"stopDead"}};
+      s=seq(s.S,{[F.stop]:0});if(on(s.S,km))return{e:{k:"restarts"}};
+      const both=settle(Object.assign({},base,{[F.stop]:1,[start]:1}));if(on(both.S,km))return{e:{k:"stopNotPrior"}};
+      return{held};}
+    };
+    if(F.type==="multi"){let held=null;
+      for(const st0 of F.starts)for(const sp of F.stops){const h=hold(st0,F.km,sp);if(h.e)return Object.assign({},h.e,h.e.k==="stopDead"?{who:LV.dev.find(d=>d.id===sp).name}:{});held=h.held}
+      const mi=LV.lamps.findIndex(l=>l.id===F.motor),run=indSim(held).lamps[mi];if(!run.lit)return run.mono?{k:"motorMono"}:{k:"motorNoPower3"};if(indSim({}).lamps[mi].live)return{k:"motorDirect"};
+      return null}
+    if(F.type==="limit"){const h=hold(F.start,F.km);if(h.e)return h.e;
+      const mi=LV.lamps.findIndex(l=>l.id===F.motor),run=indSim(h.held).lamps[mi];if(!run.lit)return run.mono?{k:"motorMono"}:{k:"motorNoPower3"};if(indSim({}).lamps[mi].live)return{k:"motorDirect"};
+      const t1=settle(Object.assign({},h.held,{[F.fdc]:1}));if(on(t1.S,F.km))return{k:"fdcNoCut"};
+      const t2=settle(Object.assign({},t1.S,{[F.start]:1}));if(on(t2.S,F.km))return{k:"fdcRestart"};
+      return null}
+    if(F.type==="yd"){const h=hold(F.start,F.km);if(h.e)return h.e;
+      const mi=LV.lamps.findIndex(l=>l.id===F.motor),D=F.kt+"#done";
+      if(!on(h.held,F.y)||on(h.held,F.d))return{k:"ydNoStar"};
+      const st1=indSim(h.held).lamps[mi];if(st1.mode!=="étoile")return st1.mono?{k:"motorMono"}:{k:"ydStarWiring"};
+      const t=settle(Object.assign({},h.held,{[D]:1}));

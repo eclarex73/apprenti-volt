@@ -1,0 +1,52 @@
+      else if(osc){power=false;tripMsg="Le contacteur bat : il colle et décolle sans arrêt !"}
+      if(tripMsg)flash();
+    }
+    if(!power)LV.dev.forEach(d=>{if(d.kind==="km")st[d.id]=0});
+    if(LV.dev.some(d=>d.kind==="fdc"))runCart();
+    // temporisation : 3 s après l'alimentation de la bobine, le contact temporisé bascule
+    LV.dev.forEach(d=>{if(d.kind!=="kt")return;const fed=power&&indSim(st).coil[d.id];
+      if(!fed){if(ktTimer){clearTimeout(ktTimer);ktTimer=null}if(st[d.id+"#done"]){st[d.id+"#done"]=0}}
+      else if(!st[d.id+"#done"]&&!ktTimer)ktTimer=setTimeout(()=>{ktTimer=null;st[d.id+"#done"]=1;indStep()},3000)});
+    render();
+  }
+  // chariot du niveau « fins de course » : il avance quand le moteur tourne, et actionne S2 au bout
+  let cartPos=0,cartTimer=null,ktTimer=null;
+  function runCart(){
+    const r=indSim(st),run=power&&r.lamps[0]&&r.lamps[0].lit;
+    if(run&&!cartTimer)cartTimer=setInterval(()=>{const rr=indSim(st);if(!(power&&rr.lamps[0].lit)){clearInterval(cartTimer);cartTimer=null;render();return}
+      cartPos=Math.min(1,cartPos+0.04);const f=LV.dev.find(d=>d.kind==="fdc");if(cartPos>=1&&!st[f.id]){st[f.id]=1;indStep()}else render()},100);
+  }
+  function needOfInd(w,r){
+    const net=r.f(w.a),ids=Object.keys(TERMS).filter(id=>r.f(id)===net);
+    if(ids.includes("PE")||ids.some(id=>/\.PE$/.test(id)))return ids.some(id=>TERMS[id].pow||TERMS[id].tbt)?null:"terre";
+    if(ids.some(id=>TERMS[id].pow))return ids.some(id=>TERMS[id].tbt)?null:"phase";
+    if(ids.some(id=>TERMS[id].tbt))return"tbt";
+    return null;
+  }
+  function guessInd(a,b){
+    const tt=[a,b].map(id=>id.split(".").pop());
+    if(tt.includes("PE"))return"vj";
+    const isPow=[a,b].some(id=>TERMS[id].pow);
+    if(!isPow){const tmp={a,b,c:"orange"};wires.push(tmp);const r=indSim({});wires.pop();return r.f(a)===r.f("T0")?"blanc":"orange"}
+    for(const t of tt){if(t==="P1"||t==="W2")return"marron";if(t==="U2")return"noir";if(t==="V2")return"gris";if(t==="P2")return"noir";if(t==="L1"||t==="1"||t==="2"||t==="U1")return"marron";if(t==="L2"||t==="3"||t==="4"||t==="V1")return"noir";if(t==="L3"||t==="5"||t==="6"||t==="W1")return"gris"}
+    return"marron";
+  }
+
+  /* ---------- vérification industrielle ---------- */
+  function indVerdict(){
+    if(!wires.length)return{k:"none"};
+    const kms=LV.dev.filter(d=>d.kind==="km").map(d=>d.id),bps=LV.dev.filter(d=>d.kind==="bpm"||d.kind==="bpa").map(d=>d.id);
+    const extra=LV.dev.filter(d=>d.kind==="qm").map(d=>d.id);
+    // sécurité : tous les états possibles des contacteurs (sauf ceux qui s'excluent) et des boutons
+    const keys=[...kms,...bps,...extra];
+    for(let m=0;m<(1<<keys.length);m++){const S={};keys.forEach((k,i)=>{if(m&(1<<i))S[k]=1});
+      if((LV.excl||[]).some(g=>g.every(k=>S[k])))continue;
+      const r=indSim(S);
+      if(r.mix)return{k:"indMix"};if(r.c24)return{k:"c24"};if(r.short)return{k:"indShort"};if(r.earth)return{k:"earth"};
+    }
+    if(!indSim({}).tOn)return{k:"trNoPower"};
+    for(const F of LV.fns){const e=indCheck(F);if(e)return e}
+    for(const F of LV.fns){if(!F.rt||F.type==="protect")continue;
+      const f0=indSim({}).f,outs=["2","4","6"].map(k=>f0(F.rt+"."+k));
+      if(!LV.lamps.every(l=>["U1","V1","W1"].every(k=>outs.includes(f0(l.id+"."+k)))))return{k:"rtBypass"};
+      const start=F.start||F.bp||(F.starts&&F.starts[0]),kms=LV.dev.filter(d=>d.kind==="km").map(d=>d.id);

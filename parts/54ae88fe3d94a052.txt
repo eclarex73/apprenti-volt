@@ -1,0 +1,34 @@
+    const d=defi,n=d.ids.length,k=d.ans.length,st=defiStreak();
+    const dt=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+    $("dfDate").textContent="Défi du jour · "+dt;
+    $("dfSpecs").innerHTML=`<span class="spec">${n} questions</span><span class="spec">3 réponses au choix</span><span class="spec">Niveau : ${d.level}</span>${st?`<span class="spec">🔥 ${st} jour${st>1?"s":""} d'affilée</span>`:""}`;
+    $("dfDots").innerHTML=d.ids.map((_,i)=>`<i class="${i<k?(d.ans[i]?"ok":"ko"):i===k&&!d.done?"cur":""}"></i>`).join("");
+    if(d.done)return defiEnd();
+    $("dfBoss").innerHTML=k===0?`<b>Le patron :</b> Salut ${pName()} ! Cinq questions pour te chauffer avant le boulot. Pas de calcul, juste ce que tu dois savoir. Je t'explique à chaque fois.`
+      :`<b>Le patron :</b> On continue. Question ${k+1} sur ${n}.`;
+    const q=defiQ(d.ids[k]);if(!q){d.ans.push(true);saveDefi();return renderDefi()}
+    const ord=d.ord[k];
+    $("dfBody").innerHTML=`<div class="d-q"><span class="from">Question ${k+1}/${n} · ${q.from}</span><h3>${q.q}</h3>${ord.map((oi,j)=>`<button type="button" class="d-opt" data-o="${oi}"><b>${"ABC"[j]}</b><span>${q.o[oi]}</span></button>`).join("")}<div id="dfFb"></div></div>`;
+    $("dfBody").querySelectorAll(".d-opt").forEach(b=>b.addEventListener("click",()=>{
+      const a=+b.dataset.o,ok=a===q.a;
+      $("dfBody").querySelectorAll(".d-opt").forEach(x=>{x.disabled=true;const o=+x.dataset.o;if(o===q.a)x.classList.add("good");else if(x===b)x.classList.add("bad")});
+      const good=q.o[q.a];
+      const why=ok?(q.whyNot?q.whyNot[q.a]:q.why):(q.whyNot?`<p>${q.whyNot[a]}</p><p><b>La bonne réponse :</b> ${good}. ${q.whyNot[q.a].replace(/^Oui\s*:\s*/,"").replace(/^./,c=>c.toUpperCase())}</p>`:`<p>Ce n'est pas « ${q.o[a]} ».</p><p><b>La bonne réponse :</b> ${good}. ${q.why}</p>`);
+      d.ans.push(ok);const last=d.ans.length>=n;if(last){d.done=true;finishDefi()}saveDefi();
+      $("dfFb").innerHTML=`<div class="d-fb ${ok?"right":"wrong"}"><h4>${ok?"✔ Bien vu !":"✘ Raté, mais tu vas retenir !"}</h4>${ok?`<p><b>Pourquoi c'est juste :</b> ${why}</p>`:`<p><b>Pourquoi c'est faux :</b></p>${why}`}</div><button type="button" class="btn-main" id="dfNext" style="margin-top:4px">${last?"Voir mon résultat →":"Question suivante →"}</button>`;
+      $("dfDots").innerHTML=d.ids.map((_,i)=>`<i class="${i<d.ans.length?(d.ans[i]?"ok":"ko"):i===d.ans.length&&!d.done?"cur":""}"></i>`).join("");
+      $("dfNext").addEventListener("click",()=>{renderDefi();window.scrollTo({top:0})});
+      $("dfFb").scrollIntoView({behavior:"smooth",block:"nearest"});
+    }));
+  }
+  /* ---------- récompenses du défi du jour : cartes du matériel et badges ---------- */
+  const CARDS=[
+    ["tournevis","🪛","Tournevis isolé","Isolé 1000 V : on le reconnaît au petit double triangle sur le manche. Il ne remplace jamais la consignation."],
+    ["vat","🔦","VAT","On le teste sur une source connue avant et après la vérification : un VAT en panne afficherait « pas de tension »."],
+    ["pince","✂️","Pince à dénuder","Elle coupe l'isolant sans entailler le cuivre : un cuivre entaillé chauffe et finit par casser."],
+    ["multi","📟","Multimètre","Pour mesurer la tension, en parallèle ; pour l'intensité, en série. Une erreur de calibre peut le détruire."],
+    ["pinceamp","🧲","Pince ampèremétrique","Elle mesure le courant sans couper le circuit, grâce au champ magnétique autour d'un seul conducteur."],
+    ["disj","🔌","Disjoncteur","Thermique pour les surcharges, magnétique pour les courts-circuits : deux protections dans un seul boîtier."],
+    ["id","🛡️","Interrupteur différentiel","Il compare l'aller et le retour du courant et coupe dès 30 mA de fuite : c'est lui qui protège les personnes."],
+    ["km","⚙️","Contacteur","Un interrupteur commandé par une bobine : un petit courant de commande pilote un gros courant de puissance."],
+    ["rt","🌡️","Relais thermique","Il chauffe comme le moteur et coupe la commande en cas de surcharge. On le règle sur l'intensité de la plaque du moteur."],

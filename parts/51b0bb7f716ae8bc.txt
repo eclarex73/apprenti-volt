@@ -1,0 +1,36 @@
+        <span class="tip static">Programme : touche une case pour allumer ou éteindre une heure. Case jaune = contact fermé.</span>`;
+    }else if(LV.fns[0].type==="radio"){
+      e.hidden=false;const pw=power&&sim(liveState()).lamps[0].lit;
+      e.innerHTML=`<div class="env-row"><span>Moteur : <b>${!pw?"pas alimenté":pairWait>Date.now()?"attend l'appairage…":paired?"appairé":"pas appairé"}</b></span><span class="env-btns"><button type="button" data-env="mprog">PROG moteur</button></span></div>
+        <div class="env-row"><span>Télécommande</span><span class="env-btns"><button type="button" data-env="r1" aria-label="Monter">▲</button><button type="button" data-env="r0" aria-label="Stop">■</button><button type="button" data-env="r-1" aria-label="Descendre">▼</button><button type="button" data-env="rprog">PROG</button></span></div>`;
+    }else if(LV.fns[0].type==="gate"){
+      e.hidden=false;const g=Math.round(anim.gate*100);
+      e.innerHTML=`<div class="env-row"><span>Portail : <b>${anim.gdir>0?"s'ouvre":anim.gdir<0?"se ferme":g===0?"fermé":g===100?"ouvert":"arrêté"}</b> (${g} %)</span><span class="env-btns"><button type="button" data-env="gopen">Ouvrir</button><button type="button" data-env="gclose">Fermer</button></span></div>
+        <div class="bar"><i style="width:${g}%"></i></div>
+        <div class="env-row"><span class="tip">${anim.msg||"Télécommande du portail. Coupe le faisceau pendant la fermeture pour tester les cellules."}</span><span class="env-btns"><button type="button" data-env="obst" aria-pressed="${anim.obstacle}">${anim.obstacle?"Retirer l'obstacle":"Obstacle"}</button></span></div>`;
+    }else if(LV.fns[0].type==="garage"){
+      e.hidden=false;const g=Math.round(anim.door*100);
+      e.innerHTML=`<div class="env-row"><span>Porte : <b>${anim.ddir>0?"s'ouvre":anim.ddir<0?"se ferme":g===0?"fermée":g===100?"ouverte":"arrêtée"}</b> (${g} %)</span><span class="tip static">Appuie sur le bouton mural pour commander la porte.</span></div><div class="bar"><i style="width:${g}%"></i></div>`;
+    }else if(LV.ind&&LV.dev.some(d=>d.kind==="fdc")){
+      e.hidden=false;const f=LV.dev.find(d=>d.kind==="fdc"),g=Math.round(cartPos*100),rt=LV.dev.find(d=>d.kind==="rt");
+      e.innerHTML=(rt?`<div class="env-row"><span>Relais thermique ${rt.name} : <b>${st[rt.id+"#trip"]?"déclenché":"armé"}</b></span><span class="env-btns"><button type="button" data-env="trip">Surcharge</button><button type="button" data-env="thermReset">Réarmer</button></span></div>`:"")+`<div class="env-row"><span>Chariot : <b>${g} %</b> du rail · ${f.name.split(" ")[0]} <b>${st[f.id]?"actionné":"libre"}</b></span><span class="env-btns"><button type="button" data-env="cart0">Ramener le chariot</button></span></div><div class="bar"><i style="width:${g}%"></i></div>`;
+    }else if(LV.ind&&LV.dev.some(d=>d.kind==="rt")){
+      e.hidden=false;const rt=LV.dev.find(d=>d.kind==="rt"),tr=!!st[rt.id+"#trip"];
+      e.innerHTML=`<div class="env-row"><span>Relais thermique ${rt.name} : <b>${tr?"déclenché":"armé"}</b></span><span class="env-btns"><button type="button" data-env="trip">Surcharge</button><button type="button" data-env="thermReset">Réarmer</button></span></div>`;
+    }else if(m==="dusk"){
+      e.hidden=false;
+      e.innerHTML=`<div class="env-row"><span>Dehors, il fait <b>${night?"nuit":"jour"}</b></span><span class="env-btns"><button type="button" data-env="night">${night?"Faire le jour":"Faire la nuit"}</button></span></div>`;
+    }else e.hidden=true;
+  }
+  $("envUI").addEventListener("click",e=>{
+    const b=e.target.closest("[data-env]");if(!b)return;const v=b.dataset.env;
+    // relais thermique : traité avant la télécommande radio (dont les codes commencent aussi par « r »)
+    if(v==="trip"||v==="thermReset"){const rt=LV.dev.find(d=>d.kind==="rt");st[rt.id+"#trip"]=v==="trip"?1:0;step();return}
+    if(v==="mprog"){if(power&&sim(liveState()).lamps[0].lit){pairWait=Date.now()+8000;anim.pos.a=Math.max(0,(anim.pos.a==null?.6:anim.pos.a)-.05)}step();return}
+    if(v==="rprog"){if(pairWait>Date.now()){paired=true;pairWait=0}step();return}
+    if(v[0]==="r"){rmove=+v.slice(1);step();return}
+    if(v==="gopen"||v==="gclose"){const g=sim(liveState()).gate;anim.msg="";
+      if(!power||!g.pow)anim.msg="Rien ne se passe : la carte n'est pas alimentée.";
+      else if(!g.motorOk)anim.msg="La carte reçoit l'ordre, mais le moteur n'est pas raccordé.";
+      else if(v==="gclose"&&!(g.safety&&g.cellPow&&g.cellPol))anim.msg="La carte refuse de fermer : l'entrée de sécurité des cellules est ouverte.";
+      else if(v==="gclose"&&anim.obstacle)anim.msg="La carte refuse de fermer : un obstacle coupe le faisceau.";

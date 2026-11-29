@@ -1,0 +1,37 @@
+    const T=listOf(id).find(t=>t.id===id);if(!T)return;
+    mode="test";curTest=id;const no=testNo(id),n=T.qs.length,last=tres[id],left=coolLeft(id);
+    $("tvEyebrow").textContent=`${parcName(id)} · Test ${no}`;$("tvTitle").textContent=T.title;
+    $("tvSpecs").innerHTML=`<span class="spec">${n} questions</span><span class="spec">Noté sur 20</span>${last?`<span class="spec">Meilleure note : ${fmtN(last.best/n*20)}/20</span>`:""}`;
+    $("tvBoss").innerHTML=left?`<b>Le patron :</b> Tu as passé ce test il n'y a pas longtemps. Tu pourras le refaire dans <b>${fmtLeft(left)}</b>. En attendant, voici tes derniers résultats, et tu peux relire le cours.`
+      :`<b>Le patron :</b> Réponds à toutes les questions, puis valide. Tu auras tes résultats et les explications à la fin. Attention : ensuite, il faudra attendre 8 h pour le refaire.`;
+    $("tvCours").onclick=()=>openCours(id);
+    if(left&&last){showResults(T,last.ans,false);show("test");return}
+    const ans=T.qs.map(()=>null),fin=$("tvFinish");
+    const upd=()=>{$("tvQuiz").querySelectorAll(".num input").forEach(inp=>{ans[+inp.closest(".q").dataset.q]=inp.value.trim()});
+      const k=ans.filter(x=>x!==null&&x!=="").length;fin.disabled=false;fin.hidden=false;fin.textContent=k<n?`Valider mes réponses (${k}/${n} répondues)`:"Valider mes réponses"};
+    $("tvQuiz").innerHTML=T.qs.map((q,qi)=>`<div class="q" data-q="${qi}"><h3>${qi+1}. ${q.q}</h3>${q.num?`<div class="num"><input inputmode="none" autocomplete="off" aria-label="Ta réponse" placeholder="Ta réponse"><span>${q.unit}</span></div>`:`<div class="opts">${q.o.map((o,oi)=>`<button type="button" class="opt" data-q="${qi}" data-o="${oi}" aria-pressed="false">${o}</button>`).join("")}</div>`}${EXPL("<b>Piste :</b> "+q.hint)}</div>`).join("");
+    $("tvQuiz").querySelectorAll(".opt").forEach(b=>b.addEventListener("click",()=>{const qi=+b.dataset.q;ans[qi]=+b.dataset.o;if(!$("calcPad").hidden)$("cpClose").click();
+      b.closest(".opts").querySelectorAll(".opt").forEach(x=>x.setAttribute("aria-pressed",x===b));upd()}));
+    $("tvQuiz").querySelectorAll(".num input").forEach(inp=>{const qi=+inp.closest(".q").dataset.q;const set=()=>{ans[qi]=inp.value.trim();upd()};inp.addEventListener("input",set);inp.addEventListener("change",set)});
+    fin.onclick=()=>{
+      // les réponses saisies par la calculette arrivent sans événement : on relit les cases
+      $("tvQuiz").querySelectorAll(".num input").forEach(inp=>{ans[+inp.closest(".q").dataset.q]=inp.value.trim()});
+      const miss=ans.findIndex(x=>x===null||x==="");
+      if(miss>=0){upd();const q=$("tvQuiz").querySelector(`.q[data-q="${miss}"]`);q.scrollIntoView({behavior:"smooth",block:"center"});q.classList.add("missing");setTimeout(()=>q.classList.remove("missing"),1200);return}
+      $("calcPad").hidden=true;$("calcFab").hidden=true;
+      const score=T.qs.filter((q,i)=>isRight(q,ans[i])).length,prev=last?last.best:0;
+      const gain=last?prev:null;
+      tres[id]={t:Date.now(),ans,score,best:Math.max(score,prev)};store.set("av-tres",JSON.stringify(tres));testsDone.add(id);
+      if(id==="bases"){course1Done=true;store.set("av-c1","1")}
+      if(id==="calcul"){calcDone=true;store.set("av-calc","1")}
+      renderTop();renderPath();showResults(T,ans,true,gain);
+    };
+    $("tvDone").hidden=true;upd();show("test");
+  }
+  function isRight(q,a){if(q.num){const v=window.__calcEval(String(a));return isFinite(v)&&Math.abs(v-q.ans)<=q.tol}return a===q.a}
+  function showResults(T,ans,fresh,gain){
+    const n=T.qs.length,score=T.qs.filter((q,i)=>isRight(q,ans[i])).length,id=T.id;
+    const fmtNum=v=>String(v).replace(".",",");
+    $("tvQuiz").innerHTML=T.qs.map((q,qi)=>{const a=ans[qi],ok=isRight(q,a);
+      const mine=a==null||a===""?"pas de réponse (question ajoutée depuis)":q.num?`${fmtNum(a)} ${q.unit}`:q.o[a],good=q.num?`${fmtNum(q.ans)} ${q.unit}`:q.o[q.a];
+      const why=ok?q.why:(q.whyNot&&q.whyNot[a]?q.whyNot[a]+" "+q.why:q.why);

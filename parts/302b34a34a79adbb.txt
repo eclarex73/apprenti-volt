@@ -1,0 +1,42 @@
+    cross:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="var(--bad)"/><path d="M5.3 5.3l5.4 5.4M10.7 5.3l-5.4 5.4" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>',
+    check:'<svg viewBox="0 0 16 16"><circle cx="8" cy="8" r="7" fill="var(--good)"/><path d="M4.5 8.2l2.3 2.3 4.7-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg>',
+    lock:'<svg viewBox="0 0 16 16"><rect x="3" y="7" width="10" height="8" rx="2" fill="var(--muted)"/><path d="M5 7V5a3 3 0 0 1 6 0v2" stroke="var(--muted)" stroke-width="2" fill="none"/></svg>',
+    book:'<svg viewBox="0 0 16 16"><path d="M2 3h5a2 2 0 0 1 1 1 2 2 0 0 1 1-1h5v10H9a1 1 0 0 0-1 1 1 1 0 0 0-1-1H2z" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>',
+    bolt:'<svg viewBox="0 0 16 16"><path d="M9 1 3 9h4l-1 6 6-8H8z" fill="currentColor"/></svg>',
+    house:'<svg viewBox="0 0 16 16"><path d="M2 8 8 2l6 6v6H2z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><rect x="6.5" y="10" width="3" height="4" fill="currentColor"/></svg>',
+    calc:'<svg viewBox="0 0 16 16"><rect x="3" y="1.5" width="10" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="5" y="3.5" width="6" height="3" fill="currentColor"/><circle cx="6" cy="9.5" r="1" fill="currentColor"/><circle cx="10" cy="9.5" r="1" fill="currentColor"/><circle cx="6" cy="12.3" r="1" fill="currentColor"/><circle cx="10" cy="12.3" r="1" fill="currentColor"/></svg>',
+    tool:'<svg viewBox="0 0 16 16"><path d="M10 2a4 4 0 0 0-3.8 5.2L2 11.4 4.6 14l4.2-4.2A4 4 0 0 0 14 6l-2.3 2.3-2-2L12 4a4 4 0 0 0-2-2z" fill="currentColor"/></svg>'
+  };
+  let mode="course",cur=0;
+  function renderPath(){
+    if(mode==="ind"){const iu=indUpTo();
+      $("path").innerHTML=IND_LEVELS.map((L,i)=>{const o=i<=iu,d=indDone.has(i),lab=`I${i+1} · ${L.title}`;return(i?'<span class="arrow">›</span>':"")+(o?`<button type="button" class="step ${d?"done":""} ${cur===i?"current":""}" data-go="${i}">${d?ICON.check:ICON.bolt}${lab}</button>`:`<span class="step" aria-disabled="true">${ICON.lock}${lab}</span>`)}).join("");
+      $("path").querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>openInd(+b.dataset.go)));
+      const c=$("path").querySelector(".current");if(c&&c.scrollIntoView)c.scrollIntoView({block:"nearest",inline:"center"});return}
+    const up=unlockedUpTo(),mo=modesOpen();
+    let html=`<button type="button" class="step ${mode==="course"?"current":""}" data-go="c">${ICON.book}Cours 1 · Les bases</button>`;
+    html+='<span class="arrow">›</span>'+(()=>{const ts=testState(allTests()[0]);return`<button type="button" class="step ${ts.cls} ${mode==="test"&&curTest==="bases"?"current":""}" data-go="tb">${ts.ico}Test 1 · Les bases</button>`})();
+    html+='<span class="arrow">›</span>'+`<button type="button" class="step ${mode==="calc"?"current":""}" data-go="calc">${ICON.book}Cours 2 · Les calculs</button>`;
+    html+='<span class="arrow">›</span>'+(()=>{const ts=testState(allTests()[1]);return`<button type="button" class="step ${ts.cls} ${mode==="test"&&curTest==="calcul"?"current":""}" data-go="tc">${ts.ico}Test 2 · Les calculs</button>`})();
+    LEVELS.forEach((L,i)=>{
+      const open=i<=up,done=doneSet.has(i),curr=mode==="level"&&cur===i,lab=`N${i+1} · ${L.title.replace(/^(Le |La )/,"")}`;
+      html+='<span class="arrow">›</span>'+(open?`<button type="button" class="step ${done?"done":""} ${curr?"current":""}" data-go="${i}">${done?ICON.check:ICON.bolt}${lab}</button>`:`<span class="step" aria-disabled="true">${ICON.lock}${lab}</span>`);
+    });
+    html+='<span class="arrow">›</span>'+(mo?`<button type="button" class="step ${mode==="client"?"current":""}" data-go="client">${ICON.house}Demandes clients</button>`:`<span class="step" aria-disabled="true">${ICON.lock}Demandes clients</span>`);
+    html+=(mo?`<button type="button" class="step ${mode==="dep"?"current":""}" data-go="dep">${ICON.tool}Dépannage</button>`:`<span class="step" aria-disabled="true">${ICON.lock}Dépannage</span>`);
+    html+=(mo?`<button type="button" class="step ${mode==="devis"?"current":""}" data-go="devis">${ICON.calc}Devis</button>`:`<span class="step" aria-disabled="true">${ICON.lock}Devis</span>`);
+    $("path").innerHTML=html;
+    $("path").querySelectorAll("[data-go]").forEach(b=>b.addEventListener("click",()=>{const g=b.dataset.go;g==="tb"?openTest("bases"):g==="tc"?openTest("calcul"):g==="c"?show("course"):g==="calc"?show("calc"):g==="client"?openClient():g==="dep"?openDep():g==="devis"?openDevis():openLevel(+g)}));
+    const c=$("path").querySelector(".current");if(c&&c.scrollIntoView)c.scrollIntoView({block:"nearest",inline:"center"});
+  }
+  /* =====================================================================
+     TESTS DE CONNAISSANCES (s'ouvrent après le test 1)
+     ===================================================================== */
+  const SYM=(d,lab)=>`<svg class="sym" viewBox="0 0 60 40" role="img" aria-label="${lab}"><g fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">${d}</g></svg>`;
+  const S_LAMP=SYM('<circle cx="30" cy="20" r="13"/><path d="M21 11l18 18M39 11 21 29"/>',"symbole");
+  const S_PRISE=SYM('<path d="M8 20h16"/><path d="M38 8a12 12 0 0 0 0 24"/><path d="M38 4v8"/>',"symbole");
+  const S_TERRE=SYM('<path d="M30 4v16M16 20h28M21 27h18M26 34h8"/>',"symbole");
+  const S_FILS=SYM('<path d="M4 20h52M22 28l6-16M29 28l6-16M36 28l6-16"/>',"symbole");
+  const TESTS=[
+   {id:"secu",title:"Sécurité et consignation",sub:"Couper, condamner, vérifier",
+    boss:"Avant de toucher un fil, on <b>consigne</b>. C'est ce qui te ramène entier à la maison le soir.",

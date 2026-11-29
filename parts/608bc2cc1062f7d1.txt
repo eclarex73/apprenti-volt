@@ -1,0 +1,37 @@
+      d:"<p>Le contact est <b>normalement fermé</b> : faisceau libre, il est fermé et la carte autorise la fermeture. Faisceau coupé (ou fil coupé), il s'ouvre et le portail se rouvre.</p>",l:"https://fr.wikipedia.org/wiki/Portail_automatique"},
+    bpNotWired:{t:"Le bouton mural ne commande rien",s:"Le bouton doit être raccordé sur les deux bornes BP de la carte.",
+      d:"<p>Le bouton est un simple contact en très basse tension : il ferme la boucle BP de la carte pendant l'appui. Ne le branche jamais sur le 230 V.</p>",l:"https://fr.wikipedia.org/wiki/Porte_de_garage"},
+    courtesyNoLamp:{t:"L'éclairage de courtoisie ne s'allume jamais",s:"La borne LP de la carte doit alimenter la borne L de la lampe, avec le neutre et la terre du tableau.",
+      d:"<p>La carte envoie la phase sur LP quand la porte bouge. C'est du 230 V : c'est la seule sortie de la carte qui va vers la lampe.</p>",l:"https://fr.wikipedia.org/wiki/Porte_de_garage"},
+    notFixed:{t:"Ce n'est pas encore réparé",s:"",
+      d:"<p>Remets le courant et vérifie toutes les commandes. Cherche où la tension disparaît : mesure au VAT entre la phase et le neutre, de proche en proche, depuis le tableau jusqu'à la lampe. Hors tension, le multimètre te dit si un fil ou un contact conduit.</p>",l:W.circuit}
+  };
+  const faultLine=x=>`Le fil ${wireColor(x.w).name.toLowerCase()} entre la ${TERMS[x.w.a].name} et la ${TERMS[x.w.b].name} transporte ${ROLE[x.need]}.`;
+  function sentence(v){
+    switch(v.k){
+      case"shortCmd":return`Dès qu'on actionne ${v.who}, la phase rejoint le neutre et le disjoncteur saute.`;
+      case"open":return v.who?(LV.lamps[0].kind==="socket"?`« ${v.who} » ne sont pas alimentées : le circuit est ouvert.`:`« ${v.who} » ne s'allume jamais : le circuit est ouvert.`):MSG.open.s;
+      case"noControl":return v.who?`« ${v.who} » reste allumée même quand ses commandes sont au repos : elle est branchée en direct.`:MSG.noControl.s;
+      case"lampDead":return`« ${v.who} » ne s'allume jamais, alors que le reste fonctionne.`;
+      case"dblLogic":return`« ${v.who} » ne s'allume pas avec une seule touche, comme il faudrait.`;
+      case"crossed":return`« ${v.who} » réagit à ${v.cmd}, qui ne devrait pas la commander.`;
+      case"directLamp":return`${v.who?"« "+v.who+" » est alimentée":LV.lamps[0].kind==="heater"?"Le chauffe-eau est alimenté":"La lampe est allumée"} même ${({minuterie:"quand le temps de la minuterie est écoulé","télérupteur":"quand le contact du télérupteur est ouvert",horloge:"en dehors des heures programmées","crépusculaire":"en plein jour",courtoisie:"quand la porte ne bouge pas"})[v.dev]} : ${LV.lamps[0].kind==="heater"?"il est branché":"elle est branchée"} en direct.`;
+      case"motorAlways":return`« ${v.who} » bouge même quand aucune touche n'est enfoncée.`;
+      case"motorNoPower":return`« ${v.who} » ne bouge ni avec ▲, ni avec ▼.`;
+      case"motorReversed":return`« ${v.who} » descend quand on appuie sur ▲, et monte avec ▼.`;
+      case"motorOneWay":return`« ${v.who} » ne réagit qu'à une seule des deux touches.`;
+      case"socketDead":return`« ${v.who} » n'est pas alimentée, alors que le reste fonctionne.`;
+      case"progWrong":{const on=prog.map((v,i)=>v?i:null).filter(v=>v!==null);return on.length?`Ton programme allume ${on.length} heure${on.length>1?"s":""} au lieu des 8 heures creuses (22 h – 6 h).`:"Tu n'as programmé aucune heure : le chauffe-eau ne chauffera jamais."}
+      case"bpDeadTele":return`Quand on appuie sur « ${v.who} », la bobine du télérupteur ne reçoit rien.`;
+      case"bpDeadMinu":return`Quand on appuie sur « ${v.who} », la borne BP ne reçoit pas la phase.`;
+      case"noEarth":return`La borne de terre de « ${v.who} » n'est pas reliée à la terre du tableau.`;
+      case"colors":return colorFaults().map(faultLine).join(" ");
+    }
+    return MSG[v.k].s;
+  }
+  function showFb(key,v){
+    v=v||{k:key};
+    const ok=key==="ok",m=ok?{t:"Bravo, c'est conforme !",d:LV.okD,l:LV.link}:MSG[key],cf=colorFaults().filter(x=>!x.w.orig);
+    const s=ok?LV.ok:key==="notFixed"?v.s:sentence(v);
+    const also=(!ok&&key!=="colors"&&key!=="none"&&cf.length)?`<p class="also"><b>Et aussi, les couleurs :</b> ${cf.map(faultLine).join(" ")}</p>`:"";
+    fb.className="feedback "+(ok?"ok":"ko");
