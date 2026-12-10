@@ -1,0 +1,52 @@
+        <g id="tlabels" font-family="Nunito,sans-serif" font-weight="800" text-anchor="middle"></g>
+        <g id="wires"></g>
+        <g id="terms"></g>
+      </svg>
+      </div>
+      <div class="colors">
+        <div class="colors-head"><span class="colors-label">Couleur du prochain fil <small class="auto-tag" id="autoTag" hidden>· choisie automatiquement, touche une couleur pour changer</small></span><label class="dalto"><input type="checkbox" id="daltoBox">Je suis daltonien</label></div>
+        <div class="swatches" id="swatches"></div>
+      </div>
+      <div class="board-help" id="help">Coupe le disjoncteur, puis touche une borne et une autre pour tirer un fil. Touche un fil pour l'enlever. Remets le courant et actionne les commandes pour essayer.</div>
+    </div>
+
+    <div class="actions" id="actions">
+      <button type="button" id="clear">Tout débrancher</button>
+      <button type="button" class="btn-main" id="test">Tester mon circuit</button>
+    </div>
+    <div id="feedback" hidden></div>
+  </section>
+
+  <button type="button" class="link" id="resetAll">Recommencer le prototype depuis le début</button>
+</div>
+
+    <button type="button" class="calc-fab" id="calcFab" hidden aria-expanded="false" aria-controls="calcPad"><svg viewBox="0 0 16 16" aria-hidden="true" width="18" height="18"><rect x="3" y="1.5" width="10" height="13" rx="2" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="5" y="3.5" width="6" height="3" fill="currentColor"/><circle cx="6" cy="9.5" r="1" fill="currentColor"/><circle cx="10" cy="9.5" r="1" fill="currentColor"/><circle cx="6" cy="12.3" r="1" fill="currentColor"/><circle cx="10" cy="12.3" r="1" fill="currentColor"/></svg>Calculette</button>
+<div class="calcpad" id="calcPad" role="dialog" aria-label="Calculette" hidden>
+  <div class="cp-head"><span>Calculette</span><button type="button" class="cp-x" id="cpClose" aria-label="Fermer la calculette">×</button></div>
+  <div class="cp-screen"><div class="cp-expr" id="cpExpr"> </div><div class="cp-val" id="cpVal" aria-live="polite">0</div></div>
+  <div class="cp-keys" id="cpKeys"></div>
+</div>
+
+<div class="overlay" id="brief" hidden>
+  <div class="win brief" role="dialog" aria-modal="true" aria-labelledby="lvTitle">
+    <div id="briefBody" style="display:flex;flex-direction:column;gap:12px"></div>
+    <button type="button" class="btn-main" id="briefGo">C'est parti !</button>
+  </div>
+</div>
+
+<div class="overlay" id="onb" hidden>
+  <div class="win onb" role="dialog" aria-modal="true" aria-labelledby="onbTitle"><div class="onb-dots" id="onbDots" aria-hidden="true"></div><div id="onbBody" style="display:flex;flex-direction:column;gap:12px"></div></div>
+</div>
+
+<div class="overlay" id="newsOv" hidden>
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="newsOvTitle" style="text-align:left">
+    <span style="font-size:2.4rem;text-align:center" aria-hidden="true">🆕</span>
+    <h2 id="newsOvTitle" style="font-size:1.6rem;text-align:center">Mise à jour installée</h2>
+    <p id="newsOvVer" class="tip" style="margin:0;text-align:center"></p>
+    <ul id="newsOvList" style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-weight:700"></ul>
+    <button type="button" class="btn-main" id="newsOvOk">Super, on y va !</button>
+  </div>
+</div>
+
+<div class="overlay" id="wheelOv" hidden>
+  <div class="win" role="dialog" aria-modal="true" aria-labelledby="whTitle">
