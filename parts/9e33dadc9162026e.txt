@@ -1,0 +1,55 @@
+    </div>
+    <div id="menuBat">
+      <button type="button" class="btn-main" id="menuGo"></button>
+      <h3 class="m-title">Les cours <small>· sans questions, avec les normes</small></h3>
+      <div class="m-grid" id="menuLecons"></div>
+      <h3 class="m-title">Les tests <small id="menuTestCount"></small></h3>
+      <div class="m-grid" id="menuCours"></div>
+      <h3 class="m-title">Les chantiers <small id="menuCount"></small></h3>
+      <div class="m-grid" id="menuLevels"></div>
+      <h3 class="m-title">Mode réel</h3>
+      <div class="m-grid" id="menuReal"></div>
+    </div>
+    <div id="menuInd" hidden>
+      <button type="button" class="btn-main" id="menuGoInd"></button>
+      <h3 class="m-title">Les cours <small>· sans questions, avec les normes</small></h3>
+      <div class="m-grid" id="menuLeconsInd"></div>
+      <h3 class="m-title">Les tests <small id="menuTestCountInd"></small></h3>
+      <div class="m-grid" id="menuCoursInd"></div>
+      <h3 class="m-title">Les chantiers industriels <small id="menuCountInd"></small></h3>
+      <div class="m-grid" id="menuLevelsInd"></div>
+      <p class="tip">Puissance en 400 V triphasé, commande en 24 V par transformateur (EN 60204-1).</p>
+    </div>
+  </section>
+
+  <!-- ===== COURS 1 ===== -->
+  <section class="view" id="courseView">
+    <div class="level">
+      <span class="eyebrow">Bâtiment · Cours 1</span>
+      <h2>Phase, neutre et terre</h2>
+      <div class="specs"><span class="spec">Cours</span><span class="spec">Pas de questions</span></div>
+    </div>
+    <div class="boss">
+      <svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="26" r="15" fill="#F2C29B"/><path d="M7 22a16 16 0 0 1 32 0z" fill="var(--accent)" stroke="#C99300" stroke-width="2"/><rect x="5" y="20" width="36" height="5" rx="2.5" fill="#E5A800"/><circle cx="18" cy="29" r="2" fill="#16233F"/><circle cx="28" cy="29" r="2" fill="#16233F"/><path d="M18 35q5 4 10 0" stroke="#16233F" stroke-width="2" fill="none" stroke-linecap="round"/></svg>
+      <div class="bubble"><b>Le patron :</b> Avant de te laisser toucher un fil, trois choses à connaître par cœur. Lis bien : le test vient juste après.</div>
+    </div>
+    <div class="lesson">
+      <div class="cond"><div class="swatch" style="background:#D7261E">L</div><div><h3>La phase</h3><p>Elle amène le courant. Couleur libre, sauf bleu et vert/jaune : souvent rouge, marron ou noir. Le fil qui revient de l'interrupteur vers la lampe s'appelle le <b>retour</b>, souvent orange ou violet.</p></div></div>
+      <div class="cond"><div class="swatch" style="background:#2F6FE0">N</div><div><h3>Le neutre</h3><p>Il ramène le courant au tableau. Il est <b>toujours bleu</b>, et le bleu ne sert qu'à lui.</p></div></div>
+      <div class="cond"><div class="swatch" style="background:repeating-linear-gradient(45deg,#1E9E3E 0 7px,#F5D000 7px 12px)"></div><div><h3>La terre</h3><p>Elle protège les personnes en cas de défaut. Elle est <b>toujours vert/jaune</b>, et le vert/jaune ne sert qu'à elle.</p></div></div>
+      <div class="rule"><b>Deux règles d'or :</b> l'interrupteur coupe toujours la <b>phase</b>, jamais le neutre. Et on câble toujours <b>hors tension</b> : on coupe le disjoncteur et on vérifie l'absence de tension avant de toucher un fil.</div>
+    </div>
+    <div class="norme"><b>Ce que dit la norme :</b> NF C 15-100 : couleurs réservées (bleu clair pour le neutre, vert/jaune pour la terre, jamais pour autre chose) ; l'interrupteur coupe la phase ; travaux hors tension (NF C 18-510).</div>
+    <div class="quiz" id="quiz" hidden></div>
+    <button type="button" class="btn-main" id="finishCourse">Cours suivant : les calculs →</button>
+  </section>
+
+  <!-- ===== COURS (sans questions) ===== -->
+  <section class="view" id="coursView" hidden>
+    <div class="level">
+      <span class="eyebrow" id="cvEyebrow"></span>
+      <h2 id="cvTitle"></h2>
+      <div class="specs"><span class="spec">Cours</span><span class="spec">Pas de questions</span></div>
+    </div>
+    <div class="boss">
+      <svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="26" r="15" fill="#F2C29B"/><path d="M7 22a16 16 0 0 1 32 0z" fill="var(--accent)" stroke="#C99300" stroke-width="2"/><rect x="5" y="20" width="36" height="5" rx="2.5" fill="#E5A800"/><circle cx="18" cy="29" r="2" fill="#16233F"/><circle cx="28" cy="29" r="2" fill="#16233F"/><path d="M18 35q5 4 10 0" stroke="#16233F" stroke-width="2" fill="none" stroke-linecap="round"/></svg>

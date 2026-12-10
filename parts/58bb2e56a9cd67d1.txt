@@ -1,0 +1,102 @@
+.niv-btn .i{font-size:1.7rem;flex:none}.niv-btn b{display:block;font-size:1rem}.niv-btn small{display:block;color:var(--muted);font-weight:700;font-size:.78rem}
+.niv-btn[aria-pressed="true"]{border-color:#C99300;background:var(--accent);color:var(--accent-ink)}.niv-btn[aria-pressed="true"] small{color:var(--accent-ink)}
+.onb .btn-main:disabled{opacity:.5}
+.onb-row{display:flex;gap:8px}.onb-row>*{flex:1}
+.wh-box{position:relative;width:min(260px,72vw);aspect-ratio:1;margin:4px auto 0;max-width:100%}
+.wh-box svg{width:100%;height:100%;display:block}
+.wh-ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid var(--ink);filter:drop-shadow(0 2px 0 var(--panel))}
+#whRot{transition:transform 4.2s cubic-bezier(.15,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){#whRot{transition:transform .01s}}
+.wh-res{border-radius:16px;padding:12px;border:2px solid var(--line);background:var(--bg)}
+.wh-res b{display:block;font-family:var(--f-display);font-size:1.3rem}
+.wh-list{margin:0;padding-left:18px;font-size:.85rem;font-weight:700;color:var(--muted);display:flex;flex-direction:column;gap:3px;text-align:left}
+.sw-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:.9rem}
+.sw-row input{width:22px;height:22px;flex:none;accent-color:#C99300}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="flash" id="flash"></div>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--accent)"/><path d="M18 4 9 18h6l-2 10 10-15h-6z" fill="var(--ink)"/></svg>
+      Apprenti Volt
+    </div>
+    <div class="play-title" id="playTitle"></div>
+    <div class="chips">
+      <button type="button" class="menu-btn" id="menuBtn" aria-label="Menu principal"><svg viewBox="0 0 16 16" aria-hidden="true" width="16" height="16"><path d="M2 8 8 2l6 6v6H2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><rect x="6.5" y="10" width="3" height="4" fill="currentColor"/></svg><span>Menu</span></button>
+      <span class="chip grade" id="grade">Touche-à-fil</span>
+      <span class="chip" title="Note générale"><span class="n" id="total">–</span>/20</span>
+    </div>
+    <button type="button" class="brief-btn" id="briefBtn" aria-haspopup="dialog">Consignes</button>
+  </header>
+
+  <nav class="path" id="path" aria-label="Parcours bâtiment"></nav>
+
+  <!-- ===== ACCUEIL (menu principal) ===== -->
+  <section class="view" id="homeView" hidden>
+    <div class="h-top">
+      <button type="button" class="prof-btn" id="homeProf" aria-label="Mon profil"><span class="ava" id="homeAva">⚡</span><span><b id="homeName">Apprenti</b><small id="homeRank"></small></span></button>
+      <div class="note-chip" aria-label="Note générale"><small>Note générale</small><b><span id="homeNote">–</span><i>/20</i></b></div>
+    </div>
+    <div class="h-hero">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--accent)"/><path d="M18 4 9 18h6l-2 10 10-15h-6z" fill="var(--ink)"/></svg>
+      <h1>Apprenti Volt</h1>
+      <p id="homeHello">Choisis ton parcours</p>
+    </div>
+    <div class="news" id="homeNews" hidden><h3 id="newsTitle">🆕 Mise à jour installée</h3><ul id="newsList"></ul><button type="button" id="newsOk">C'est noté</button></div>
+    <div class="h-btns">
+      <button type="button" class="h-btn defi" id="homeDefi" data-home="defi"><span class="ico" aria-hidden="true">🎯</span><span><b>Défi du jour</b><small id="homeDefiSub">5 questions pour te chauffer</small></span><span class="nt" id="homeDefiN"></span></button>
+      <button type="button" class="h-btn skl" data-home="skill"><span class="ico" aria-hidden="true">🧠</span><span><b>Je teste mes compétences</b><small id="homeSklSub">15 questions au hasard pour connaître ton niveau</small></span><span class="nt" id="homeSklN"></span></button>
+      <button type="button" class="h-btn bat" data-home="bat"><span class="ico" aria-hidden="true">🏠</span><span><b>Bâtiment</b><small id="homeBatSub"></small></span><span class="nt" id="homeBatN"></span></button>
+      <button type="button" class="h-btn ind" data-home="ind"><span class="ico" aria-hidden="true">🏭</span><span><b>Industriel</b><small id="homeIndSub"></small></span><span class="nt" id="homeIndN"></span></button>
+      <button type="button" class="h-btn loi" data-home="lois"><span class="ico" aria-hidden="true">Ω</span><span><b>Lois électriques</b><small id="homeLoiSub"></small></span><span class="nt" id="homeLoiN"></span></button>
+      <button type="button" class="h-btn rew" data-home="rewards"><span class="ico" aria-hidden="true">🏅</span><span><b>Mes récompenses</b><small id="homeRewSub"></small></span></button>
+      <button type="button" class="h-btn not" data-home="notes"><span class="ico" aria-hidden="true">📋</span><span><b>Notes</b><small>Toutes tes notes sur 20, test par test</small></span></button>
+    </div>
+  </section>
+
+  <!-- ===== DÉFI DU JOUR ===== -->
+  <section class="view" id="defiView" hidden>
+    <button type="button" class="back" data-back>← Menu principal</button>
+    <div class="level"><span class="eyebrow" id="dfDate">Défi du jour</span><h2>Défi du jour</h2><div class="specs" id="dfSpecs"></div></div>
+    <div class="boss"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="26" r="15" fill="#F2C29B"/><path d="M7 22a16 16 0 0 1 32 0z" fill="var(--accent)" stroke="#C99300" stroke-width="2"/><rect x="5" y="20" width="36" height="5" rx="2.5" fill="#E5A800"/><circle cx="18" cy="29" r="2" fill="#16233F"/><circle cx="28" cy="29" r="2" fill="#16233F"/><path d="M18 35q5 4 10 0" stroke="#16233F" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div class="bubble" id="dfBoss"></div></div>
+    <div class="d-dots" id="dfDots" aria-hidden="true"></div>
+    <div id="dfBody" style="display:flex;flex-direction:column;gap:12px"></div>
+  </section>
+
+  <!-- ===== JE TESTE MES COMPÉTENCES ===== -->
+  <section class="view" id="skillView" hidden>
+    <button type="button" class="back" data-back>← Menu principal</button>
+    <div class="level"><span class="eyebrow">Où j'en suis ?</span><h2>Je teste mes compétences</h2></div>
+    <div class="boss"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="26" r="15" fill="#F2C29B"/><path d="M9 20q14-12 28 0z" fill="#5B3A29"/><rect x="12" y="24" width="9" height="6" rx="2" fill="none" stroke="#16233F" stroke-width="1.6"/><rect x="25" y="24" width="9" height="6" rx="2" fill="none" stroke="#16233F" stroke-width="1.6"/><path d="M21 27h4" stroke="#16233F" stroke-width="1.6"/><path d="M18 35q5 4 10 0" stroke="#16233F" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div class="bubble" id="skBoss"></div></div>
+    <div class="d-dots" id="skDots" aria-hidden="true"></div>
+    <div id="skBody" style="display:flex;flex-direction:column;gap:12px"></div>
+  </section>
+
+  <!-- ===== LOIS ÉLECTRIQUES ===== -->
+  <section class="view" id="loisView" hidden>
+    <button type="button" class="back" data-back>← Menu principal</button>
+    <div class="level"><span class="eyebrow">Théorie</span><h2>Lois électriques</h2><div class="specs" id="loisSpecs"></div></div>
+    <div class="boss"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="26" r="15" fill="#F2C29B"/><path d="M9 20q14-12 28 0z" fill="#5B3A29"/><rect x="12" y="24" width="9" height="6" rx="2" fill="none" stroke="#16233F" stroke-width="1.6"/><rect x="25" y="24" width="9" height="6" rx="2" fill="none" stroke="#16233F" stroke-width="1.6"/><path d="M21 27h4" stroke="#16233F" stroke-width="1.6"/><path d="M18 35q5 4 10 0" stroke="#16233F" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div class="bubble"><b>Le formateur :</b> Ici, pas de chantier : on apprend les lois qui expliquent tout le reste. Lis le cours, puis fais le test. La calculette est autorisée.</div></div>
+    <button type="button" class="btn-main" id="loisGo">Commencer →</button>
+    <h3 class="m-title">Les cours <small id="loisCount"></small></h3>
+    <div class="m-grid" id="loisCours"></div>
+    <h3 class="m-title">Les tests <small id="loisTestCount"></small></h3>
+    <div class="m-grid" id="loisTests"></div>
+  </section>
+
+  <!-- ===== MES RÉCOMPENSES ===== -->
+  <section class="view" id="rewardsView" hidden>
+    <button type="button" class="back" data-back>← Menu principal</button>
+    <div class="level"><span class="eyebrow">Défi du jour</span><h2>Mes récompenses</h2><div class="specs" id="rewSpecs"></div></div>
+    <div class="p-card"><span style="font-weight:800;font-size:.9rem">🏅 Mes badges <small id="bdgCount" style="color:var(--muted)"></small></span><div id="bdgList" style="display:flex;flex-direction:column;gap:6px"></div></div>
+    <div class="p-card"><span style="font-weight:800;font-size:.9rem">🃏 Ma collection de cartes <small id="collCount" style="color:var(--muted)"></small></span><p class="tip" style="margin:0">Une carte à gagner à chaque défi du jour réussi (3/5 ou plus), deux pour un sans-faute. Touche une carte pour lire son anecdote.</p><div class="coll" id="collGrid"></div><div class="coll-fact" id="collFact" hidden></div></div>
+  </section>
+
+  <!-- ===== NOTES ===== -->
+  <section class="view" id="notesView" hidden>
+    <button type="button" class="back" data-back>← Menu principal</button>
+    <div class="level"><span class="eyebrow">Carnet de notes</span><h2>Mes notes</h2></div>
+    <div class="n-big"><b><span id="notesAll">–</span><i>/20</i></b><p id="notesTxt"></p></div>
+    <div id="notesBody" style="display:flex;flex-direction:column;gap:12px"></div>
