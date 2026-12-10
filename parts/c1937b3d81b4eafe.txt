@@ -1,0 +1,62 @@
+    const d=defi,n=d.ids.length,k=d.ans.length,st=defiStreak();
+    const dt=new Date().toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+    $("dfDate").textContent="Défi du jour · "+dt;
+    $("dfSpecs").innerHTML=`<span class="spec">${n} questions</span><span class="spec">3 réponses au choix</span><span class="spec">Niveau : ${d.level}</span>${d.renf?`<span class="spec">💪 Renforcé : ${d.need||5} bonnes obligatoires</span>`:""}${st?`<span class="spec">🔥 ${st} jour${st>1?"s":""} d'affilée</span>`:""}`;
+    $("dfDots").innerHTML=d.ids.map((_,i)=>`<i class="${i<k?(d.ans[i]?"ok":"ko"):i===k&&!d.done?"cur":""}"></i>`).join("");
+    if(d.done)return defiEnd();
+    $("dfBoss").innerHTML=k===0?(d.renf?`<b>Le patron :</b> Salut ${pName()}. La roue a parlé : défi renforcé aujourd'hui. Sept questions, et il me faut au moins cinq bonnes réponses. Concentre-toi !`:`<b>Le patron :</b> Salut ${pName()} ! Cinq questions pour te chauffer avant le boulot. Pas de calcul, juste ce que tu dois savoir. Il me faut au moins trois bonnes réponses, sinon la roue des sanctions tourne demain.`)
+      :`<b>Le patron :</b> On continue. Question ${k+1} sur ${n}.`;
+    const q=defiQ(d.ids[k]);if(!q){d.ans.push(true);saveDefi();return renderDefi()}
+    const ord=d.ord[k];
+    $("dfBody").innerHTML=`<div class="d-q"><span class="from">Question ${k+1}/${n} · ${q.from}</span><h3>${q.q}</h3>${ord.map((oi,j)=>`<button type="button" class="d-opt" data-o="${oi}"><b>${"ABC"[j]}</b><span>${q.o[oi]}</span></button>`).join("")}<div id="dfFb"></div></div>`;
+    $("dfBody").querySelectorAll(".d-opt").forEach(b=>b.addEventListener("click",()=>{
+      const a=+b.dataset.o,ok=a===q.a;
+      $("dfBody").querySelectorAll(".d-opt").forEach(x=>{x.disabled=true;const o=+x.dataset.o;if(o===q.a)x.classList.add("good");else if(x===b)x.classList.add("bad")});
+      const good=q.o[q.a];
+      const why=ok?(q.whyNot?q.whyNot[q.a]:q.why):(q.whyNot?`<p>${q.whyNot[a]}</p><p><b>La bonne réponse :</b> ${good}. ${q.whyNot[q.a].replace(/^Oui\s*:\s*/,"").replace(/^./,c=>c.toUpperCase())}</p>`:`<p>Ce n'est pas « ${q.o[a]} ».</p><p><b>La bonne réponse :</b> ${good}. ${q.why}</p>`);
+      d.ans.push(ok);const last=d.ans.length>=n;if(last){d.done=true;finishDefi()}saveDefi();
+      $("dfFb").innerHTML=`<div class="d-fb ${ok?"right":"wrong"}"><h4>${ok?"✔ Bien vu !":"✘ Raté, mais tu vas retenir !"}</h4>${ok?`<p><b>Pourquoi c'est juste :</b> ${why}</p>`:`<p><b>Pourquoi c'est faux :</b></p>${why}`}</div><button type="button" class="btn-main" id="dfNext" style="margin-top:4px">${last?"Voir mon résultat →":"Question suivante →"}</button>`;
+      $("dfDots").innerHTML=d.ids.map((_,i)=>`<i class="${i<d.ans.length?(d.ans[i]?"ok":"ko"):i===d.ans.length&&!d.done?"cur":""}"></i>`).join("");
+      $("dfNext").addEventListener("click",()=>{renderDefi();window.scrollTo({top:0})});
+      $("dfFb").scrollIntoView({behavior:"smooth",block:"nearest"});
+    }));
+  }
+  /* ---------- niveau, présentation du jeu, roue des sanctions et rappels ---------- */
+  // le niveau choisit le point de départ (ce qui est censé être connu) et la difficulté du défi du jour
+  const NIV={
+    deb:{t:"Débutant",ico:"🌱",sub:"Je découvre l'électricité, aucun diplôme",known:[],fresh:1,base:9},
+    cap:{t:"CAP électricien",ico:"🔧",sub:"Je prépare ou j'ai mon CAP",known:["bases","secu","schema","mesure","l-ohm","l-puis"],fresh:2,base:1},
+    bac:{t:"Bac pro MELEC",ico:"🎓",sub:"Je prépare ou j'ai mon bac pro",known:["bases","secu","schema","mesure","sections","diff","sdb","pieces","terre","i-km","i-cmd","l-ohm","l-puis","l-energie","l-noeuds"],fresh:2,base:0}};
+  const niv=()=>NIV[profile.niv]?profile.niv:"deb";
+  const nivKnown=()=>new Set(NIV[niv()].known);
+  const nivButtons=()=>Object.entries(NIV).map(([k,N])=>`<button type="button" class="niv-btn" data-niv="${k}" aria-pressed="${k===(profile.niv||"")}"><span class="i" aria-hidden="true">${N.ico}</span><span><b>${N.t}</b><small>${N.sub}</small></span></button>`).join("");
+  function malus(){return Math.max(0,+(store.get("av-malus")||0)||0)}
+  const esc=s=>String(s).replace(/[<>&"]/g,c=>({"<":"&lt;",">":"&gt;","&":"&amp;",'"':"&quot;"}[c]));
+
+  // ----- présentation du jeu au premier lancement (et une fois pour ceux qui avaient déjà l'appli) -----
+  let onbStep=0,onbOld=false;
+  const hadApp=()=>!!(profile.name.trim()||store.get("av-c1")||store.get("av-tres")||store.get("av-rewards")||store.get("av-notes")||store.get("av-defi"));
+  function openOnb(){onbStep=0;onbOld=hadApp();$("onb").hidden=false;renderOnb()}
+  function renderOnb(){const old=onbOld,S=4,b=$("onbBody");
+    $("onbDots").innerHTML=Array.from({length:S},(_,i)=>`<i class="${i<=onbStep?"on":""}"></i>`).join("");
+    if(onbStep===0)b.innerHTML=`<h2 id="onbTitle">${old?`Bon retour, ${esc(pName())} ! ⚡`:"Bienvenue sur Apprenti Volt ⚡"}</h2>
+      <p class="lead">${old?"L'appli s'améliore. Ta progression est gardée : notes, récompenses et série 🔥. Voici un petit tour du jeu, puis trois questions et c'est reparti.":"Ici, tu apprends l'électricité comme sur un vrai chantier, à ton rythme. Voici comment ça marche."}</p>
+      <div class="tour">
+        <div><span class="i">🎯</span><span><b>Le défi du jour</b><small>Chaque jour, 5 questions à 3 réponses, sans calcul, adaptées à ton niveau. On t'explique chaque réponse.</small></span></div>
+        <div><span class="i">🧠</span><span><b>Je teste mes compétences</b><small>15 questions au hasard pour savoir où tu en es : le test te conseille ton niveau.</small></span></div>
+        <div><span class="i">🏠</span><span><b>Bâtiment</b><small>Des cours courts, puis un test pour chacun. Ensuite les chantiers : tu câbles sur une platine et tu vérifies avant de mettre sous tension.</small></span></div>
+        <div><span class="i">🛠️</span><span><b>Le mode réel</b><small>Demandes clients, dépannages (trouve la panne) et devis, TVA comprise, comme au boulot.</small></span></div>
+        <div><span class="i">🏭</span><span><b>Industriel</b><small>Contacteurs, moteurs, auto-maintien, inversion du sens de rotation, étoile-triangle…</small></span></div>
+        <div><span class="i">Ω</span><span><b>Lois électriques</b><small>Ohm, puissance, nœuds, mailles, triphasé… avec des exercices. La calculette est autorisée.</small></span></div>
+        <div><span class="i">📋</span><span><b>Tes notes sur 20</b><small>Chaque test, chantier, dépannage et devis te donne une note. La note générale est en haut à droite du menu.</small></span></div>
+        <div><span class="i">🏅</span><span><b>Tes récompenses</b><small>Réussis le défi du jour pour gagner des cartes de matériel et des badges.</small></span></div>
+        <div><span class="i">👤</span><span><b>Ton profil</b><small>En haut à gauche : ton pseudo, ton avatar, ton niveau et les réglages (rappels, mode daltonien).</small></span></div>
+      </div>
+      <button type="button" class="btn-main" data-onb="next">${old?"Continuer →":"Je commence →"}</button>`;
+    if(onbStep===1){b.innerHTML=`<h2 id="onbTitle">Ton pseudo</h2><p class="lead">C'est le nom que le patron et le formateur utiliseront.</p>
+      <div class="p-card"><label class="f">Mon pseudo<input type="text" id="onbName" maxlength="18" autocomplete="off" placeholder="Ex. : Nico" value="${esc(profile.name)}"></label>
+      <span style="font-weight:800;font-size:.9rem">Mon avatar</span><div class="ava-grid" id="onbAva">${AVAS.map(a=>`<button type="button" data-ava="${a}" aria-pressed="${a===profile.ava}" aria-label="Avatar ${a}">${a}</button>`).join("")}</div></div>
+      <div class="onb-row"><button type="button" data-onb="prev">← Retour</button><button type="button" class="btn-main" data-onb="next" id="onbNameGo">Suivant →</button></div>`;
+      const i=$("onbName"),chk=()=>{$("onbNameGo").disabled=!i.value.trim()};chk();i.addEventListener("input",()=>{profile.name=i.value.slice(0,18);saveProfile();chk()})}
+    if(onbStep===2)b.innerHTML=`<h2 id="onbTitle">Ton niveau</h2><p class="lead">Il choisit où tu démarres dans les cours et la difficulté des questions du défi. Tu pourras le changer dans ton profil.</p>
+      <div class="niv-list">${nivButtons()}</div>

@@ -1,0 +1,43 @@
+      <p class="tip" style="margin:0;text-align:center">Pas sûr ? Choisis celui qui te semble le plus proche, puis fais « 🧠 Je teste mes compétences » depuis le menu : il te conseillera ton niveau.</p>
+      <div class="onb-row"><button type="button" data-onb="prev">← Retour</button><button type="button" class="btn-main" data-onb="next" ${NIV[profile.niv]?"":"disabled"}>Suivant →</button></div>`;
+    if(onbStep===3)b.innerHTML=`<h2 id="onbTitle">Le défi du jour</h2>
+      <div class="tour">
+        <div><span class="i">🔔</span><span><b>Des rappels à 12h et à 19h</b><small>Seulement si ton défi n'est pas encore fait. Tu peux les couper quand tu veux dans ton profil.</small></span></div>
+        <div><span class="i">🎡</span><span><b>La roue des sanctions</b><small>Moins de 3 bonnes réponses, ou un défi oublié ? Le lendemain, à l'ouverture de l'appli, la roue tourne au hasard.</small></span></div>
+      </div>
+      <ul class="wh-list"><li>😅 « Ouf ! » : tu passes à côté pour cette fois</li><li>💪 Défi renforcé : 7 questions, 5 bonnes obligatoires</li><li>🔥 Une carte de ta collection est grillée</li><li>📉 −0,5 sur ta note générale, jusqu'à ton prochain défi réussi</li></ul>
+      <div class="p-card"><label class="sw-row"><span>Je veux les rappels</span><input type="checkbox" id="onbNotif" ${notifOn()?"checked":""}></label>${lnOk()?"":`<p class="tip" style="margin:0">Les rappels arriveront avec la prochaine version de l'appli sur le Play Store. Ton choix est gardé.</p>`}</div>
+      <div class="onb-row"><button type="button" data-onb="prev">← Retour</button><button type="button" class="btn-main" data-onb="end">C'est parti !</button></div>`;
+    $("onb").scrollTop=0;const w=document.querySelector(".win.onb");if(w)w.scrollTop=0}
+  $("onb").addEventListener("click",e=>{
+    const av=e.target.closest("#onbAva [data-ava]");if(av){profile.ava=av.dataset.ava;saveProfile();$("onbAva").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===av));return}
+    const nv=e.target.closest("[data-niv]");if(nv){profile.niv=nv.dataset.niv;saveProfile();renderOnb();return}
+    const a=e.target.closest("[data-onb]");if(!a||a.disabled)return;const g=a.dataset.onb;
+    if(g==="next"){onbStep=Math.min(3,onbStep+1);renderOnb();return}
+    if(g==="prev"){onbStep=Math.max(0,onbStep-1);renderOnb();return}
+    if(g==="end"){if(!onbOld)store.del("av-whatsnew");store.set("av-notif",$("onbNotif").checked?"1":"0");store.set("av-onb","1");if(!store.get("av-onbday"))store.set("av-onbday",todayKey());
+      if(defiToday()&&!defiToday().ans.length&&!defiToday().done){defi=null;store.del("av-defi")}
+      $("onb").hidden=true;planReminders(true);show("home")}});
+
+  // ----- roue des sanctions : défi d'hier raté (moins de 3 bonnes) ou pas fait -----
+  const WHEEL=[
+    {id:"ouf",e:"😅",t:"Ouf !",c:"#1E9E5A",txt:"Tu passes à côté pour cette fois. Mais ne recommence pas !"},
+    {id:"renf",e:"💪",t:"Renforcé",c:"#C77700",txt:"Aujourd'hui, ton défi fait 7 questions et il faut au moins 5 bonnes réponses."},
+    {id:"carte",e:"🔥",t:"Carte grillée",c:"#D9372B",txt:""},
+    {id:"ouf",e:"😅",t:"Ouf !",c:"#2E7DD7",txt:"Tu passes à côté pour cette fois. Mais ne recommence pas !"},
+    {id:"renf",e:"💪",t:"Renforcé",c:"#B5651D",txt:"Aujourd'hui, ton défi fait 7 questions et il faut au moins 5 bonnes réponses."},
+    {id:"note",e:"📉",t:"−0,5 note",c:"#7A4FD0",txt:"Ta note générale perd 0,5 point jusqu'à ton prochain défi du jour réussi."}];
+  const wheelToday=()=>{try{const w=JSON.parse(store.get("av-wheel")||"null");return w&&w.date===todayKey()?w:null}catch(e){return null}};
+  // renvoie la date du défi manqué qui fait tourner la roue aujourd'hui, ou null
+  function wheelDue(){if(store.get("av-oldstart")==="1"||store.get("av-onb")!=="1"||wheelToday())return null;
+    const t=todayKey(),start=store.get("av-onbday");if(!start||start>=t)return null;
+    const y=new Date();y.setDate(y.getDate()-1);const yk=todayKey(y);
+    if(defi&&defi.date===yk){if(defi.done&&defi.ans.filter(Boolean).length>=(defi.need||3))return null;return yk}
+    if(defi&&defi.date===t&&defi.done)return null; // déjà fait aujourd'hui avant la roue
+    if(start===yk)return null; // le jour de la présentation ne compte pas s'il n'a même pas commencé
+    return yk}
+  function wheelSVG(){const seg=360/WHEEL.length,pt=(a,r)=>{const x=(a-90)*Math.PI/180;return [(r*Math.cos(x)).toFixed(2),(r*Math.sin(x)).toFixed(2)]};
+    return `<g id="whRot">${WHEEL.map((s,i)=>{const a0=i*seg,a1=a0+seg,[x0,y0]=pt(a0,96),[x1,y1]=pt(a1,96),m=a0+seg/2,[tx,ty]=pt(m,62),[ex,ey]=pt(m,80);
+      return `<path d="M0 0L${x0} ${y0}A96 96 0 0 1 ${x1} ${y1}Z" fill="${s.c}" stroke="#fff" stroke-width="2"/><g transform="rotate(${m} ${tx} ${ty})"><text x="${tx}" y="${ty}" text-anchor="middle" dominant-baseline="middle" font-size="11" font-weight="800" fill="#fff" font-family="system-ui,sans-serif">${s.t}</text></g><text x="${ex}" y="${ey}" text-anchor="middle" dominant-baseline="middle" font-size="15">${s.e}</text>`}).join("")}</g><circle r="14" fill="#16233F" stroke="#FFC21A" stroke-width="4"/>`}
+  function openWheel(){const due=wheelDue(),w=wheelToday();if(!due&&!w)return;
+    $("wheelOv").hidden=false;$("whSvg").innerHTML=wheelSVG();
