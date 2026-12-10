@@ -1,0 +1,18 @@
+  $("briefBtn").addEventListener("click",openBrief);
+  // loupe : la platine reprend sa largeur et défile à l'intérieur de son cadre
+  $("zoomBtn").addEventListener("click",()=>{const z=document.querySelector(".board-card").classList.toggle("zoom");$("zoomBtn").setAttribute("aria-pressed",z)});
+  $("briefGo").addEventListener("click",()=>{$("brief").hidden=true});
+  function show(v){$("testView").hidden=v!=="test";$("coursView").hidden=v!=="cours";$("devisView").hidden=v!=="devis";$("calcFab").hidden=!(v==="test"&&(curTest==="calcul"||isLoi(curTest))&&!coolLeft(curTest));$("calcPad").hidden=true;document.querySelectorAll("#calcView,#devisView,#testView").forEach(x=>x.style.paddingBottom="");document.body.classList.toggle("play",v==="level");document.body.classList.toggle("menu",v==="menu");$("menuView").hidden=v!=="menu";if(v==="menu"){mode="menu";renderMenu()}
+    document.body.classList.toggle("home",v==="home"||v==="notes"||v==="profile"||v==="defi"||v==="lois"||v==="rewards"||v==="skill");$("skillView").hidden=v!=="skill";if(v==="skill"){mode="skill";renderSkill()}$("homeView").hidden=v!=="home";$("notesView").hidden=v!=="notes";$("profileView").hidden=v!=="profile";$("defiView").hidden=v!=="defi";$("loisView").hidden=v!=="lois";$("rewardsView").hidden=v!=="rewards";
+    if(v==="home"){mode="home";renderHome();if($("onb").hidden&&$("newsOv").hidden&&wheelDue())setTimeout(openWheel,350)}if(v==="notes"){mode="notes";renderNotes()}if(v==="profile"){mode="profile";renderProfile()}if(v==="defi"){mode="defi";renderDefi()}if(v==="lois"){mode="lois";renderLois()}if(v==="rewards"){mode="rewards";renderRewards()}if(v==="course"||v==="calc")mode=v;$("courseView").hidden=v!=="course";$("calcView").hidden=v!=="calc";$("levelView").hidden=v!=="level";if(v==="calc")$("calcDone").hidden=!calcDone;renderPath();window.scrollTo({top:0})}
+
+  /* ---------- quiz du cours 1 ---------- */
+  const QUIZ=[
+    {q:"De quelle couleur est toujours le neutre ?",o:["Rouge","Bleu","Vert/jaune"],a:1,aide:"Une couleur est réservée à la terre, et les phases peuvent prendre plusieurs couleurs. Le neutre, lui, a une couleur rien qu'à lui, qu'on ne doit jamais utiliser pour autre chose.",
+     why:["Non : le rouge sert à la phase. Le neutre a sa couleur réservée.","Oui : le bleu est réservé au neutre, on ne l'utilise pour rien d'autre.","Non : le vert/jaune est réservé à la terre."]},
+    {q:"Quel conducteur l'interrupteur doit-il couper ?",o:["La phase","Le neutre","La terre"],a:0,aide:"Pense à quelqu'un qui change l'ampoule, interrupteur éteint : quel conducteur ne doit plus du tout arriver à la douille pour qu'il ne risque rien ?",
+     why:["Oui : interrupteur ouvert, plus aucune tension n'arrive à la lampe.","Non : la lampe s'éteindrait, mais la douille resterait sous tension. Dangereux pour celui qui change l'ampoule.","Non : on ne coupe jamais la terre, elle doit toujours protéger."]},
+    {q:"Avant de brancher un fil, je…",aide:"Qu'est-ce qui te garantit vraiment qu'il n'y a plus de courant dans le fil que tu vas toucher ?",o:["Fais vite pour ne pas prendre le jus","Coupe le disjoncteur et vérifie l'absence de tension","Mets des gants et j'y vais"],a:1,
+     why:["Non : aller vite ne protège de rien.","Oui : couper, vérifier avec un VAT, puis câbler. Toujours.","Non : des gants ne remplacent pas la coupure du courant."]}
+  ];
+  const answers=QUIZ.map(()=>null);

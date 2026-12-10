@@ -1,0 +1,33 @@
+    ["tl","🔁","Télérupteur","Une impulsion allume, une impulsion éteint : pratique dès 3 points de commande pour un même éclairage."],
+    ["minu","⏱️","Minuterie","Elle éteint toute seule la lumière de l'escalier après un temps réglé. Avec préavis d'extinction, la lumière clignote avant."],
+    ["crep","🌙","Interrupteur crépusculaire","Sa cellule mesure la lumière du jour et allume l'éclairage extérieur quand il fait sombre."],
+    ["horloge","🕒","Horloge programmable","Elle commande un circuit selon des plages horaires : chauffe-eau, éclairage de vitrine, arrosage…"],
+    ["dcl","💡","DCL","Dispositif de connexion pour luminaire : obligatoire au plafond, on y branche et débranche le luminaire sans outil."],
+    ["boite","📦","Boîte d'encastrement","Elle tient l'appareillage dans le mur. Profondeur 40 mm minimum pour avoir la place de bien ranger les fils."],
+    ["icta","〰️","Gaine ICTA","Le tube annelé dans lequel on tire les fils. Sa couleur grise ou bleue ne dit rien de ce qu'il y a dedans."],
+    ["borne","🔗","Borne à levier","Elle raccorde plusieurs fils sans vis. Le fil doit être dénudé à la bonne longueur, ni plus ni moins."],
+    ["r2v","🧵","Câble R2V","Un câble rigide avec gaine, qu'on peut poser sans gaine ICTA. Les fils à l'intérieur gardent leurs couleurs normalisées."],
+    ["h07","🎨","Fil H07V-U","Un fil seul, rigide, à passer en gaine. Le U veut dire « unifilaire » : un seul brin de cuivre."],
+    ["barrette","🧷","Barrette de terre","On l'ouvre pour mesurer la résistance de la prise de terre : elle sépare l'installation du piquet."],
+    ["piquet","📍","Piquet de terre","Planté dans le sol, il évacue les courants de défaut. Plus la terre est bonne, plus les différentiels protègent bien."],
+    ["au","🛑","Arrêt d'urgence","Rouge sur fond jaune, il reste enfoncé jusqu'au déverrouillage : la machine ne peut pas repartir toute seule."],
+    ["moteur","🌀","Moteur triphasé","Inverse deux phases et il tourne dans l'autre sens. Sa plaque indique les tensions étoile et triangle."],
+    ["transfo","🔋","Transformateur","Il abaisse la tension pour la commande, par exemple 400 V en 24 V, plus sûre pour les boutons et les voyants."]];
+  const BADGES=[
+    ["first","✨","Première étincelle","Terminer ton premier défi du jour",r=>r.defis>=1],
+    ["perfect","🎯","Sans faute","Faire 5/5 à un défi du jour",r=>r.perfect>=1],
+    ["s3","🔥","Ça chauffe !","3 jours de défi d'affilée",r=>r.best>=3],
+    ["s7","⚡","Une semaine sous tension","7 jours d'affilée",r=>r.best>=7],
+    ["s14","🏆","Deux semaines de courant","14 jours d'affilée",r=>r.best>=14],
+    ["s30","👑","Le mois haute tension","30 jours d'affilée",r=>r.best>=30],
+    ["d10","📅","Habitué du chantier","10 défis du jour terminés",r=>r.defis>=10],
+    ["c10","🃏","Collectionneur","10 cartes de matériel",r=>r.cards.length>=10],
+    ["call","🧰","Caisse à outils complète","Toutes les cartes de matériel",r=>r.cards.length>=CARDS.length]];
+  function rewards(){let r={};try{r=JSON.parse(store.get("av-rewards")||"{}")||{}}catch(e){}return Object.assign({cards:[],badges:{},defis:0,perfect:0,best:0},r)}
+  const saveRewards=r=>store.set("av-rewards",JSON.stringify(r));
+  // appelé une seule fois, à la fin du défi : renvoie ce qui vient d'être gagné
+  function grantDefi(score,n,streak,need){const r=rewards(),got={cards:[],badges:[]};need=need||3;
+    r.defis++;if(score===n)r.perfect++;r.best=Math.max(r.best,streak);
+    const k=score===n?2:score>=need?1:0;
+    for(let i=0;i<k;i++){const free=CARDS.filter(c=>!r.cards.includes(c[0]));if(!free.length)break;const c=free[Math.floor(Math.random()*free.length)];r.cards.push(c[0]);got.cards.push(c[0])}
+    BADGES.forEach(b=>{if(!r.badges[b[0]]&&b[4](r)){r.badges[b[0]]=todayKey();got.badges.push(b[0])}});

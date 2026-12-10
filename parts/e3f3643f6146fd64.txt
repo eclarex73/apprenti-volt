@@ -1,0 +1,26 @@
+    $("dfBody").innerHTML=`<div class="d-end"><span class="sc ${nvCls(sc/n*20)}">${sc}<i>/${n}</i></span><p><b>${sc===n?"Parfait !":ok?"Bien joué !":"Ça viendra !"}</b> Défi du jour terminé.</p>
+      ${!ok?`<p class="tip" style="margin:0;text-align:center">🎡 Il fallait ${need} bonnes réponses sur ${n}. Demain, à l'ouverture de l'appli, la roue des sanctions tourne.</p>`:""}
+      ${d.cleared?`<p class="tip" style="margin:0;text-align:center">✨ Défi réussi : ton malus de la roue est effacé de ta note générale.</p>`:""}
+      ${st?`<span class="d-streak">🔥 ${st} jour${st>1?"s":""} d'affilée</span>`:""}
+      ${rewardBlock(d.reward,sc,need,n)}
+      <div class="d-recap">${d.ids.map((id,i)=>{const q=defiQ(id);return q?`<div class="${d.ans[i]?"ok":"ko"}"><b>${d.ans[i]?"✔":"✘"}</b><span>${q.q.replace(/<br>.*$/s,"")} <small style="color:var(--muted)">· ${q.o[q.a]}</small></span></div>`:""}).join("")}</div>
+      <button type="button" class="btn-main go-cours" id="dfCours">🎒 Je file en cours !<small>${nc.redo?"Révision · ":""}${nc.ind?"Industriel":"Bâtiment"} · Cours ${nc.no} : ${nc.T.title}</small></button>
+      <button type="button" id="dfMenu" style="width:100%">Retour au menu principal</button></div>`;
+    $("dfCours").addEventListener("click",()=>openCours(nc.T.id));
+    $("dfMenu").addEventListener("click",()=>show("home"));
+    $("dfBody").querySelectorAll('[data-goto="rewards"]').forEach(b=>b.addEventListener("click",()=>show("rewards")));
+  }
+  function renderLois(){const nb=noteBook(),n=LOIS.filter(T=>tres[T.id]).length,nx=LOIS.find(T=>!tres[T.id]);
+    $("loisSpecs").innerHTML=`<span class="spec">${LOIS.length} cours et ${LOIS.length} tests</span><span class="spec">Moyenne ${fmtN(nb.loi.avg)}/20</span><span class="spec">🧮 Calculette autorisée</span>`;
+    const card=(go,ico,t,sub,cls)=>`<button type="button" class="m-card ${cls}" data-go="${go}">${ico}<span>${t}<small>${sub}</small></span></button>`;
+    $("loisGo").dataset.go="k-"+(nx||LOIS[0]).id;$("loisGo").textContent=nx?`${n?"Continuer":"Commencer"} : cours ${LOIS.indexOf(nx)+1} · ${nx.title} →`:"Tout est passé ! Revoir le cours 1 →";
+    $("loisCount").textContent=`· ${LOIS.length}`;$("loisTestCount").textContent=`· ${n} sur ${LOIS.length} passés`;
+    $("loisCours").innerHTML=LOIS.map((T,i)=>card("k-"+T.id,ICON.book,`Cours ${i+1} · ${T.title}`,T.sub,"")).join("");
+    $("loisTests").innerHTML=LOIS.map((T,i)=>{const r=tres[T.id],left=coolLeft(T.id),q=T.qs.length,ts=testState(T);
+      return card("t-"+T.id,ts.ico,`Test ${i+1} · ${T.title}`,left?`Refaisable dans ${fmtLeft(left)} · ${fmtN(r.best/q*20)}/20`:r?`Meilleure note : ${fmtN(r.best/q*20)}/20`:`${q} questions`,ts.cls)}).join("")}
+  $("loisView").addEventListener("click",e=>{const b=e.target.closest("button[data-go]");if(!b)return;const g=b.dataset.go;if(g.startsWith("t-"))openTest(g.slice(2));else if(g.startsWith("k-"))openCours(g.slice(2))});
+  /* ---------- menu principal ---------- */
+  const IND_TITLES=["Commander un contacteur","Marche / arrêt avec auto-maintien","Démarrage direct avec voyants","Protéger le moteur","Inversion du sens de rotation","Commande depuis 2 endroits","Fins de course","Démarrage étoile-triangle"];
+  let parc=store.get("av-parc")==="ind"?"ind":"bat";
+  function renderMenu(){
+    $("menuBat").hidden=parc!=="bat";$("menuInd").hidden=parc!=="ind";

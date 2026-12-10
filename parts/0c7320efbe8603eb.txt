@@ -1,0 +1,9 @@
+  // av-oldstart : crochet des tests automatiques (ouvre directement le chantier comme avant)
+  if(store.get("av-oldstart")==="1"){if(course1Done)openLevel(batNext());else{mode="course";show("course")}}
+  else if(store.get("av-onb")!=="1"&&store.get("av-noonb")!=="1"){show("home");openOnb()}
+  else{show("home");planReminders(false)}
+})();
+</script>
+
+</body>
+</html>

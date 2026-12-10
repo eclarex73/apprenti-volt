@@ -1,0 +1,31 @@
+    $("parcBat").setAttribute("aria-selected",parc==="bat");$("parcInd").setAttribute("aria-selected",parc==="ind");
+    {const iu=indUpTo(),card=(go,ico,t,sub,cls,open)=>open?`<button type="button" class="m-card ${cls}" data-go="${go}">${ico}<span>${t}<small>${sub}</small></span></button>`:`<span class="m-card" role="button" aria-disabled="true">${ICON.lock}<span>${t}<small>${sub}</small></span></span>`;
+      const nx=indNext();$("menuGoInd").dataset.go="i"+nx;$("menuGoInd").textContent=`${indDone.size?"Continuer":"Commencer"} : niveau ${nx+1} · ${IND_LEVELS[nx].title} →`;
+      $("menuCountInd").textContent=`· ${indDone.size} sur ${IND_TITLES.length}`;
+      $("menuLeconsInd").innerHTML=IND_TESTS.map((T,i)=>card("k-"+T.id,ICON.book,`Cours ${i+1} · ${T.title}`,T.sub,"",true)).join("");
+      $("menuCoursInd").innerHTML=IND_TESTS.map((T,i)=>{const r=tres[T.id],left=coolLeft(T.id),n=T.qs.length;
+        const ts=testState(T);return card("t-"+T.id,ts.ico,`Test ${i+1} · ${T.title}`,left?`Refaisable dans ${fmtLeft(left)} · ${r.best}/${n}`:r?`Meilleur score : ${r.best}/${n}`:`${n} questions`,ts.cls,true)}).join("");
+      $("menuTestCountInd").textContent=`· ${IND_TESTS.filter(T=>tres[T.id]).length} sur ${IND_TESTS.length} passés`;
+      $("menuLevelsInd").innerHTML=IND_TITLES.map((t,i)=>{const built=i<IND_LEVELS.length,d=indDone.has(i),o=built&&i<=iu;return built?card("i"+i,d?ICON.check:ICON.bolt,`I${i+1} · ${t}`,d?"Réussi":o?"À faire":"Verrouillé",d?"done":o?"next":"",o):`<span class="m-card soon">${ICON.bolt}<span>I${i+1} · ${t}<small>En construction</small></span></span>`}).join("")}
+    const up=unlockedUpTo(),mo=modesOpen();
+    {const nb=noteBook(),ds=parc==="ind"?indDone.size:doneSet.size;$("menuH").textContent=parc==="ind"?"Industriel":"Bâtiment";
+    $("menuSpecs").innerHTML=`<span class="spec">Moyenne ${fmtN(nb[parc].avg)}/20</span><span class="spec">${ds} chantier${ds>1?"s":""} réussi${ds>1?"s":""}</span><span class="spec">${gradeOf()}</span>`}
+    const fresh=!course1Done&&!doneSet.size,nxt=fresh?"c":batNext();
+    $("menuGo").dataset.go=nxt;
+    $("menuGo").textContent=fresh?"Commencer : Test 1 →":`Continuer : niveau ${nxt+1} · ${LEVELS[nxt].title.replace(/^(Le |La |Les |L')/,"")} →`;
+    const card=(go,ico,t,sub,cls,open)=>open?`<button type="button" class="m-card ${cls}" data-go="${go}">${ico}<span>${t}<small>${sub}</small></span></button>`:`<span class="m-card" role="button" aria-disabled="true">${ICON.lock}<span>${t}<small>${sub}</small></span></span>`;
+    const AT=allTests();
+    $("menuLecons").innerHTML=AT.map((T,i)=>card("k-"+T.id,ICON.book,`Cours ${i+1} · ${T.title}`,T.sub,"",true)).join("");
+    $("menuCours").innerHTML=AT.map((T,i)=>{const r=tres[T.id],left=coolLeft(T.id),n=T.qs.length;
+      const ts=testState(T);return card("t-"+T.id,ts.ico,`Test ${i+1} · ${T.title}`,left?`Refaisable dans ${fmtLeft(left)} · ${r.best}/${n}`:r?`Meilleur score : ${r.best}/${n}`:`${n} questions`,ts.cls,true)}).join("");
+    $("menuTestCount").textContent=`· ${testsDone.size} sur ${AT.length} passés`;
+    $("menuCount").textContent=`· ${doneSet.size} sur ${LEVELS.length}`;
+    $("menuLevels").innerHTML=LEVELS.map((L,i)=>{const d=doneSet.has(i),o=i<=up;return card(i,d?ICON.check:ICON.bolt,`N${i+1} · ${L.title.replace(/^(Le |La |Les |L')/,"")}`,d?"Réussi":o?"À faire":"Verrouillé",d?"done":o?"next":"",o)}).join("");
+    $("menuReal").innerHTML=card("client",ICON.house,"Demandes clients",mo?"Chantiers mélangés":"Après le niveau 5","",mo)+card("dep",ICON.tool,"Dépannage",mo?"Trouve la panne":"Après le niveau 5","",mo)+card("devis",ICON.calc,"Devis",mo?"Chiffre le chantier, TVA comprise":"Après le niveau 5","",mo);
+  }
+  $("menuView").addEventListener("click",e=>{const pb=e.target.closest("[data-parc]");if(pb){parc=pb.dataset.parc;store.set("av-parc",parc);renderMenu();return}
+    const b=e.target.closest("button[data-go]");if(!b)return;const g=b.dataset.go;if(g.startsWith("t-")){openTest(g.slice(2));return}if(g.startsWith("k-")){openCours(g.slice(2));return}if(/^i\d/.test(g)){openInd(+g.slice(1));return}g==="c"?show("course"):g==="calc"?show("calc"):g==="client"?openClient():g==="dep"?openDep():g==="devis"?openDevis():openLevel(+g)});
+  $("menuBtn").addEventListener("click",()=>{$("brief").hidden=true;show("home")});
+  // consignes (patron, point cours, aide) rangées dans une feuille qu'on ouvre à la demande
+  (()=>{const bb=$("briefBody");[document.querySelector("#levelView .level"),document.querySelector("#levelView .boss"),$("lvPoint"),$("help"),document.querySelector(".dalto"),$("resetAll")].forEach(e=>e&&bb.appendChild(e))})();
+  const openBrief=()=>{$("brief").hidden=false;const w=document.querySelector(".win.brief");w.scrollTop=0;$("briefGo").focus({preventScroll:true})};
