@@ -1,0 +1,23 @@
+    const row=x=>`<div class="n-row${x.v==null?" none":""}"><span>${x.t}</span><b class="${nvCls(x.v)}">${x.v!=null?fmtN(x.v)+"/20"+(x.k?` <small style="color:var(--muted)">(${x.k} essai${x.k>1?"s":""})</small>`:""):x.old?"réussi avant les notes":"pas encore noté"}</b></div>`;
+    const grp=(t,a)=>`<h4><span>${t}</span><span class="${nvCls(avgOf(a.map(x=>x.v)))}">${fmtN(avgOf(a.map(x=>x.v)))}/20</span></h4>${a.map(row).join("")}`;
+    const sec=(t,S,parts)=>`<div class="n-sec"><h3><span>${t}</span><span class="${nvCls(S.avg)}">${fmtN(S.avg)}/20</span></h3>${parts.map(([pt,a])=>grp(pt,a)).join("")}</div>`;
+    $("notesBody").innerHTML=sec("🏠 Bâtiment",nb.bat,[["Tests",nb.bat.tests],["Chantiers",nb.bat.chantiers],["Mode réel",nb.bat.real]])+sec("🏭 Industriel",nb.ind,[["Tests",nb.ind.tests],["Chantiers",nb.ind.chantiers]])+sec("Ω Lois électriques",nb.loi,[["Tests",nb.loi.tests]])}
+  function renderProfile(){const nb=noteBook();
+    $("profAva").textContent=profile.ava;$("profName").textContent=pName();$("profRank").textContent=gradeOf();
+    if(document.activeElement!==$("profInput"))$("profInput").value=profile.name;
+    $("avaGrid").innerHTML=AVAS.map(a=>`<button type="button" data-ava="${a}" aria-pressed="${a===profile.ava}" aria-label="Avatar ${a}">${a}</button>`).join("");
+    const tp=[...allTests(),...IND_TESTS,...LOIS].filter(T=>tres[T.id]).length;
+    $("profStats").innerHTML=`<div><b>${fmtN(nb.all)}</b>Note /20</div><div><b>${doneSet.size+indDone.size}</b>Chantiers</div><div><b>${tp}</b>Tests passés</div>`;
+    {let lab="";try{lab=(JSON.parse(store.get("av-shell")||"{}")).label||""}catch(e){}$("profVer").textContent=`Apprenti Volt · contenu n° ${APP_BUILD}${lab?" (version "+lab+")":""}`}
+    {const r=rewards();$("profRewSub").textContent=`${r.cards.length}/${CARDS.length} cartes · ${Object.keys(r.badges).length}/${BADGES.length} badges`}
+    $("profDalto").checked=store.get("av-dalto")==="1";$("profConfirm").hidden=true;$("profReset").hidden=false;
+    $("profNiv").innerHTML=nivButtons();$("profNotif").checked=notifOn();notifInfo()}
+  $("profInput").addEventListener("input",e=>{profile.name=e.target.value.slice(0,18);saveProfile();$("profName").textContent=pName()});
+  $("avaGrid").addEventListener("click",e=>{const b=e.target.closest("[data-ava]");if(!b)return;profile.ava=b.dataset.ava;saveProfile();renderProfile()});
+  $("profDalto").addEventListener("change",e=>{const on=e.target.checked;store.set("av-dalto",on?"1":"0");$("daltoBox").checked=on;setDalto(on)});
+  $("profReset").addEventListener("click",()=>{$("profConfirm").hidden=false;$("profReset").hidden=true;$("profNo").focus()});
+  $("profNo").addEventListener("click",()=>{$("profConfirm").hidden=true;$("profReset").hidden=false});
+  $("profYes").addEventListener("click",resetProgress);
+  $("profNiv").addEventListener("click",e=>{const b=e.target.closest("[data-niv]");if(!b)return;profile.niv=b.dataset.niv;saveProfile();
+    if(defiToday()&&!defiToday().ans.length&&!defiToday().done){defi=null;store.del("av-defi")}renderProfile()});
+  $("profNotif").addEventListener("change",e=>{store.set("av-notif",e.target.checked?"1":"0");planReminders(true).then(()=>notifInfo())});

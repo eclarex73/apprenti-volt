@@ -1,0 +1,24 @@
+  function renderHome(){const nb=noteBook();renderNews();
+    $("homeAva").textContent=profile.ava;$("homeName").textContent=pName();$("homeRank").textContent=`${NIV[niv()].ico} ${NIV[niv()].t} · ${gradeOf()}`;
+    $("homeNote").textContent=fmtN(nb.all);$("homeNote").className=nvCls(nb.all);
+    $("homeHello").textContent=`Salut ${pName()} ! Choisis ton parcours.`;
+    const bt=allTests().filter(T=>tres[T.id]).length,it=IND_TESTS.filter(T=>tres[T.id]).length;
+    {const d=defiToday(),st=defiStreak();const fait=d&&d.done;$("homeDefi").classList.toggle("fait",!!fait);
+      $("homeDefiSub").textContent=fait?`Fait aujourd'hui${st>1?` · 🔥 ${st} jours d'affilée`:""} · le prochain demain`:d&&d.ans.length?`En cours : ${d.ans.length}/${d.ids.length} · reprends où tu en étais`:wheelDue()?"🎡 La roue des sanctions t'attend":wheelToday()&&wheelToday().res==="renf"?"💪 Défi renforcé : 7 questions, 5 bonnes obligatoires":`5 questions à ton niveau${st?` · 🔥 série de ${st} jour${st>1?"s":""}`:""}`;
+      $("homeDefiN").textContent=fait?`${d.ans.filter(Boolean).length}/${d.ids.length}`:"";$("homeDefiN").className="nt "+(fait?"nv-good":"")}
+    {const lt=LOIS.filter(T=>tres[T.id]).length;$("homeLoiSub").textContent=`Ohm, nœuds, mailles… · ${lt}/${LOIS.length} tests`;
+      $("homeLoiN").textContent=nb.loi.avg==null?"":fmtN(nb.loi.avg)+"/20";$("homeLoiN").className="nt "+nvCls(nb.loi.avg)}
+    {const s=skillHist()[0];$("homeSklSub").textContent=s?`Dernier test : ${NIV[s.lv].t} · refais-le quand tu veux`:"15 questions au hasard pour connaître ton niveau";$("homeSklN").textContent=s?fmtN(s.note)+"/20":"";$("homeSklN").className="nt "+(s?nvCls(s.note):"")}
+    {const r=rewards();$("homeRewSub").textContent=`${r.cards.length}/${CARDS.length} cartes · ${Object.keys(r.badges).length}/${BADGES.length} badges`}
+    $("homeBatSub").textContent=`${doneSet.size}/${LEVELS.length} chantiers · ${bt}/${allTests().length} tests`;
+    $("homeIndSub").textContent=`${indDone.size}/${IND_LEVELS.length} chantiers · ${it}/${IND_TESTS.length} tests`;
+    $("homeBatN").textContent=nb.bat.avg==null?"":fmtN(nb.bat.avg)+"/20";$("homeBatN").className="nt "+nvCls(nb.bat.avg);
+    $("homeIndN").textContent=nb.ind.avg==null?"":fmtN(nb.ind.avg)+"/20";$("homeIndN").className="nt "+nvCls(nb.ind.avg)}
+  $("homeView").addEventListener("click",e=>{if(e.target.closest("#homeProf")){show("profile");return}
+    const b=e.target.closest("[data-home]");if(!b)return;const g=b.dataset.home;
+    if(g==="notes"){show("notes");return}if(g==="defi"){if(wheelDue()){openWheel();return}show("defi");return}if(g==="lois"){show("lois");return}if(g==="skill"){skill=null;show("skill");return}if(g==="rewards"){show("rewards");return}parc=g;store.set("av-parc",parc);show("menu")});
+  document.querySelectorAll("[data-back]").forEach(b=>b.addEventListener("click",()=>show("home")));
+  function renderNotes(){const nb=noteBook();
+    $("notesAll").textContent=fmtN(nb.all);$("notesAll").className=nvCls(nb.all);
+    $("notesTxt").textContent=nb.count?`Note générale de ${pName()}, sur ${nb.count} note${nb.count>1?"s":""}. ${nb.all>=14?"Très bon niveau, continue !":nb.all>=10?"C'est la moyenne : refais les tests ratés pour monter.":"Relis les cours et refais les tests : ça va monter."}`:"Pas encore de note : passe un test ou réussis un chantier.";
+    if(nb.malus&&nb.count)$("notesTxt").textContent+=` 🎡 Malus de la roue : −${fmtN(nb.malus)} (effacé à ton prochain défi du jour réussi).`;

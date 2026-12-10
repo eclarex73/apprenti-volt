@@ -1,0 +1,50 @@
+    {q:"Un fil a son isolant abîmé et le cuivre se voit. Je…",o:["Le remplace ou refais la connexion","Mets un bout de scotch dessus","Le laisse, puisque ça marche"],a:0,why:["Oui : un fil abîmé, on le change ou on recoupe proprement.","Non : le scotch ne tient pas dans le temps, ce n'est pas une réparation.","Non : ça marche aujourd'hui, mais c'est un risque de court-circuit ou d'électrocution."]},
+    {q:"Pourquoi faut-il bien serrer les fils dans les bornes ?",o:["Un fil mal serré chauffe et peut provoquer un incendie","Pour que ce soit plus joli","Ça ne change rien"],a:0,why:["Oui : un mauvais contact chauffe. C'est une des premières causes d'incendie électrique.","Non : ce n'est pas une question de look, c'est une question de sécurité.","Non : un mauvais serrage fait chauffer la borne."]},
+    {q:"Le bleu clair est réservé…",o:["À la phase","Au neutre","Aux fils de commande"],a:1,why:["Non : on ne met jamais du bleu clair sur une phase.","Oui : le bleu clair, c'est le neutre et rien d'autre.","Non : les fils de commande (retours de lampe) sont souvent orange ou violet."]}
+  ];
+  const NOCALC=/calcul|×|÷|combien vaut|quelle puissance|quelle intensité|quel courant|chute de tension|combien d'ampères|combien de watts|c'est à peu près|kVA, c'est un disjoncteur|Quel calibre choisir/i;
+  const todayKey=(d=new Date())=>d.toLocaleDateString("sv");
+  let defi=null;try{defi=JSON.parse(store.get("av-defi")||"null")}catch(e){defi=null}
+  const defiToday=()=>defi&&defi.date===todayKey()?defi:null;
+  const defiStreak=()=>{try{const s=JSON.parse(store.get("av-defistreak")||"null");if(!s)return 0;const y=new Date();y.setDate(y.getDate()-1);return s.last===todayKey()||s.last===todayKey(y)?s.n:0}catch(e){return 0}};
+  // une question du défi, quelle que soit son origine
+  function defiQ(id){const [src,i]=id.split(":");
+    if(src==="d"){const q=DEFI_BASE[+i];return q&&{q:q.q,o:q.o,a:q.a,whyNot:q.why,from:"Les bases"}}
+    const T=[...allTests(),...IND_TESTS,...LOIS].find(t=>t.id===src);const q=T&&T.qs[+i];if(!q)return null;
+    return {q:q.q,o:q.o,a:q.a,why:q.why,whyNot:Array.isArray(q.whyNot)?q.whyNot:null,from:(parcName(src)+" · ")+T.title};
+  }
+  const okQ=q=>!q.num&&q.o&&q.o.length===3&&!NOCALC.test(q.q);
+  const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+  // les tests ouverts au défi : ceux déjà passés, ceux que ton niveau est censé connaître, et le prochain à faire (jamais le test de calculs)
+  function defiPool(){const lv=niv(),N=NIV[lv],K=nivKnown();
+    const lists=[allTests().filter(T=>T.id!=="calcul")];
+    if(lv==="bac"||indDone.size||IND_TESTS.some(T=>tres[T.id])||parc==="ind")lists.push(IND_TESTS);
+    if(lv!=="deb"||LOIS.some(T=>tres[T.id]))lists.push(LOIS);
+    const tests=[];lists.forEach(L=>{const nx=L.find(T=>!tres[T.id]&&!K.has(T.id));L.forEach(T=>{if(tres[T.id]||K.has(T.id)||T===nx)tests.push(T)})});
+    const main=[],base=[],wrong=[],fresh=[];
+    if(N.base)DEFI_BASE.forEach((q,i)=>base.push("d:"+i));
+    tests.forEach(T=>T.qs.forEach((q,i)=>{if(!okQ(q))return;const id=T.id+":"+i;main.push(id);
+      const r=tres[T.id];if(r&&r.ans&&r.ans[i]!==q.a)wrong.push(id);if(!r)fresh.push(id)}));
+    return {ids:[...base,...main],main,base,wrong,fresh,level:N.t,nf:N.fresh,nb:N.base};
+  }
+  function drawDefi(){const P=defiPool();let hist=[];try{hist=JSON.parse(store.get("av-defihist")||"[]")}catch(e){}
+    const renf=wheelToday()&&wheelToday().res==="renf",n=renf?7:5;
+    const pick=[],take=(arr,k)=>{for(const id of shuf(arr)){if(pick.length>=n||k<=0)break;if(!pick.includes(id)&&!hist.includes(id)){pick.push(id);k--}}};
+    take(P.wrong,2);take(P.fresh,P.nf);take(P.base,P.nb>2?1:P.nb);take(P.main,n-pick.length);take(P.ids,n);
+    if(pick.length<n)for(const id of shuf(P.ids)){if(pick.length>=n)break;if(!pick.includes(id))pick.push(id)}
+    store.set("av-defihist",JSON.stringify([...pick,...hist].slice(0,40)));
+    // l'ordre des 3 réponses est mélangé pour ne pas apprendre « c'est toujours la B »
+    defi={date:todayKey(),ids:shuf(pick),ord:pick.map(()=>shuf([0,1,2])),ans:[],done:false,level:P.level,need:renf?5:3,renf};
+    store.set("av-defi",JSON.stringify(defi));
+  }
+  // défi renforcé tombé à la roue alors que le défi du jour est déjà commencé : on ajoute 2 questions
+  function reinforceDefi(){const d=defiToday();if(!d||d.done||d.renf)return;
+    const P=defiPool(),extra=shuf(P.ids.filter(id=>!d.ids.includes(id))).slice(0,7-d.ids.length);
+    extra.forEach(id=>{d.ids.push(id);d.ord.push(shuf([0,1,2]))});d.need=5;d.renf=true;saveDefi()}
+  const saveDefi=()=>store.set("av-defi",JSON.stringify(defi));
+  // le cours à faire ensuite : le prochain test pas encore passé, sinon celui où tu as le plus d'erreurs
+  function nextCours(){const L=parc==="ind"?IND_TESTS:allTests(),K=nivKnown();let T=L.find(t=>!tres[t.id]&&!K.has(t.id))||L.find(t=>!tres[t.id]);
+    if(!T)T=L.slice().sort((a,b)=>tres[a.id].best/a.qs.length-tres[b.id].best/b.qs.length)[0];
+    return {T,no:L.indexOf(T)+1,ind:parc==="ind",redo:!!tres[T.id]}}
+  function renderDefi(){
+    if(!defiToday())drawDefi();
