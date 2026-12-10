@@ -1,0 +1,28 @@
+          list.push({id:2001+d*2+k,title,body,smallIcon:"ic_stat_volt",iconColor:"#FFC21A",schedule:{at:at.toISOString(),allowWhileIdle:true}})});
+        return list.length?ln("schedule",{notifications:list}).then(()=>true):true})}).catch(()=>false)}
+  // l'appli revient au premier plan (le lendemain par exemple) : on vérifie la roue et on reprogramme
+  document.addEventListener("visibilitychange",()=>{if(document.visibilityState!=="visible"||store.get("av-onb")!=="1")return;planReminders(false);
+    if(mode==="home"){renderHome();if($("wheelOv").hidden&&$("newsOv").hidden&&wheelDue())openWheel()}});
+  /* ---------- je teste mes compétences : 15 questions au hasard pour situer son niveau ---------- */
+  const SKILL_BLOCS=[
+    {k:"b",t:"Les bases",lv:"deb",tests:["bases","secu","mesure"],base:true},
+    {k:"c",t:"Niveau CAP",lv:"cap",tests:["schema","sections","diff","sdb","pieces","terre"]},
+    {k:"p",t:"Niveau Bac pro",lv:"bac",tests:["tri","compteur","neutre","i-km","i-cmd","i-mot","i-prot","i-inv","i-24v","i-yd","i-sch","l-ohm","l-puis","l-energie","l-noeuds","l-mailles","l-assoc","l-joule","l-ac","l-tri"]}];
+  let skill=null;
+  function drawSkill(){const all=[...allTests(),...IND_TESTS,...LOIS],ids=[],bloc=[];
+    SKILL_BLOCS.forEach(B=>{const pool=[];if(B.base)DEFI_BASE.forEach((q,i)=>pool.push("d:"+i));
+      B.tests.forEach(id=>{const T=all.find(t=>t.id===id);if(T)T.qs.forEach((q,i)=>{if(okQ(q))pool.push(id+":"+i)})});
+      shuf(pool).slice(0,5).forEach(id=>{ids.push(id);bloc.push(B.k)})});
+    const order=shuf(ids.map((_,i)=>i));
+    skill={ids:order.map(i=>ids[i]),bloc:order.map(i=>bloc[i]),ord:ids.map(()=>shuf([0,1,2])),ans:[]}}
+  const skillHist=()=>{try{return JSON.parse(store.get("av-skill")||"[]")}catch(e){return []}};
+  function skillResult(){const per={};SKILL_BLOCS.forEach(B=>per[B.k]={ok:0,n:0});
+    skill.ans.forEach((a,i)=>{const s=per[skill.bloc[i]];s.n++;if(a)s.ok++});
+    const tot=skill.ans.filter(Boolean).length,lv=per.b.ok>=3&&per.c.ok>=3?(per.p.ok>=3?"bac":"cap"):"deb";
+    return {per,tot,n:skill.ids.length,lv,note:Math.round(tot/skill.ids.length*200)/10}}
+  function renderSkill(){const B=$("skBody");
+    if(!skill){const h=skillHist()[0];
+      $("skBoss").innerHTML=`<b>Le formateur :</b> 15 questions tirées au hasard, des bases jusqu'au bac pro. Réponds sans stress : à la fin, je te dis quel niveau te correspond. Ça ne compte pas dans ta note générale.`;
+      $("skDots").innerHTML="";
+      B.innerHTML=`${h?`<div class="p-card" style="text-align:center"><span class="tip" style="margin:0">Ton dernier test (${new Date(h.date+"T12:00:00").toLocaleDateString("fr-FR",{day:"numeric",month:"long"})})</span><b style="font-family:var(--f-display);font-size:1.5rem">${fmtN(h.note)}/20 · ${NIV[h.lv].ico} ${NIV[h.lv].t}</b></div>`:""}
+        <div class="tour p-card"><div><span class="i">🎲</span><span><b>15 questions au hasard</b><small>5 de bases, 5 du niveau CAP et 5 du niveau Bac pro, mélangées. Différentes à chaque fois.</small></span></div><div><span class="i">🧠</span><span><b>Sans calcul</b><small>3 réponses au choix. Tu vois tout de suite si c'est juste.</small></span></div><div><span class="i">🎯</span><span><b>Ton niveau conseillé</b><small>Débutant, CAP ou Bac pro, selon tes résultats dans chaque partie.</small></span></div></div>

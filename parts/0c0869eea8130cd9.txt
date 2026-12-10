@@ -1,0 +1,46 @@
+    if(w){showWheelRes(w,false);return}
+    const y=new Date(due+"T12:00:00").toLocaleDateString("fr-FR",{weekday:"long",day:"numeric",month:"long"});
+    const why=defi&&defi.date===due&&defi.done?`Ton défi du ${y} : ${defi.ans.filter(Boolean).length}/${defi.ids.length}, il en fallait ${defi.need||3}.`:defi&&defi.date===due?`Ton défi du ${y} n'a pas été terminé.`:`Tu n'as pas fait ton défi du ${y}.`;
+    $("whTxt").textContent=`${why} Le patron fait tourner la roue…`;
+    $("whRes").hidden=true;$("whOk").hidden=true;$("whGo").hidden=false;$("whGo").disabled=false;$("whGo").focus({preventScroll:true})}
+  function showWheelRes(w,anim){const s=WHEEL[w.idx]||WHEEL[0];
+    const txt=s.id==="carte"?(w.card?`Ta carte « ${(CARDS.find(c=>c[0]===w.card)||[,,"?"])[2]} » est grillée : elle sort de ta collection. Tu pourras la regagner avec les prochains défis.`:"Tu n'as pas encore de carte à griller… Ouf, pour cette fois !"):s.txt;
+    $("whRot").style.transform=`rotate(${w.rot}deg)`;
+    const done=()=>{$("whRes").innerHTML=`<b>${s.e} ${s.id==="renf"?"Défi renforcé":s.id==="note"?"−0,5 sur la note":s.t}</b><span>${txt}</span>`;$("whRes").style.borderColor=s.c;$("whRes").hidden=false;
+      $("whGo").hidden=true;$("whOk").hidden=false;$("whOk").textContent=s.id==="renf"?"Je fais mon défi renforcé →":"C'est noté";$("whOk").focus({preventScroll:true})};
+    $("whTxt").textContent=anim?$("whTxt").textContent:"La roue a déjà tourné aujourd'hui.";
+    if(anim)setTimeout(done,window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches?100:4400);else done()}
+  $("whGo").addEventListener("click",()=>{const due=wheelDue();if(!due)return;$("whGo").disabled=true;
+    const idx=Math.floor(Math.random()*WHEEL.length),s=WHEEL[idx],seg=360/WHEEL.length;
+    const w={date:todayKey(),due,idx,res:s.id,rot:360*6+(360-(idx*seg+seg/2))+(Math.random()*30-15)};
+    // la sanction est appliquée tout de suite : fermer l'appli pendant que la roue tourne ne sert à rien
+    if(s.id==="carte"){const r=rewards();if(r.cards.length){w.card=r.cards.pop();r.burnt=(r.burnt||0)+1;saveRewards(r)}}
+    if(s.id==="note")store.set("av-malus",String(Math.min(2,malus()+0.5)));
+    store.set("av-wheel",JSON.stringify(w));if(s.id==="renf")reinforceDefi();
+    void $("whSvg").getBoundingClientRect();showWheelRes(w,true)});
+  $("whOk").addEventListener("click",()=>{const w=wheelToday();$("wheelOv").hidden=true;
+    if(w&&w.res==="renf"&&!(defiToday()&&defiToday().done))show("defi");else if(mode==="home")renderHome()});
+
+  // ----- rappels du défi : notifications locales du téléphone (extension Android « LocalNotifications ») -----
+  const LNAME="LocalNotifications",NIDS=Array.from({length:28},(_,i)=>2001+i);
+  const notifOn=()=>store.get("av-notif")!=="0";
+  function lnOk(){const C=window.Capacitor;if(!C)return false;
+    try{if(typeof C.isPluginAvailable==="function"&&C.isPluginAvailable(LNAME))return true}catch(e){}
+    return !!((C.PluginHeaders||[]).some(x=>x&&x.name===LNAME))}
+  function ln(m,o){const C=window.Capacitor;
+    try{const P=C&&C.Plugins&&C.Plugins[LNAME];if(P&&typeof P[m]==="function")return Promise.resolve(P[m](o||{}));
+      if(C&&typeof C.nativePromise==="function")return C.nativePromise(LNAME,m,o||{})}catch(e){return Promise.reject(e)}
+    return Promise.reject(new Error("rappels indisponibles"))}
+  function notifInfo(){const el=$("profNotifInfo");if(!el)return;
+    if(!lnOk()){el.textContent="Les rappels arriveront avec la prochaine version de l'appli sur le Play Store. Ton choix est gardé.";el.hidden=false;return}
+    if(!notifOn()){el.hidden=true;return}
+    ln("checkPermissions").then(p=>{if(p&&p.display==="granted"){el.hidden=true}else{el.textContent="Le téléphone bloque les notifications d'Apprenti Volt : autorise-les dans les réglages Android de l'appli.";el.hidden=false}}).catch(()=>{el.hidden=true})}
+  function planReminders(ask){if(!lnOk())return Promise.resolve(false);
+    const off=()=>ln("cancel",{notifications:NIDS.map(id=>({id}))}).catch(()=>{});
+    if(!notifOn())return off().then(()=>false);
+    return ln("checkPermissions").then(p=>p&&p.display==="granted"?p:ask?ln("requestPermissions"):p).then(p=>{
+      if(!p||p.display!=="granted")return false;
+      return off().then(()=>{const now=new Date(),done=!!(defiToday()&&defiToday().done),list=[];
+        for(let d=0;d<14;d++)[[12,"🎯 Ton défi du jour t'attend",`${pName()}, 5 questions et 2 minutes pour garder ta série 🔥`],[19,"⏰ Dernier rappel du défi","Fais ton défi avant minuit, sinon la roue des sanctions tourne demain 🎡"]].forEach(([hh,title,body],k)=>{
+          const at=new Date(now.getFullYear(),now.getMonth(),now.getDate()+d,hh,0,0);
+          if(at<=now||(d===0&&done))return;
