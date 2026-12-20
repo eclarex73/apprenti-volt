@@ -1,0 +1,52 @@
+        <button type="button" class="btn-main" id="skGo">${h?"Refaire le test →":"Commencer le test →"}</button>`;
+      $("skGo").addEventListener("click",()=>{drawSkill();renderSkill();window.scrollTo({top:0})});return}
+    const n=skill.ids.length,k=skill.ans.length;
+    $("skDots").innerHTML=skill.ids.map((_,i)=>`<i class="${i<k?(skill.ans[i]?"ok":"ko"):i===k?"cur":""}"></i>`).join("");
+    if(k>=n)return skillEnd();
+    $("skBoss").innerHTML=`<b>Le formateur :</b> Question ${k+1} sur ${n}. Prends ton temps.`;
+    const q=defiQ(skill.ids[k]);if(!q){skill.ans.push(true);return renderSkill()}
+    const ord=skill.ord[k];
+    B.innerHTML=`<div class="d-q"><span class="from">Question ${k+1}/${n}</span><h3>${q.q}</h3>${ord.map((oi,j)=>`<button type="button" class="d-opt" data-o="${oi}"><b>${"ABC"[j]}</b><span>${q.o[oi]}</span></button>`).join("")}<div id="skFb"></div></div>`;
+    B.querySelectorAll(".d-opt").forEach(b=>b.addEventListener("click",()=>{const a=+b.dataset.o,ok=a===q.a;
+      B.querySelectorAll(".d-opt").forEach(x=>{x.disabled=true;const o=+x.dataset.o;if(o===q.a)x.classList.add("good");else if(x===b)x.classList.add("bad")});
+      skill.ans.push(ok);const last=skill.ans.length>=n;
+      $("skFb").innerHTML=`<div class="d-fb ${ok?"right":"wrong"}"><h4>${ok?"✔ Juste !":"✘ Raté"}</h4>${whyHTML(q,a,ok)}</div><button type="button" class="btn-main" id="skNext" style="margin-top:4px">${last?"Voir mon niveau →":"Question suivante →"}</button>`;
+      $("skDots").innerHTML=skill.ids.map((_,i)=>`<i class="${i<skill.ans.length?(skill.ans[i]?"ok":"ko"):i===skill.ans.length?"cur":""}"></i>`).join("");
+      $("skNext").addEventListener("click",()=>{renderSkill();window.scrollTo({top:0})});$("skFb").scrollIntoView({behavior:"smooth",block:"nearest"})}))}
+  function skillEnd(){const R=skillResult(),N=NIV[R.lv],cur=niv();
+    if(!skill.saved){skill.saved=true;store.set("av-skill",JSON.stringify([{date:todayKey(),note:R.note,lv:R.lv,tot:R.tot},...skillHist()].slice(0,10)))}
+    $("skBoss").innerHTML=`<b>Le formateur :</b> ${R.lv==="bac"?"Bravo, tu maîtrises bien, jusqu'au niveau bac pro !":R.lv==="cap"?"C'est solide sur les bases et le niveau CAP. Le bac pro, ce sera la prochaine marche.":"On va reprendre les bases ensemble, tranquillement. C'est comme ça qu'on devient bon."}`;
+    $("skBody").innerHTML=`<div class="d-end"><span class="sc ${nvCls(R.note)}">${fmtN(R.note)}<i>/20</i></span><p style="margin:0"><b>${R.tot} bonnes réponses sur ${R.n}</b></p>
+      <div style="width:100%;display:flex;flex-direction:column;gap:6px">${SKILL_BLOCS.map(B=>{const s=R.per[B.k];return `<div class="n-row"><span>${B.t}</span><b class="${nvCls(s.n?s.ok/s.n*20:null)}">${s.ok}/${s.n}</b></div>`}).join("")}</div>
+      <p class="tip" style="margin:0">Il faut au moins 3/5 aux bases et 3/5 au niveau CAP pour le CAP, et en plus 3/5 au niveau Bac pro pour le bac pro.</p>
+      <div class="p-card" style="width:100%;box-sizing:border-box"><span class="tip" style="margin:0">Niveau conseillé</span><b style="font-family:var(--f-display);font-size:1.6rem">${N.ico} ${N.t}</b>
+      ${R.lv===cur?`<p class="tip" style="margin:0">C'est déjà ton niveau. 👍</p>`:`<button type="button" class="btn-main" id="skTake">Prendre ce niveau</button><p class="tip" style="margin:0">Ton niveau actuel : ${NIV[cur].t}</p>`}</div>
+      <button type="button" id="skAgain" style="width:100%">Refaire un test</button><button type="button" id="skMenu" style="width:100%">Retour au menu principal</button></div>`;
+    if($("skTake"))$("skTake").addEventListener("click",()=>{profile.niv=R.lv;saveProfile();if(defiToday()&&!defiToday().ans.length&&!defiToday().done){defi=null;store.del("av-defi")}skillEnd()});
+    $("skAgain").addEventListener("click",()=>{drawSkill();renderSkill();window.scrollTo({top:0})});
+    $("skMenu").addEventListener("click",()=>{skill=null;show("home")})}
+
+  /* ---------- bouton « retour » du téléphone : il revient à l'écran précédent au lieu de quitter l'appli ---------- */
+  // chaque écran a une profondeur : menu principal 0, rubriques 1, cours / tests / chantiers 2.
+  // L'historique du navigateur suit cette profondeur : Android ne ferme l'appli que depuis le menu principal.
+  let curView="home",hDepth=(history.state&&history.state.av)||0,popping=false,skipPop=false;
+  const viewDepth=v=>v==="home"?0:["menu","notes","profile","defi","lois","rewards","skill"].includes(v)?1:2;
+  function syncHist(D){if(popping)return;
+    try{if(D>hDepth){for(let i=hDepth+1;i<=D;i++)history.pushState({av:i},"");hDepth=D}
+      else if(D<hDepth){skipPop=true;history.go(D-hDepth);hDepth=D}}catch(e){}}
+  // une fenêtre ouverte se ferme d'abord, sans changer d'écran (la présentation et la roue pas encore tournée restent)
+  function closeTop(){
+    if(!$("onb").hidden)return true;
+    if(!$("wheelOv").hidden){if(!$("whOk").hidden)$("whOk").click();return true}
+    if(!$("newsOv").hidden){$("newsOvOk").click();return true}
+    for(const id of ["brief","unlock","win"])if(!$(id).hidden){$(id).hidden=true;return true}
+    if(!$("calcPad").hidden){$("calcPad").hidden=true;$("calcFab").setAttribute("aria-expanded","false");return true}
+    return false}
+  // appli Android (extension « App ») : le bouton retour passe par ici ; au menu principal, il ferme l'appli
+  (()=>{const C=window.Capacitor;if(!C||typeof C.nativeCallback!=="function")return;
+    let has=false;try{has=(typeof C.isPluginAvailable==="function"&&C.isPluginAvailable("App"))||(C.PluginHeaders||[]).some(x=>x&&x.name==="App")}catch(e){}
+    if(!has)return;
+    try{C.nativeCallback("App","addListener",{eventName:"backButton"},()=>{
+      if(closeTop())return;
+      if(hDepth>0)history.back();else{try{C.nativePromise("App","exitApp",{})}catch(e){}}})}catch(e){}})();
+  const parentOf=v=>v==="test"||v==="cours"?backOf(curTest):["level","devis","course","calc"].includes(v)?"menu":"home";
