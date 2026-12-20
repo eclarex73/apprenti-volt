@@ -1,11 +1,11 @@
 {
- "build": 6,
- "label": "1.4.1",
+ "build": 7,
+ "label": "1.4.2",
  "notes": [
-  "🔔 L'appli te demande maintenant d'autoriser les notifications, pour recevoir les rappels du défi à 12h et 19h"
+  "⬅️ Le bouton retour du téléphone ramène à l'écran précédent (il arrive avec la prochaine version de l'appli sur le Play Store)"
  ],
  "parts": [
-  "aacbdb91d19064b9",
+  "455c375e0fefbbd2",
   "9576d37b87e5edce",
   "7f2a56deff3e9a90",
   "7d0b3c56eb62cd55",
@@ -58,12 +58,12 @@
   "071f74c04b19ba79",
   "41c3a70fc1c806b2",
   "24866620b8a387de",
-  "21f21ee67e249ee9",
-  "6ff7b2dbd146054f",
+  "3d70d68858741f4a",
+  "5f8a72ab86858aca",
   "052fda3d11a90b54",
   "e3f3643f6146fd64",
   "b6d701b5d63a78b4",
-  "478f49a514654a60",
+  "02a3baad48355e57",
   "82676343c55eb26a",
   "c247d6d64fba4f7d",
   "b740d947d23c3760",
