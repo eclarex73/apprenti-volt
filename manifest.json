@@ -1,11 +1,11 @@
 {
- "build": 7,
+ "build": 8,
  "label": "1.4.2",
  "notes": [
-  "⬅️ Le bouton retour du téléphone ramène à l'écran précédent (il arrive avec la prochaine version de l'appli sur le Play Store)"
+  "⬅️ Le bouton retour du téléphone ramène à l'écran précédent (avec la version 2.3 de l'appli sur le Play Store)"
  ],
  "parts": [
-  "455c375e0fefbbd2",
+  "f32c580f7b0c0a3c",
   "9576d37b87e5edce",
   "7f2a56deff3e9a90",
   "7d0b3c56eb62cd55",
@@ -58,8 +58,8 @@
   "071f74c04b19ba79",
   "41c3a70fc1c806b2",
   "24866620b8a387de",
-  "3d70d68858741f4a",
-  "5f8a72ab86858aca",
+  "72ac1c0288aca12e",
+  "42f353fd5ee09e21",
   "052fda3d11a90b54",
   "e3f3643f6146fd64",
   "b6d701b5d63a78b4",
