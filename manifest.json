@@ -1,11 +1,12 @@
 {
- "build": 9,
- "label": "1.4.3",
+ "build": 10,
+ "label": "1.4.4",
  "notes": [
-  "💡 Quand tu te trompes, l'appli t'explique maintenant pourquoi : la bonne réponse, l'explication et un truc pour retenir"
+  "💡 Chaque mauvaise réponse des tests est maintenant expliquée : pourquoi ta réponse est fausse, et pourquoi la bonne est juste",
+  "➡️ Après un test, le bouton mène au test suivant (le cours reste accessible juste en dessous)"
  ],
  "parts": [
-  "f89ba836709b8e62",
+  "85bc9c6761a7afc9",
   "9576d37b87e5edce",
   "7f2a56deff3e9a90",
   "7d0b3c56eb62cd55",
@@ -48,12 +49,14 @@
   "ba193ee35a18994f",
   "5013012a0dba0818",
   "15893c6aef58333d",
-  "9a758f84ca79820e",
-  "d61c0d848c05e51f",
-  "70cd355dccd9e48d",
-  "6e94f0b62fa985ec",
-  "31ab531dcc5f71ec",
-  "6e6a62e162a20d35",
+  "452c9a7e9b43582a",
+  "bf7c95db859a6d7f",
+  "6a9492981ab1facb",
+  "7245e66af9d05333",
+  "97b4665806287597",
+  "18e57b895d5e17a1",
+  "8c94f06c79c40383",
+  "ba51a4129aeac482",
   "9169e535f7d108bf",
   "071f74c04b19ba79",
   "41c3a70fc1c806b2",
@@ -101,7 +104,7 @@
   "ef3f979394ca33f9",
   "a733a1e4a033d2fa",
   "8098f988dd3a2df0",
-  "d2d97e7319054669",
+  "ce6264cddbc93357",
   "cfebfd9abdfc904d"
  ]
 }
