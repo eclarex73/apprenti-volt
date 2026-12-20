@@ -1,11 +1,11 @@
 {
- "build": 8,
- "label": "1.4.2",
+ "build": 9,
+ "label": "1.4.3",
  "notes": [
-  "⬅️ Le bouton retour du téléphone ramène à l'écran précédent (avec la version 2.3 de l'appli sur le Play Store)"
+  "💡 Quand tu te trompes, l'appli t'explique maintenant pourquoi : la bonne réponse, l'explication et un truc pour retenir"
  ],
  "parts": [
-  "f32c580f7b0c0a3c",
+  "f89ba836709b8e62",
   "9576d37b87e5edce",
   "7f2a56deff3e9a90",
   "7d0b3c56eb62cd55",
@@ -53,12 +53,12 @@
   "70cd355dccd9e48d",
   "6e94f0b62fa985ec",
   "31ab531dcc5f71ec",
-  "8b45ced90e00e7e1",
-  "c1937b3d81b4eafe",
+  "6e6a62e162a20d35",
+  "9169e535f7d108bf",
   "071f74c04b19ba79",
   "41c3a70fc1c806b2",
   "24866620b8a387de",
-  "72ac1c0288aca12e",
+  "5f12bdc20d9249db",
   "42f353fd5ee09e21",
   "052fda3d11a90b54",
   "e3f3643f6146fd64",
