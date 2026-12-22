@@ -1,0 +1,48 @@
+    P.forEach((pts,i)=>{for(let k=1;k<pts.length-2;k++){const a=pts[k],b=pts[k+1],h=a[1]===b[1];
+      segs.push({i,k,h,c:h?a[1]:a[0],lo:Math.min(h?a[0]:a[1],h?b[0]:b[1]),hi:Math.max(h?a[0]:a[1],h?b[0]:b[1])})}});
+    const lap=(s,t)=>s.h===t.h&&s.c===t.c&&s.i!==t.i&&Math.min(s.hi,t.hi)-Math.max(s.lo,t.lo)>0;
+    const seen=new Set();
+    segs.forEach((s0,i0)=>{if(seen.has(i0))return;
+      const grp=[i0];seen.add(i0);
+      for(let q=0;q<grp.length;q++)segs.forEach((t,j)=>{if(!seen.has(j)&&lap(segs[grp[q]],t)){seen.add(j);grp.push(j)}});
+      if(grp.length<2)return;
+      const lane={};grp.sort((a,b)=>segs[a].i-segs[b].i).forEach(g=>{const used=new Set(grp.filter(o=>lane[o]!=null&&lap(segs[g],segs[o])).map(o=>lane[o]));let L=0;while(used.has(L))L++;lane[g]=L});
+      const nL=Math.max(...grp.map(g=>lane[g]))+1;
+      // on n'écarte pas les fils au point de les faire passer sur un appareil : place libre de chaque côté du couloir
+      const sideFree=(sg,dir)=>{const c=Math.round(sg.c/G)+dir;for(let v=Math.round(sg.lo/G);v<=Math.round(sg.hi/G);v++){const gx=sg.h?v:c,gy=sg.h?c:v;if(gx<1||gy<1||gx>COLS-1||gy>ROWS-1||blocked[ci(gx,gy)])return false}return true};
+      const room=Math.min(...grp.map(g=>Math.min(sideFree(segs[g],1)?G-2:3,sideFree(segs[g],-1)?G-2:3)));
+      const step=nL>1?Math.min(LANE,2*room/(nL-1)):0;
+      grp.forEach(g=>{const s=segs[g],off=Math.round((lane[g]-(nL-1)/2)*step),a=P[s.i][s.k],b=P[s.i][s.k+1];
+        if(s.h){a[2]=(a[2]||0)+off;b[2]=(b[2]||0)+off}else{a[3]=(a[3]||0)+off;b[3]=(b[3]||0)+off}})});
+    const F=P.map(pts=>pts.map(q=>[q[0]+(q[3]||0),q[1]+(q[2]||0)]));
+    const vert=[];F.forEach((pts,i)=>{for(let k=0;k<pts.length-1;k++){const a=pts[k],b=pts[k+1];if(a[0]===b[0]&&a[1]!==b[1])vert.push({i,x:a[0],lo:Math.min(a[1],b[1]),hi:Math.max(a[1],b[1])})}});
+    return F.map((pts,i)=>{let d="M"+pts[0].join(" ");
+      for(let k=1;k<pts.length;k++){const a=pts[k-1],b=pts[k];
+        if(a[1]===b[1]&&a[0]!==b[0]){const dir=b[0]>a[0]?1:-1,y=a[1];
+          const xs=vert.filter(v=>v.i!==i&&v.lo<y-HOP&&v.hi>y+HOP&&(v.x-a[0])*dir>HOP+3&&(b[0]-v.x)*dir>HOP+3).map(v=>v.x).sort((p,q)=>(p-q)*dir);
+          let last=null;xs.forEach(x=>{if(last!==null&&Math.abs(x-last)<HOP*2+4)return;last=x;d+=`L${x-dir*HOP} ${y}A${HOP} ${HOP} 0 0 ${dir>0?1:0} ${x+dir*HOP} ${y}`});}
+        d+="L"+b.join(" ")}
+      return d});
+  }
+
+  /* ---------- dessin des composants ---------- */
+  const txt=(x,y,s,size,fill,w)=>`<text x="${x}" y="${y}" text-anchor="middle" font-size="${size}" font-weight="${w||800}" fill="${fill}" font-family="Nunito,sans-serif">${s}</text>`;
+  function drawTable(){
+    if(LV.ind)return drawTableInd();
+    const w=LV.table.w;let s=`<rect x="18" y="18" width="${w}" height="134" rx="10" fill="#F4F5F7" stroke="#16233F" stroke-width="3"/>`;
+    const cal=LV.table.cal||10;
+    s+=txt(109,36,LV.table.label||"DÉPART ÉCLAIRAGE",10,"#56637E");
+    s+=`<g data-ctl="breaker" tabindex="0" role="switch" aria-checked="${power}" aria-label="Disjoncteur ${cal} ampères">
+      <rect class="focusring" x="32" y="42" width="46" height="66" rx="5" fill="#FFFFFF" stroke="#16233F" stroke-width="2.5"/>
+      <rect x="45" y="50" width="20" height="40" rx="4" fill="#E2E6EC" stroke="#16233F" stroke-width="1.5"/>
+      <rect x="45" y="${power?56:70}" width="20" height="18" rx="4" fill="${power?"#2FBF6A":"#C7CDD8"}" stroke="#16233F" stroke-width="2"/>
+      ${txt(55,103,"C"+cal,10,"#16233F")}</g>`;
+    s+=txt(135,62,"Disjoncteur",11,"#16233F")+txt(135,76,cal+" A",11,"#16233F")+txt(135,96,power?"Sous tension":"Coupé",10,power?"#1E9E5A":"#56637E",700);
+    s+=`<line x1="30" y1="114" x2="${w+6}" y2="114" stroke="#C7CDD8" stroke-width="2"/>`;
+    if(LV.table.mod==="clock"||LV.table.mod==="dusk"){
+      const r=sim(liveState()),on=r.mOn,m=MOD[LV.table.mod],x0=m.x0||207,rx=x0-18,rw=Math.min((m.dx||36)*(m.t.length-1)+36,336-rx),cx=rx+rw/2;
+      s+=`<rect x="${rx}" y="40" width="${rw}" height="66" rx="6" fill="#FFFFFF" stroke="#16233F" stroke-width="2.5"/>`;
+      s+=txt(cx,57,m.name,12,"#16233F");
+      s+=`<rect x="${cx-40}" y="64" width="80" height="20" rx="4" fill="#16233F"/>`;
+      s+=LV.table.mod==="clock"?txt(cx,79,(r.mPow&&power)?`${String(hour).padStart(2,"0")}:00`:"--:--",12,"#7CFFB2"):txt(cx,79,(r.mPow&&power)?(night?"NUIT":"JOUR"):"----",12,"#7CFFB2");
+      s+=`<circle cx="${rx+rw-12}" cy="52" r="5" fill="${on?"#2FBF6A":"#C7CDD8"}" stroke="#16233F" stroke-width="1.5"/>`;
