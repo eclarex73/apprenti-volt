@@ -1,11 +1,11 @@
 {
- "build": 17,
- "label": "1.5.0",
+ "build": 18,
+ "label": "1.5.1",
  "notes": [
-  "Nouvelle disposition de la platine : les couleurs de fil sont de chaque côté du schéma, et les boutons « Tout débrancher » et « Tester mon circuit » sont juste en dessous, toujours visibles."
+  "Correction : les fils ne traversent plus les appareils quand une borne est coincée entre deux appareils, ils font le tour."
  ],
  "parts": [
-  "4d86bac01002f54c",
+  "f9125ce458715988",
   "9576d37b87e5edce",
   "1524626c7930f31b",
   "7d0b3c56eb62cd55",
@@ -72,8 +72,8 @@
   "5f1999b4cc91cf3a",
   "c247d6d64fba4f7d",
   "b740d947d23c3760",
-  "ee4583a1da0795e7",
-  "bfaa75b080e23264",
+  "62a655780263a118",
+  "1d8121fd5791c140",
   "7cacf73e59a57b1b",
   "7e158df3dc17d379",
   "d43ce9a05b592139",
