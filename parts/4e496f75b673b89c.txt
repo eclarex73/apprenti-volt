@@ -1,0 +1,36 @@
+      else anim.gdir=v==="gopen"?1:-1;
+      step();return}
+    if(v==="obst"){anim.obstacle=!anim.obstacle;step();return}
+    if(v==="cart0"){cartPos=0;const f=LV.dev.find(d=>d.kind==="fdc");st[f.id]=0;step();return}
+    
+    if(v==="h-")hour=(hour+23)%24;else if(v==="h+")hour=(hour+1)%24;else if(v==="night")night=!night;else if(v[0]==="p"){const i=+v.slice(1);prog[i]=!prog[i]}
+    step();
+  });
+  const WARN='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 19 18H1z" fill="var(--warn)"/><path d="M10 8v4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="15" r="1.3" fill="#fff"/></svg>';
+  // affichage des fils : filtre puissance / commande, réseau surligné, repères par équipotentielle
+  let wFilter="all",wNums=false,wArm=false;try{wNums=localStorage.getItem("av-wnums")==="1";wArm=localStorage.getItem("av-warm")==="1"}catch(e){}
+  const isPowWire=w=>{const t=x=>TERMS[x]||{};return !!(t(w.a).pow||t(w.b).pow||/(^|\.)PE$/.test(w.a)||/(^|\.)PE$/.test(w.b))};
+  // goulottes fixes de l'armoire : puissance (grise) à gauche, commande 24 V (bleue) à droite, et des goulottes horizontales près des rangées de bornes
+  let ductCache={k:null};
+  function ductLayout(){
+    const k=LV.title+"|"+Object.keys(TERMS).length;if(ductCache.k===k)return ductCache.v;
+    const XP=8,XC=352,end=t=>t.up?t.y-t.stub:t.y+t.stub,isPE=id=>/(^|\.)PE$/.test(id);
+    const cl={pow:[],cmd:[]};
+    for(const id in TERMS){const t=TERMS[id];if(t.pow||isPE(id))cl.pow.push({id,x:t.x,e:end(t),up:!!t.up});if(t.tbt)cl.cmd.push({id,x:t.x,e:end(t),up:!!t.up})}
+    const group=arr=>{arr.sort((a,b)=>a.e-b.e);const G=[];arr.forEach(o=>{const g=G[G.length-1];if(g&&o.e-g[g.length-1].e<=24)g.push(o);else G.push([o])});return G};
+    const termY={},ducts={pow:[],cmd:[]};
+    ["pow","cmd"].forEach(c=>group(cl[c]).forEach(g=>{
+      const ups=g.filter(o=>o.up).length,dir=ups>g.length/2?-1:1;
+      let y=dir>0?Math.max(...g.map(o=>o.e)):Math.min(...g.map(o=>o.e));
+      const xs=g.map(o=>o.x);ducts[c].push({y,dir,x1:c==="pow"?XP:Math.min(...xs)-8,x2:c==="pow"?Math.max(...xs)+8:XC,ids:g.map(o=>o.id)})}));
+    // une goulotte commande ne se pose jamais sur une goulotte puissance : on la décale d'un cran
+    ducts.cmd.forEach(d=>{for(let n=0;n<3&&ducts.pow.some(p=>Math.abs(p.y-d.y)<14&&p.x2>d.x1);n++)d.y+=14*d.dir});
+    ["pow","cmd"].forEach(c=>ducts[c].forEach(d=>d.ids.forEach(id=>{(termY[id]=termY[id]||{})[c]=d.y})));
+    const v={ducts,termY,XP,XC};ductCache={k,v};return v;
+  }
+  function drawDucts(sel){
+    const L=ductLayout(),W=12,h=[];
+    const bar=(x1,y1,x2,y2,f,e)=>h.push(`<rect x="${Math.min(x1,x2)-W/2}" y="${Math.min(y1,y2)-W/2}" width="${Math.abs(x2-x1)+W}" height="${Math.abs(y2-y1)+W}" fill="${f}" stroke="${e}" stroke-width="1.2"/>`);
+    [["pow",L.XP,"#8C96A6","#5E6878","400 V"],["cmd",L.XC,"#7FA3D6","#3E5F8F","24 V"]].forEach(([c,X,f,e,lab])=>{
+      if(sel!=="all"&&sel!==c)return;const D=L.ducts[c];if(!D.length)return;
+      const ys=D.map(d=>d.y);bar(X,Math.min(...ys),X,Math.max(...ys),f,e);D.forEach(d=>bar(d.x1,d.y,d.x2,d.y,f,e));
