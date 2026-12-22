@@ -1,0 +1,46 @@
+    <button type="button" class="back" data-back>← Menu principal</button>
+    <div class="level"><span class="eyebrow">Ton retour compte</span><h2>Donner mon avis</h2></div>
+    <div id="avForm" class="p-card">
+      <span style="font-weight:800">C'est à propos de quoi ?</span>
+      <div class="av-types" id="avTypes">
+        <button type="button" data-t="Bug" aria-pressed="false">🐞 Un bug</button>
+        <button type="button" data-t="Idée" aria-pressed="false">💡 Une idée</button>
+        <button type="button" data-t="Pas clair" aria-pressed="false">❓ Pas clair</button>
+        <button type="button" data-t="J'aime" aria-pressed="false">👍 J'aime</button>
+      </div>
+      <label for="avMsg" style="font-weight:800">Ton message</label>
+      <textarea id="avMsg" maxlength="1500" placeholder="Explique ce qui s'est passé, sur quel écran, ou ce que tu aimerais voir…"></textarea>
+      <label class="av-chk"><input type="checkbox" id="avPseudo" checked> <span id="avPseudoTxt">Signer avec mon pseudo</span></label>
+      <p class="tip" style="margin:0">Ton message est lu seulement par le créateur de l'appli. Aucune adresse mail n'est envoyée.</p>
+      <p class="tip" id="avErr" style="margin:0;color:#C0392B" hidden></p>
+      <button type="button" class="btn-main" id="avSend">Envoyer →</button>
+    </div>
+    <div id="avDone" class="p-card av-ok" hidden><b>🙏</b><span id="avDoneTxt">Merci ! Ton avis a bien été envoyé.</span><button type="button" class="btn-main" id="avAgain" style="margin-top:12px">Envoyer un autre avis</button></div>
+  </section>
+
+  <!-- ===== LOIS ÉLECTRIQUES ===== -->
+  <section class="view" id="loisView" hidden>
+    <button type="button" class="back" data-back>← Menu principal</button>
+    <div class="level"><span class="eyebrow">Théorie</span><h2>Lois électriques</h2><div class="specs" id="loisSpecs"></div></div>
+    <div class="boss"><svg viewBox="0 0 46 46" aria-hidden="true"><circle cx="23" cy="26" r="15" fill="#F2C29B"/><path d="M9 20q14-12 28 0z" fill="#5B3A29"/><rect x="12" y="24" width="9" height="6" rx="2" fill="none" stroke="#16233F" stroke-width="1.6"/><rect x="25" y="24" width="9" height="6" rx="2" fill="none" stroke="#16233F" stroke-width="1.6"/><path d="M21 27h4" stroke="#16233F" stroke-width="1.6"/><path d="M18 35q5 4 10 0" stroke="#16233F" stroke-width="2" fill="none" stroke-linecap="round"/></svg><div class="bubble"><b>Le formateur :</b> Ici, pas de chantier : on apprend les lois qui expliquent tout le reste. Lis le cours, puis fais le test. La calculette est autorisée.</div></div>
+    <button type="button" class="btn-main" id="loisGo">Commencer →</button>
+    <h3 class="m-title">Les cours <small id="loisCount"></small></h3>
+    <div class="m-grid" id="loisCours"></div>
+    <h3 class="m-title">Les tests <small id="loisTestCount"></small></h3>
+    <div class="m-grid" id="loisTests"></div>
+  </section>
+
+  <!-- ===== MES RÉCOMPENSES ===== -->
+  <section class="view" id="rewardsView" hidden>
+    <button type="button" class="back" data-back>← Menu principal</button>
+    <div class="level"><span class="eyebrow">Défi du jour</span><h2>Mes récompenses</h2><div class="specs" id="rewSpecs"></div></div>
+    <div class="p-card"><span style="font-weight:800;font-size:.9rem">🏅 Mes badges <small id="bdgCount" style="color:var(--muted)"></small></span><div id="bdgList" style="display:flex;flex-direction:column;gap:6px"></div></div>
+    <div class="p-card"><span style="font-weight:800;font-size:.9rem">🃏 Ma collection de cartes <small id="collCount" style="color:var(--muted)"></small></span><p class="tip" style="margin:0">Une carte à gagner à chaque défi du jour réussi (3/5 ou plus), deux pour un sans-faute. Touche une carte pour lire son anecdote.</p><div class="coll" id="collGrid"></div><div class="coll-fact" id="collFact" hidden></div></div>
+  </section>
+
+  <!-- ===== NOTES ===== -->
+  <section class="view" id="notesView" hidden>
+    <button type="button" class="back" data-back>← Menu principal</button>
+    <div class="level"><span class="eyebrow">Carnet de notes</span><h2>Mes notes</h2></div>
+    <div class="n-big"><b><span id="notesAll">–</span><i>/20</i></b><p id="notesTxt"></p></div>
+    <div id="notesBody" style="display:flex;flex-direction:column;gap:12px"></div>
