@@ -1,11 +1,11 @@
 {
- "build": 14,
- "label": "1.4.7",
+ "build": 15,
+ "label": "1.4.8",
  "notes": [
-  "Nouveaux moteurs dans l'industriel : moteur réaliste, démarrage à 6 × In, tapis roulant pour l'inversion et le chariot, barrettes étoile/triangle, moteur qui rougit en surcharge et éclair en cas de court-circuit."
+  "Câblage plus lisible : les fils qui suivent le même chemin sont écartés côte à côte, et un petit pont montre quand deux fils se croisent sans être reliés."
  ],
  "parts": [
-  "74ff58b0b3ce4c44",
+  "150d2b4a56a5b21e",
   "9576d37b87e5edce",
   "1524626c7930f31b",
   "7d0b3c56eb62cd55",
@@ -72,7 +72,8 @@
   "c247d6d64fba4f7d",
   "b740d947d23c3760",
   "ee4583a1da0795e7",
-  "cf88144e90744db8",
+  "bfaa75b080e23264",
+  "121283de8c26cf86",
   "7e158df3dc17d379",
   "07be4698fc671136",
   "7d316b5871b94c89",
@@ -82,7 +83,7 @@
   "c18119e0f4abd8e7",
   "54988d7bfb14c47a",
   "51b0bb7f716ae8bc",
-  "6af4b60d9e74c1fa",
+  "509614587b25c0e8",
   "1b6d86d0bacba1d6",
   "3a9dc40f7c90b5de",
   "a7b8fce439e9f19d",
