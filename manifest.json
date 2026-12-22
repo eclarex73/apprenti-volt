@@ -1,11 +1,11 @@
 {
- "build": 18,
- "label": "1.5.1",
+ "build": 19,
+ "label": "1.5.2",
  "notes": [
-  "Correction : les fils ne traversent plus les appareils quand une borne est coincée entre deux appareils, ils font le tour."
+  "Nouveau bouton « Armoire » en industriel : les fils passent dans des goulottes grises, comme dans une vraie armoire. On ne voit plus que leurs départs et leurs arrivées."
  ],
  "parts": [
-  "f9125ce458715988",
+  "df84de6a37951cb5",
   "9576d37b87e5edce",
   "1524626c7930f31b",
   "7d0b3c56eb62cd55",
@@ -20,7 +20,7 @@
   "0643893354ab393f",
   "9e33dadc9162026e",
   "da29eaf634232b72",
-  "4b35aadddf2d2f04",
+  "7dcdf8109ff25222",
   "217941b65a2578b3",
   "0761426d7fc21565",
   "132217f99451c672",
@@ -74,7 +74,7 @@
   "b740d947d23c3760",
   "62a655780263a118",
   "1d8121fd5791c140",
-  "7cacf73e59a57b1b",
+  "1fe28dc45dc420bd",
   "7e158df3dc17d379",
   "d43ce9a05b592139",
   "7d316b5871b94c89",
@@ -84,7 +84,7 @@
   "c18119e0f4abd8e7",
   "54988d7bfb14c47a",
   "51b0bb7f716ae8bc",
-  "15d9cfbd9148ceea",
+  "2eced2f8251da993",
   "1b6d86d0bacba1d6",
   "3a9dc40f7c90b5de",
   "a7b8fce439e9f19d",
