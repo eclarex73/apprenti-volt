@@ -1,11 +1,11 @@
 {
- "build": 24,
- "label": "1.5.7",
+ "build": 25,
+ "label": "1.5.8",
  "notes": [
-  "Les cours « Schémas unifilaires » et « Unifilaire de puissance » montrent maintenant tous les symboles en image, avec leur nom et leur rôle."
+  "Nouveau cours et test en industriel : « Schéma de commande ». Tous les symboles en image (contacts NO et NF, boutons, arrêt d'urgence, bobine, 95-96, voyant, temporisé, fin de course) et 3 schémas développés à lire."
  ],
  "parts": [
-  "232ed6546e6e1979",
+  "b519a54a06c9aa0f",
   "9576d37b87e5edce",
   "7a19379d2033bd3d",
   "7d0b3c56eb62cd55",
@@ -32,7 +32,9 @@
   "6b95333e8358440a",
   "7620f952aac04f11",
   "ac3ecf483fc383d2",
-  "cf0d4e260e318509",
+  "533fbb7ab69f5370",
+  "c0e995bcff44a626",
+  "bd3089986f9be255",
   "3509186a9072c97b",
   "2bc9edb146da812f",
   "b56c9f35797d0514",
@@ -47,7 +49,8 @@
   "f44d412fd3f6ba5d",
   "c678ce14d090fd06",
   "53927287cc7d0098",
-  "8b0e68355b83062d",
+  "73f5a9c90c388330",
+  "c7c809d18744f9c8",
   "ea14a3cf93aec0e6",
   "71ed47504434382a",
   "5013012a0dba0818",
@@ -63,7 +66,7 @@
   "9169e535f7d108bf",
   "071f74c04b19ba79",
   "41c3a70fc1c806b2",
-  "f397607929c107f2",
+  "2ce42249b7d78df0",
   "6e9844cfb35c3ff1",
   "9d13e3dd368721c7",
   "42f353fd5ee09e21",
