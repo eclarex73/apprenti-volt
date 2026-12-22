@@ -1,0 +1,47 @@
+  function avisPost(a){const b=new URLSearchParams();for(const k in AVIS_F)b.append(AVIS_F[k],a[k]||"");
+    return fetch(AVIS_URL,{method:"POST",mode:"no-cors",body:b})}
+  function avisQueue(){try{return JSON.parse(store.get("av-avisq")||"[]")}catch(e){return[]}}
+  async function avisFlush(){const q=avisQueue();if(!q.length)return;const rest=[];
+    for(const a of q){try{await avisPost(a)}catch(e){rest.push(a)}}
+    rest.length?store.set("av-avisq",JSON.stringify(rest)):store.del("av-avisq")}
+  function renderAvis(){$("avForm").hidden=false;$("avDone").hidden=true;$("avErr").hidden=true;
+    const nm=(profile.name||"").trim();$("avPseudo").closest("label").hidden=!nm;$("avPseudoTxt").textContent="Signer avec mon pseudo ("+nm+")";
+    document.querySelectorAll("#avTypes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.t===avType))}
+  $("avTypes").addEventListener("click",e=>{const b=e.target.closest("button[data-t]");if(!b)return;avType=b.dataset.t;renderAvis()});
+  $("avSend").addEventListener("click",async()=>{const msg=$("avMsg").value.trim(),err=$("avErr");
+    if(!avType){err.textContent="Choisis d'abord : bug, idée, pas clair ou j'aime.";err.hidden=false;return}
+    if(msg.length<3){err.textContent="Écris quelques mots dans ton message.";err.hidden=false;return}
+    const nm=(profile.name||"").trim();
+    const a={type:avType,msg,pseudo:$("avPseudo").checked&&nm?nm:"(anonyme)",ver:avisVer(),niv:NIV[niv()].t};
+    const btn=$("avSend");btn.disabled=true;btn.textContent="Envoi…";let ok=true;
+    try{await avisPost(a)}catch(e){ok=false;const q=avisQueue();q.push(a);store.set("av-avisq",JSON.stringify(q.slice(-20)))}
+    btn.disabled=false;btn.textContent="Envoyer →";$("avMsg").value="";avType="";
+    $("avDoneTxt").textContent=ok?"Merci ! Ton avis a bien été envoyé.":"Pas de connexion pour l'instant : ton avis est gardé et partira tout seul dès que tu auras Internet. Merci !";
+    $("avForm").hidden=true;$("avDone").hidden=false});
+  $("avAgain").addEventListener("click",renderAvis);
+  window.addEventListener("online",avisFlush);setTimeout(avisFlush,4000);
+
+  /* ---------- bouton « retour » du téléphone : il revient à l'écran précédent au lieu de quitter l'appli ---------- */
+  // chaque écran a une profondeur : menu principal 0, rubriques 1, cours / tests / chantiers 2.
+  // L'historique du navigateur suit cette profondeur : Android ne ferme l'appli que depuis le menu principal.
+  let curView="home",hDepth=(history.state&&history.state.av)||0,popping=false,skipPop=false;
+  const viewDepth=v=>v==="home"?0:["menu","notes","profile","defi","lois","rewards","skill","avis"].includes(v)?1:2;
+  function syncHist(D){if(popping)return;
+    try{if(D>hDepth){for(let i=hDepth+1;i<=D;i++)history.pushState({av:i},"");hDepth=D}
+      else if(D<hDepth){skipPop=true;history.go(D-hDepth);hDepth=D}}catch(e){}}
+  // une fenêtre ouverte se ferme d'abord, sans changer d'écran (la présentation et la roue pas encore tournée restent)
+  function closeTop(){
+    if(!$("onb").hidden)return true;
+    if(!$("wheelOv").hidden){if(!$("whOk").hidden)$("whOk").click();return true}
+    if(!$("newsOv").hidden){$("newsOvOk").click();return true}
+    for(const id of ["brief","unlock","win"])if(!$(id).hidden){$(id).hidden=true;return true}
+    if(!$("calcPad").hidden){$("calcPad").hidden=true;$("calcFab").setAttribute("aria-expanded","false");return true}
+    return false}
+  // appli Android (extension « App ») : le bouton retour passe par ici ; au menu principal, il ferme l'appli
+  (()=>{const C=window.Capacitor;if(!C||typeof C.nativeCallback!=="function")return;
+    let has=false;try{has=(typeof C.isPluginAvailable==="function"&&C.isPluginAvailable("App"))||(C.PluginHeaders||[]).some(x=>x&&x.name==="App")}catch(e){}
+    if(!has)return;
+    try{C.nativeCallback("App","addListener",{eventName:"backButton"},()=>{
+      if(closeTop())return;
+      if(hDepth>0)history.back();else{try{C.nativePromise("App","exitApp",{})}catch(e){}}})}catch(e){}})();
+  const parentOf=v=>v==="test"||v==="cours"?backOf(curTest):["level","devis","course","calc"].includes(v)?"menu":"home";
