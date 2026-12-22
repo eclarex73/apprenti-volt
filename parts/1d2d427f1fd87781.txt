@@ -1,0 +1,43 @@
+.win h2{font-size:2rem}
+.win p{margin:0}
+.unlock-ico{width:72px;height:72px;margin:0 auto}
+.stars{display:flex;justify-content:center;gap:6px}
+.stars svg{width:40px;height:40px}
+.badge{display:flex;align-items:center;gap:10px;background:var(--bg);border-radius:14px;padding:10px;text-align:left;font-size:.9rem}
+.badge svg{flex:0 0 44px;width:44px;height:44px}
+.pts{font-family:var(--f-display);font-size:1.4rem;font-variant-numeric:tabular-nums}
+
+/* accueil (présentation), niveau, roue des sanctions */
+.onb{max-width:440px;text-align:left;gap:12px;max-height:calc(100dvh - 40px);overflow-y:auto}
+.onb h2{font-size:1.7rem;text-align:center}
+.onb .lead{margin:0;color:var(--muted);font-weight:700;font-size:.92rem;text-align:center}
+.onb-dots{display:flex;justify-content:center;gap:6px}.onb-dots i{width:9px;height:9px;border-radius:50%;background:var(--line)}.onb-dots i.on{background:var(--accent)}
+.tour{display:flex;flex-direction:column;gap:8px}
+.tour div{display:flex;gap:10px;align-items:flex-start;background:var(--bg);border-radius:14px;padding:9px 11px}
+.tour .i{font-size:1.4rem;line-height:1.2;flex:none;width:30px;text-align:center}
+.tour b{display:block;font-size:.92rem}.tour small{display:block;color:var(--muted);font-weight:700;font-size:.8rem;line-height:1.35}
+.niv-list{display:flex;flex-direction:column;gap:8px}
+.niv-btn{display:flex;gap:12px;align-items:center;text-align:left;padding:12px;border-radius:16px}
+.niv-btn .i{font-size:1.7rem;flex:none}.niv-btn b{display:block;font-size:1rem}.niv-btn small{display:block;color:var(--muted);font-weight:700;font-size:.78rem}
+.niv-btn[aria-pressed="true"]{border-color:#C99300;background:var(--accent);color:var(--accent-ink)}.niv-btn[aria-pressed="true"] small{color:var(--accent-ink)}
+.onb .btn-main:disabled{opacity:.5}
+.onb-row{display:flex;gap:8px}.onb-row>*{flex:1}
+.wh-box{position:relative;width:min(260px,72vw);aspect-ratio:1;margin:4px auto 0;max-width:100%}
+.wh-box svg{width:100%;height:100%;display:block}
+.wh-ptr{position:absolute;left:50%;top:-6px;transform:translateX(-50%);width:0;height:0;border-left:13px solid transparent;border-right:13px solid transparent;border-top:24px solid var(--ink);filter:drop-shadow(0 2px 0 var(--panel))}
+#whRot{transition:transform 4.2s cubic-bezier(.15,.7,.2,1)}
+@media (prefers-reduced-motion:reduce){#whRot{transition:transform .01s}}
+.wh-res{border-radius:16px;padding:12px;border:2px solid var(--line);background:var(--bg)}
+.wh-res b{display:block;font-family:var(--f-display);font-size:1.3rem}
+.wh-list{margin:0;padding-left:18px;font-size:.85rem;font-weight:700;color:var(--muted);display:flex;flex-direction:column;gap:3px;text-align:left}
+.sw-row{display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:800;font-size:.9rem}
+.sw-row input{width:22px;height:22px;flex:none;accent-color:#C99300}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="flash" id="flash"></div>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">
+      <svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="15" fill="var(--accent)"/><path d="M18 4 9 18h6l-2 10 10-15h-6z" fill="var(--ink)"/></svg>
+      Apprenti Volt
