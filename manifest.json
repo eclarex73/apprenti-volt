@@ -1,13 +1,13 @@
 {
- "build": 23,
- "label": "1.5.6",
+ "build": 24,
+ "label": "1.5.7",
  "notes": [
-  "Deux nouveaux tests sur les schémas unifilaires : « Schémas unifilaires » en bâtiment (simple allumage, va-et-vient, double allumage, prises, télérupteur) et « Unifilaire de puissance » en industriel (départ direct, inversion, étoile-triangle)."
+  "Les cours « Schémas unifilaires » et « Unifilaire de puissance » montrent maintenant tous les symboles en image, avec leur nom et leur rôle."
  ],
  "parts": [
-  "1aefd4dbf5326810",
+  "232ed6546e6e1979",
   "9576d37b87e5edce",
-  "3897b1ddd2066f11",
+  "7a19379d2033bd3d",
   "7d0b3c56eb62cd55",
   "d16a47682377088a",
   "3a06603e2d9ec746",
@@ -31,9 +31,9 @@
   "c4b6df349ade6731",
   "6b95333e8358440a",
   "7620f952aac04f11",
-  "80774cfa6ebc5456",
-  "bd3089986f9be255",
-  "e8b1881db4211f20",
+  "ac3ecf483fc383d2",
+  "cf0d4e260e318509",
+  "3509186a9072c97b",
   "2bc9edb146da812f",
   "b56c9f35797d0514",
   "b9ce4352060413a6",
@@ -47,7 +47,7 @@
   "f44d412fd3f6ba5d",
   "c678ce14d090fd06",
   "53927287cc7d0098",
-  "77f6e90d0235c5b3",
+  "8b0e68355b83062d",
   "ea14a3cf93aec0e6",
   "71ed47504434382a",
   "5013012a0dba0818",
