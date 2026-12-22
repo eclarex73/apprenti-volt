@@ -1,0 +1,34 @@
+      const my=(Math.min(...ys)+Math.max(...ys))/2;h.push(`<text x="${X}" y="${my}" transform="rotate(-90 ${X} ${my})" text-anchor="middle" dominant-baseline="central" font-size="8" font-weight="800" fill="${e}" font-family="Nunito,sans-serif">${c==="pow"?"PUISSANCE ":"COMMANDE "}${lab}</text>`)});
+    return h.join("");
+  }
+  function wireNets(){const p={};const f=x=>p[x]==null||p[x]===x?(p[x]=x):(p[x]=f(p[x]));wires.forEach(w=>{p[f(w.a)]=f(w.b)});return f}
+  $("wFil").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.id==="wfNum"){wNums=!wNums;try{localStorage.setItem("av-wnums",wNums?"1":"0")}catch(err){}}
+    else if(b.id==="wfArm"){wArm=!wArm;try{localStorage.setItem("av-warm",wArm?"1":"0")}catch(err){}}else wFilter=b.dataset.wf;render()});
+  function render(){
+    const focused=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.ctl:null;
+    const dv=$("devs"),dh=drawTable()+LV.dev.map(drawWall).join("");
+    if(dv._h!==dh){setH(dv,dh);if(focused){const g=dv.querySelector(`[data-ctl="${focused}"]`);if(g)g.focus()}}
+    const badSet=new Set(colorFaults().filter(x=>!x.w.orig).map(x=>x.w)),paths=routeAll(),focus=sel||mSel;
+    if(!LV.ind)wFilter="all";$("wfGrp").hidden=!LV.ind;$("wFil").querySelectorAll("[data-wf]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.wf===wFilter));$("wfNum").setAttribute("aria-pressed",wNums);$("wfArm").hidden=!LV.ind;$("wfArm").setAttribute("aria-pressed",LV.ind&&wArm);const arm=LV.ind&&wArm;
+    const net=wireNets(),fnet=focus&&TERMS[focus]?net(focus):null;
+    const wk=mode+"|"+focus+"|"+wFilter+"|"+wNums+"|"+arm+"|"+wires.map((w,i)=>paths[i].d+wireColor(w).c+badSet.has(w)+w.a+w.b).join(";");
+    if(wiresG._k!==wk){wiresG._k=wk;wiresG.innerHTML="";
+    const shown=w=>wFilter==="all"||(wFilter==="pow")===isPowWire(w),netNo={};let nn=0;
+    // vue armoire : les trajets passent dans des goulottes grises, on ne voit que les départs et arrivées des fils
+    $("ductsG").innerHTML=arm?drawDucts(wFilter):"";
+    const armVis=w=>{const L=ductLayout(),c=isPowWire(w)?"pow":"cmd",seg=id=>{const t=TERMS[id],y=(L.termY[id]||{})[c];return y==null?`M${t.x} ${t.y}L${t.x} ${t.up?t.y-t.stub:t.y+t.stub}`:`M${t.x} ${t.y}L${t.x} ${y}`};return seg(w.a)+seg(w.b)};
+    wires.forEach((w,i)=>{
+      const path=paths[i].d;const g=document.createElementNS(NS,"g");
+      if(!shown(w))g.setAttribute("class","off");else if(focus)g.setAttribute("class",fnet!=null&&net(w.a)===fnet?"hl":"dim");
+      const vis=arm?armVis(w):path;
+      g.innerHTML=`${badSet.has(w)?`<path class="wire-bad" d="${vis}"/>`:""}<path class="wire" d="${vis}" stroke="var(--wire-edge)" stroke-width="7.5"/><path class="wire" d="${vis}" stroke="${wireColor(w).c}" stroke-width="4.5"/><path class="wire-hit" d="${vis}"><title>${mode==="dep"?"Fil":"Enlever ce fil"}</title></path>`;
+      g.querySelector(".wire-hit").addEventListener("click",()=>tapWire(i));
+      wiresG.appendChild(g);
+    });
+    // repères au-dessus des vis : posés juste après la vis, côté fil
+    {let h="";if(wNums){const done=new Set();
+      wires.forEach((w,i)=>{if(!shown(w))return;const k=net(w.a);if(netNo[k]==null)netNo[k]=++nn;const lab=netNo[k];
+        [w.a,w.b].forEach(id=>{if(done.has(id))return;done.add(id);const t=TERMS[id];if(!t)return;const wd=lab>9?14:10,x=t.x,y=t.up?t.y-16:t.y+16;
+          h+=`<rect x="${x-wd/2}" y="${y-5.5}" width="${wd}" height="11" rx="3"/><text x="${x}" y="${y+3}" text-anchor="middle">${lab}</text>`})})}
+      $("wnumG").innerHTML=h}}
