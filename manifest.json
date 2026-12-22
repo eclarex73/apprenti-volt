@@ -1,11 +1,11 @@
 {
- "build": 21,
- "label": "1.5.4",
+ "build": 22,
+ "label": "1.5.5",
  "notes": [
-  "Correction : les numéros des fils ne sont plus cachés par les vis des bornes."
+  "Nouveau bouton « Gaines » en bâtiment : les fils passent dans des gaines grises jusqu'à une boîte de dérivation, où ils sont raccordés par des bornes à levier."
  ],
  "parts": [
-  "114fe6423987be07",
+  "4c524249c1bc4f37",
   "9576d37b87e5edce",
   "1524626c7930f31b",
   "7d0b3c56eb62cd55",
@@ -85,8 +85,8 @@
   "54988d7bfb14c47a",
   "51b0bb7f716ae8bc",
   "4e496f75b673b89c",
-  "1894ab4690f74c8c",
-  "4de34d9a5b652167",
+  "1aa59578b0898419",
+  "10447dba97d1b575",
   "1b6d86d0bacba1d6",
   "3a9dc40f7c90b5de",
   "a7b8fce439e9f19d",
