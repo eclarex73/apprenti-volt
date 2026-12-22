@@ -1,0 +1,72 @@
+      else anim.gdir=v==="gopen"?1:-1;
+      step();return}
+    if(v==="obst"){anim.obstacle=!anim.obstacle;step();return}
+    if(v==="cart0"){cartPos=0;const f=LV.dev.find(d=>d.kind==="fdc");st[f.id]=0;step();return}
+    
+    if(v==="h-")hour=(hour+23)%24;else if(v==="h+")hour=(hour+1)%24;else if(v==="night")night=!night;else if(v[0]==="p"){const i=+v.slice(1);prog[i]=!prog[i]}
+    step();
+  });
+  const WARN='<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 19 18H1z" fill="var(--warn)"/><path d="M10 8v4" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/><circle cx="10" cy="15" r="1.3" fill="#fff"/></svg>';
+  // affichage des fils : filtre puissance / commande, réseau surligné, repères par équipotentielle
+  let wFilter="all",wNums=false,wArm=false;try{wNums=localStorage.getItem("av-wnums")==="1";wArm=localStorage.getItem("av-warm")==="1"}catch(e){}
+  const isPowWire=w=>{const t=x=>TERMS[x]||{};return !!(t(w.a).pow||t(w.b).pow||/(^|\.)PE$/.test(w.a)||/(^|\.)PE$/.test(w.b))};
+  function wireNets(){const p={};const f=x=>p[x]==null||p[x]===x?(p[x]=x):(p[x]=f(p[x]));wires.forEach(w=>{p[f(w.a)]=f(w.b)});return f}
+  $("wFil").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+    if(b.id==="wfNum"){wNums=!wNums;try{localStorage.setItem("av-wnums",wNums?"1":"0")}catch(err){}}
+    else if(b.id==="wfArm"){wArm=!wArm;try{localStorage.setItem("av-warm",wArm?"1":"0")}catch(err){}}else wFilter=b.dataset.wf;render()});
+  function render(){
+    const focused=document.activeElement&&document.activeElement.dataset?document.activeElement.dataset.ctl:null;
+    const dv=$("devs"),dh=drawTable()+LV.dev.map(drawWall).join("");
+    if(dv._h!==dh){setH(dv,dh);if(focused){const g=dv.querySelector(`[data-ctl="${focused}"]`);if(g)g.focus()}}
+    const badSet=new Set(colorFaults().filter(x=>!x.w.orig).map(x=>x.w)),paths=routeAll(),focus=sel||mSel;
+    if(!LV.ind)wFilter="all";$("wfGrp").hidden=!LV.ind;$("wFil").querySelectorAll("[data-wf]").forEach(b=>b.setAttribute("aria-pressed",b.dataset.wf===wFilter));$("wfNum").setAttribute("aria-pressed",wNums);$("wfArm").hidden=!LV.ind;$("wfArm").setAttribute("aria-pressed",LV.ind&&wArm);const arm=LV.ind&&wArm;
+    const net=wireNets(),fnet=focus&&TERMS[focus]?net(focus):null;
+    const wk=mode+"|"+focus+"|"+wFilter+"|"+wNums+"|"+arm+"|"+wires.map((w,i)=>paths[i].d+wireColor(w).c+badSet.has(w)+w.a+w.b).join(";");
+    if(wiresG._k!==wk){wiresG._k=wk;wiresG.innerHTML="";
+    const shown=w=>wFilter==="all"||(wFilter==="pow")===isPowWire(w),netNo={};let nn=0;
+    // vue armoire : les trajets passent dans des goulottes grises, on ne voit que les départs et arrivées des fils
+    $("ductsG").innerHTML="";if(arm){const mids=wires.map((w,i)=>shown(w)?paths[i].mid:"").filter(Boolean).join("");
+      if(mids){const dg=document.createElementNS(NS,"g");dg.setAttribute("class","duct");
+        dg.innerHTML=`<path d="${mids}" stroke="#5E6878" stroke-width="20" fill="none" stroke-linecap="square" stroke-linejoin="miter"/><path d="${mids}" stroke="#B9C1CE" stroke-width="16" fill="none" stroke-linecap="square" stroke-linejoin="miter"/><path d="${mids}" stroke="#97A1B1" stroke-width="1.2" fill="none" stroke-dasharray="5 4"/>`;
+        $("ductsG").appendChild(dg)}}
+    wires.forEach((w,i)=>{
+      const path=paths[i].d;const g=document.createElementNS(NS,"g");
+      if(!shown(w))g.setAttribute("class","off");else if(focus)g.setAttribute("class",fnet!=null&&net(w.a)===fnet?"hl":"dim");
+      const vis=arm&&paths[i].mid?paths[i].head+paths[i].tail:path;
+      g.innerHTML=`${badSet.has(w)?`<path class="wire-bad" d="${vis}"/>`:""}<path class="wire" d="${vis}" stroke="var(--wire-edge)" stroke-width="7.5"/><path class="wire" d="${vis}" stroke="${wireColor(w).c}" stroke-width="4.5"/><path class="wire-hit" d="${path}"><title>${mode==="dep"?"Fil":"Enlever ce fil"}</title></path>`;
+      g.querySelector(".wire-hit").addEventListener("click",()=>tapWire(i));
+      wiresG.appendChild(g);
+    });
+    if(wNums){const ng=document.createElementNS(NS,"g");ng.setAttribute("class","wnum");let h="";
+      wires.forEach((w,i)=>{if(!shown(w))return;const k=net(w.a);if(netNo[k]==null)netNo[k]=++nn;const lab=netNo[k];
+        paths[i].ends.forEach(([x,y])=>{const wd=lab>9?14:10;h+=`<rect x="${x-wd/2}" y="${y-5.5}" width="${wd}" height="11" rx="3"/><text x="${x}" y="${y+3}" text-anchor="middle">${lab}</text>`})});
+      ng.innerHTML=h;wiresG.appendChild(ng)}}
+    termsG.querySelectorAll(".term").forEach(g=>g.classList.toggle("sel",g.dataset.id===sel||g.dataset.id===mSel));
+    const r=sim(liveState());
+    LV.lamps.forEach((l,i)=>{const g=$("lamp-"+l.id);g.classList.toggle("lit",power&&r.lamps[i].lit);
+      if(l.kind==="m3"){const m=r.lamps[i],run=power&&m.lit,rt=LV.dev.find(d=>d.kind==="rt"),trip=!!(rt&&st[rt.id+"#trip"]),sc=/^Court-circuit entre phases/.test(tripMsg||"");
+        if(run&&!motT[l.id]){motT[l.id]=Date.now();setTimeout(()=>{if(motT[l.id])render()},1300)}if(!run)motT[l.id]=0;
+        const boot=run&&Date.now()-motT[l.id]<1200,ar=m.dir>0?"↻":"↺";
+        g.classList.toggle("rev",run&&m.dir<0);g.classList.toggle("hot",trip);g.classList.toggle("sc",sc);g.classList.toggle("mono",!run&&power&&!!m.mono);
+        g.classList.toggle("ystar",run&&m.mode==="étoile");g.classList.toggle("ytri",run&&m.mode==="triangle");
+        const mv=g.querySelector(".mv");mv.setAttribute("fill",sc||trip?"#D9372B":boot||m.mode==="étoile"?"#C99300":"#1E9E5A");
+        mv.textContent=sc?"⚡ court-circuit !":trip?"🌡 surcharge : F1 a déclenché":run?(m.mode==="étoile"?`${ar} étoile · démarrage en douceur`:boot?`⚡ ${ar} sens ${m.dir>0?1:2} · démarrage 6 × In`:m.mode?`${ar} triangle · 1 450 tr/min`:`${ar} sens ${m.dir>0?1:2} · 1 450 tr/min`):power&&m.mono?"grogne : il manque une phase":"";
+        const co=g.querySelector(".belt-cart .colis");if(co)co.setAttribute("transform",`translate(${Math.round(cartPos*116)} 0)`)}
+      if(l.kind==="motor"||l.kind==="rmotor"){const sl=g.querySelector(".slats");sl.setAttribute("height",Math.round((anim.pos[l.id]==null?.6:anim.pos[l.id])*80));
+        const up=l.kind==="motor"?power&&r.lamps[i].up:power&&r.lamps[i].lit&&paired&&rmove>0,dn=l.kind==="motor"?power&&r.lamps[i].down:power&&r.lamps[i].lit&&paired&&rmove<0;
+        g.querySelector(".mv").textContent=up?"▲ monte":dn?"▼ descend":""}});
+    const anyLit=power&&r.lamps.some(l=>l.lit);
+    const kinds={};LV.lamps.forEach((l,i)=>{const k=l.kind||"lamp";(kinds[k]=kinds[k]||[]).push(power&&r.lamps[i].lit)});
+    const loadTxt=[kinds.lamp&&(kinds.lamp.some(Boolean)?"lumière allumée":"lumière éteinte"),kinds.socket&&`${kinds.socket.filter(Boolean).length}/${kinds.socket.length} prises sous tension`,kinds.heater&&(kinds.heater.some(Boolean)?"chauffe-eau en chauffe":"chauffe-eau à l'arrêt"),(kinds.motor||kinds.rmotor)&&"volet alimenté : "+((kinds.motor||kinds.rmotor).some(Boolean)?"oui":"non")].filter(Boolean).join(" · ");
+    renderEnv();
+    const s=$("status");
+    if(tripMsg){s.textContent=tripMsg;s.style.color="var(--bad)"}
+    else if(power&&LV.ind){const kms=LV.dev.filter(d=>d.kind==="km").map(d=>`${d.name.split(" ")[0]} ${st[d.id]?"enclenché":"au repos"}`),mt=LV.lamps.length?" · moteur "+(r.lamps[0].lit?"en marche":"à l'arrêt"):"";s.textContent="Sous tension : ne touche plus aux fils · "+kms.join(" · ")+mt;s.style.color=LV.dev.some(d=>d.kind==="km"&&st[d.id])?"var(--good)":"var(--warn)"}
+    else if(power){let t=(mode==="dep"?"Sous tension : touche aux fils uniquement avec le VAT · ":"Sous tension : ne touche plus aux fils · ")+loadTxt;if(minuOn)t+=` · minuterie : encore ${Math.max(0,Math.ceil((minuEnd-Date.now())/1000))} s`;s.textContent=t;s.style.color=anyLit?"var(--good)":"var(--warn)"}
+    else{s.textContent=mode==="dep"?"Hors tension : tu peux mesurer en continuité et réparer":"Hors tension : tu peux câbler en sécurité";s.style.color="var(--muted)"}
+    const ca=$("colorAlert");
+    if(alertMsg){ca.innerHTML=WARN+`<span><b>Attention à la couleur.</b> ${alertMsg}</span>`;ca.hidden=false}
+    else if(badSet.size){ca.innerHTML=WARN+`<span><b>${badSet.size} fil${badSet.size>1?"s":""} de la mauvaise couleur</b>, entouré${badSet.size>1?"s":""} en pointillés rouges.</span>`;ca.hidden=false}
+    else ca.hidden=true;
+    const me=$("measure");me.hidden=mode!=="dep";me.innerHTML=measure||"Choisis un outil, puis touche les bornes, les fils ou les appareils.";
+    $("lives").innerHTML=bolt(lives>=1)+bolt(lives>=2)+bolt(lives>=3);
