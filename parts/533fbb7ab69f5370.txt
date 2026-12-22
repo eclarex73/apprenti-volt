@@ -1,0 +1,37 @@
+    [uMini(uInter(32,22,"va","")),"Va-et-vient","Un crochet de chaque côté : on commande la lampe de deux endroits."],
+    [uMini(uInter(32,22,"bp","")),"Bouton poussoir","Un point au centre : il commande un télérupteur ou une minuterie."],
+    [uMini(`<rect x="12" y="8" width="40" height="28" rx="3" stroke="${UK}" stroke-width="1.7" fill="#fff"/>`+uT(32,26,"TL",{s:11,w:800})),"Télérupteur","Il change d'état à chaque appui sur un bouton poussoir."],
+    [uMini(uPrise(32,28,"")),"Prise de courant","Le demi-cercle ; le petit trait en haut, c'est le contact de terre."]]);
+  const SYMTAB_IND=symTab([
+    [uMini(uL("M32 4V40")+uTk(32,22,3,true),44),"3 phases","Trois traits obliques : L1, L2, L3 sur une seule ligne."],
+    [uMini(uSect(32,6,""),44),"Sectionneur Q","Il isole l'installation du réseau (avant de travailler)."],
+    [uMini(uKM(32,6,""),44),"Contacteur KM","Le petit demi-cercle sur le contact : c'est lui qui commande le moteur."],
+    [uMini(uRT(32,12,""),44),"Relais thermique F","Le rectangle avec le créneau : il protège le moteur contre les surcharges."],
+    [uMini(uMot(32,22,""),44),"Moteur M","Un cercle avec M et 3~ : moteur triphasé."],
+    [uMini(uL("M32 4V40M24 22h16M26 16l12 12M38 16l-12 12"),44),"Croisement de phases","Deux phases inversées (L1 et L3) : le moteur change de sens."]]);
+  /* ---------- schémas de commande développés (24 V en haut, 0 V en bas), pour le cours et le test « Schéma de commande » ---------- */
+  const CK="#16233F";
+  const cT=(x,y,t,o={})=>`<text x="${x}" y="${y}" font-size="${o.s||9}" font-weight="${o.w||700}" fill="${o.c||CK}" text-anchor="${o.a||"middle"}" font-family="Nunito,sans-serif">${t}</text>`;
+  const cL=(d,c,w,da)=>`<path d="${d}" stroke="${c||CK}" stroke-width="${w||1.6}" fill="none" stroke-linecap="round" stroke-linejoin="round"${da?` stroke-dasharray="${da}"`:""}/>`;
+  const cDot=(x,y)=>`<circle cx="${x}" cy="${y}" r="2.6" fill="${CK}"/>`;
+  // contact vertical entre y1 et y2 : NO (fermeture) ou NF (ouverture) ; options bp (bouton), au (arrêt d'urgence), km (contacteur), th (thermique), kt (temporisé), fc (fin de course)
+  function cCt(x,y1,y2,nf,o={}){const m=(y1+y2)/2;let s=cL(`M${x} ${y1}V${m-9}M${x} ${m+9}V${y2}`);
+    s+=nf?cL(`M${x} ${m+9}L${x+9} ${m-11}M${x} ${m-9}h9`):cL(`M${x} ${m+9}L${x-9} ${m-8}`);
+    if(o.km)s+=`<path d="M${x-3} ${m-9}a3 3 0 0 0 6 0" stroke="${CK}" stroke-width="1.6" fill="none"/>`;
+    if(o.bp||o.au){const bx=nf?x+5:x-5;s+=cL(`M${bx} ${m}H${x-20}`,CK,1.2,"3 2")+cL(`M${x-20} ${m-6}V${m+6}`);if(o.au)s+=`<path d="M${x-21} ${m-8}a8 8 0 0 0 0 16z" fill="${CK}"/>`}
+    if(o.th)s+=cL(`M${x+5} ${m}h10m0 0v-4h5v8h5v-4h3`,CK,1.2);
+    if(o.kt)s+=cL(`M${nf?x+5:x-5} ${m}H${x-18}`,CK,1.2)+`<path d="M${x-24} ${m-6}a6 6 0 0 1 0 12" stroke="${CK}" stroke-width="1.4" fill="none"/>`+cL(`M${x-24} ${m-6}V${m+6}`,CK,1.4);
+    if(o.fc)s+=cL(`M${nf?x+5:x-5} ${m}H${x-16}l-6 -6v12z`,CK,1.2);
+    if(o.lab)s+=cT(x+(o.dx||14),m+3,o.lab,{a:o.la||"start"});
+    if(o.t1)s+=cT(x-4,y1+9,o.t1,{a:"end",s:8,w:600});if(o.t2)s+=cT(x-4,y2-3,o.t2,{a:"end",s:8,w:600});return s}
+  const cCoil=(x,y,lab,kt)=>`<rect x="${x-14}" y="${y}" width="28" height="18" stroke="${CK}" stroke-width="1.6" fill="#fff"/>`+(kt?cL(`M${x-14} ${y+4}h28`,CK,1.2):"")+cT(x+19,y+12,lab,{a:"start"})+cT(x-17,y+7,"A1",{a:"end",s:8,w:600})+cT(x-17,y+18,"A2",{a:"end",s:8,w:600});
+  const cLamp=(x,y,lab)=>`<circle cx="${x}" cy="${y}" r="9" stroke="${CK}" stroke-width="1.6" fill="#fff"/>`+cL(`M${x-6} ${y-6}l12 12m0 -12l-12 12`)+(lab?cT(x+14,y+3,lab,{a:"start"}):"");
+  const cSheet=(h,b)=>`<svg class="sch-svg unif" viewBox="0 0 300 ${h}" role="img" aria-label="Schéma de commande"><rect width="300" height="${h}" rx="8" fill="#FFFFFF"/>${cL("M14 24H286","#F07A12",2.4)+cT(16,18,"24 V",{a:"start"})+cL(`M14 ${h-24}H286`,CK,1.6)+cT(16,h-10,"0 V",{a:"start"})}${b}</svg>`;
+  const CMD={
+    ma:cSheet(330,cDot(80,24)+cCt(80,24,64,true,{th:true,lab:"F1",dx:26,t1:"95",t2:"96"})+cCt(80,64,108,true,{bp:true,lab:"S0 arrêt",t1:"11",t2:"12"})
+      +cCt(80,108,156,false,{bp:true,lab:"S1",dx:-24,la:"end",t1:"13",t2:"14"})+cL("M80 116H120V118M80 148H120V146")+cCt(120,118,146,false,{km:true})+cT(128,136,"KM1",{a:"start",s:8})+cT(128,146,"13-14",{a:"start",s:8,w:600})+cDot(80,116)+cDot(80,148)
+      +cL("M80 156V230")+cDot(80,200)+cL("M80 200H200V240")+cCoil(80,230,"KM1")+cL("M80 248V306")+cLamp(200,250,"H1 marche")+cL("M200 259V306")+cDot(80,306)+cDot(200,306))
+    ,inv:cSheet(400,cDot(80,24)+cCt(80,24,64,true,{th:true,lab:"F1",dx:26,t1:"95",t2:"96"})+cCt(80,64,108,true,{bp:true,lab:"S0 arrêt",t1:"11",t2:"12"})
+      +cL("M80 108V120H200V128")+cDot(80,120)
+      +cCt(80,120,166,false,{bp:true,lab:"S1",dx:-24,la:"end",t1:"13",t2:"14"})+cL("M80 126H112V130M80 164H112V160")+cCt(112,130,160,false,{km:true})+cT(120,148,"KM1",{a:"start",s:8})
+      +cCt(200,128,174,false,{bp:true,lab:"S2",dx:-24,la:"end",t1:"13",t2:"14"})+cL("M200 134H232V138M200 172H232V168")+cCt(232,138,168,false,{km:true})+cT(240,156,"KM2",{a:"start",s:8})

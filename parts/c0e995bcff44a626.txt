@@ -1,0 +1,26 @@
+      +cL("M80 166V186")+cCt(80,186,230,true,{km:true,lab:"KM2",t1:"21",t2:"22"})+cL("M200 174V194")+cCt(200,194,238,true,{km:true,lab:"KM1",t1:"21",t2:"22"})
+      +cL("M80 230V290")+cCoil(80,290,"KM1 avant")+cL("M80 308V376")+cL("M200 238V298")+cCoil(200,298,"KM2 arrière")+cL("M200 316V376")+cDot(80,376)+cDot(200,376))
+    ,yd:cSheet(410,cDot(60,24)+cCt(60,24,62,true,{th:true,lab:"F1",dx:26,t1:"95",t2:"96"})+cCt(60,62,104,true,{bp:true,lab:"S0",t1:"11",t2:"12"})
+      +cCt(60,104,148,false,{bp:true,lab:"S1",dx:-24,la:"end",t1:"13",t2:"14"})+cL("M60 110H94V114M60 142H94V138")+cCt(94,114,138,false,{km:true})+cT(100,130,"KM1",{a:"start",s:8})
+      +cL("M60 148V160H250V170M60 160V300M130 160V300M190 160V176M250 170V176")+cDot(60,160)+cDot(130,160)+cDot(190,160)
+      +cCoil(60,300,"")+cT(76,336,"KM1",{a:"start"})+cCoil(130,300,"",true)+cT(146,336,"KT1",{a:"start"})
+      +cCt(190,176,220,true,{kt:true,lab:"KT1",dx:12,t1:"15",t2:"16"})+cCt(190,226,270,true,{km:true,lab:"KM3",dx:12,t1:"21",t2:"22"})+cL("M190 220V226M190 270V300")+cCoil(190,300,"KM2 Y")
+      +cCt(250,176,220,false,{kt:true,lab:"",t1:"15",t2:"18"})+cCt(250,226,270,true,{km:true,lab:"",t1:"21",t2:"22"})+cT(262,252,"KM2",{a:"start",s:8})+cL("M250 220V226M250 270V340")+cCoil(250,340,"KM3 Δ")
+      +cL("M60 318V386M130 318V386M190 318V386M250 358V386")+[60,130,190,250].map(x=>cDot(x,386)).join(""))
+  };
+  const cMini=b=>`<svg viewBox="0 0 64 44" width="64" height="44" role="img" aria-hidden="true" style="background:#fff;border-radius:8px">${b}</svg>`;
+  const SYMTAB_CMD=symTab([
+    [cMini(cCt(36,2,42,false)),"Contact à fermeture (NO)","Ouvert au repos, il se ferme quand on l'actionne. Repère en 3-4 (13-14…)."],
+    [cMini(cCt(28,2,42,true)),"Contact à ouverture (NF)","Fermé au repos, il s'ouvre quand on l'actionne. Repère en 1-2 (21-22…)."],
+    [cMini(cCt(40,2,42,false,{bp:true})),"Bouton marche","Bouton poussoir à fermeture (NO), en général vert ou blanc."],
+    [cMini(cCt(40,2,42,true,{bp:true})),"Bouton arrêt","Bouton poussoir à ouverture (NF), rouge ou noir."],
+    [cMini(cCt(42,2,42,true,{au:true})),"Arrêt d'urgence","Coup de poing rouge sur fond jaune, contact NF : il coupe tout et reste enfoncé."],
+    [cMini(cCt(36,2,42,false,{km:true})),"Contact de contacteur","Le petit demi-cercle : contact de KM (auxiliaire 13-14 ou 21-22)."],
+    [cMini(`<rect x="18" y="13" width="28" height="18" stroke="${CK}" stroke-width="1.6" fill="#fff"/>`+cL("M32 2V13M32 31V42")),"Bobine A1-A2","Le rectangle : quand il est alimenté, tous les contacts du contacteur basculent."],
+    [cMini(cCt(24,2,42,true,{th:true})),"Contact 95-96 de F1","Le contact NF du relais thermique : il s'ouvre en cas de surcharge."],
+    [cMini(cL("M32 2V13M32 31V42")+cLamp(32,22,"")),"Voyant H","Une lampe de signalisation (marche, défaut…)."],
+    [cMini(cCt(42,2,42,false,{kt:true})),"Contact temporisé","Le petit « parachute » : il bascule après un temps réglé (15-18 ou 15-16 de KT)."],
+    [cMini(cCt(42,2,42,false,{fc:true})),"Fin de course","Contact actionné par la machine elle-même (le galet en bout de course)."]]);
+  const TESTS=[
+   {id:"secu",title:"Sécurité et consignation",sub:"Couper, condamner, vérifier",
+    boss:"Avant de toucher un fil, on <b>consigne</b>. C'est ce qui te ramène entier à la maison le soir.",
