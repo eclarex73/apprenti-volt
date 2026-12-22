@@ -1,0 +1,54 @@
+    const startDir=TERMS[a].up?3:1,endDir=TERMS[b].up?1:3;
+    const N=W1*(ROWS+1)*4,cost=new Float64Array(N).fill(Infinity),prev=new Int32Array(N).fill(-1);
+    const heap=[];const push=(f,s)=>{heap.push([f,s]);let i=heap.length-1;while(i>0){const p=(i-1)>>1;if(heap[p][0]<=heap[i][0])break;[heap[p],heap[i]]=[heap[i],heap[p]];i=p}};
+    const pop=()=>{const top=heap[0],last=heap.pop();if(heap.length){heap[0]=last;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<heap.length&&heap[l][0]<heap[m][0])m=l;if(r<heap.length&&heap[r][0]<heap[m][0])m=r;if(m===i)break;[heap[m],heap[i]]=[heap[i],heap[m]];i=m}}return top};
+    const s0=ci(sx,sy)*4+startDir;cost[s0]=0;push(Math.abs(sx-gx)+Math.abs(sy-gy),s0);
+    const free=(x,y)=>x>=1&&y>=1&&x<=COLS-1&&y<=ROWS-1&&(soft||!blocked[ci(x,y)]||(x===sx&&y===sy)||(x===gx&&y===gy));
+    let end=-1;
+    while(heap.length){
+      const[,s]=pop();const c=s>>2,d=s&3,x=c%W1,y=(c-x)/W1;
+      if(x===gx&&y===gy){end=s;break}
+      for(let nd=0;nd<4;nd++){
+        if(nd===(d+2)%4)continue;
+        const nx=x+DIRS[nd][0],ny=y+DIRS[nd][1];if(!free(nx,ny))continue;
+        const ax=nd&1,ni=ci(nx,ny),same=ax?O.v:O.h,other=ax?O.h:O.v;
+        let step=1+(nd!==d?4:0)+(soft&&blocked[ni]&&!(nx===gx&&ny===gy)?60:0);
+        if(same[ni])step+=30;              // jamais deux fils dans le même couloir
+        if(other[ni])step+=3;              // un croisement à angle droit, c'est permis
+        if(nd!==d&&(O.h[c]||O.v[c]))step+=10;  // pas de coude sur un autre fil
+        if(same[ax?ci(nx-1,ny):ci(nx,ny-1)])step+=1;  // un peu d'espace entre fils parallèles
+        if(same[ax?ci(nx+1,ny):ci(nx,ny+1)])step+=1;
+        if(nx===gx&&ny===gy&&nd!==endDir)step+=4;
+        const ns=ni*4+nd,nc=cost[s]+step;
+        if(nc<cost[ns]){cost[ns]=nc;prev[ns]=s;push(nc+Math.abs(nx-gx)+Math.abs(ny-gy),ns)}
+      }
+    }
+    // aucun passage libre (borne coincée entre deux appareils) : on recommence en autorisant à frôler les appareils, le moins possible
+    if(end<0&&!soft)return route(a,b,O,true);
+    const pts=[[TERMS[a].x,TERMS[a].y]],marks=[];
+    if(end<0){pts.push([sx*G,sy*G],[gx*G,sy*G],[gx*G,gy*G])}
+    else{
+      const sts=[];for(let s=end;s>=0;s=prev[s])sts.push(s);sts.reverse();
+      sts.forEach((s,k)=>{const c=s>>2,d=s&3,x=c%W1,y=(c-x)/W1;marks.push([c,d&1]);if(k+1<sts.length&&((sts[k+1]&3)&1)!==(d&1))marks.push([c,(sts[k+1]&3)&1]);pts.push([x*G,y*G])});
+    }
+    pts.push([TERMS[b].x,TERMS[b].y]);
+    const out=[pts[0]];
+    for(let i=1;i<pts.length-1;i++){const p=out[out.length-1],q=pts[i],r=pts[i+1];if(!((p[0]===q[0]&&q[0]===r[0])||(p[1]===q[1]&&q[1]===r[1])))out.push(q)}
+    out.push(pts[pts.length-1]);
+    return{pts:out,marks};
+  }
+  // tracé de tous les fils : un premier passage, puis chaque fil est retracé en connaissant les autres
+  let routeCache={key:"",paths:[]};
+  function routeAll(){
+    const key=(LV.key||LV.title)+"|"+wires.map(w=>w.a+">"+w.b).join(",");
+    if(routeCache.key===key)return routeCache.paths;
+    const n=W1*(ROWS+1),O={h:new Uint8Array(n),v:new Uint8Array(n)};
+    const mark=(ms,dv)=>ms.forEach(([c,ax])=>{(ax?O.v:O.h)[c]+=dv});
+    const R=wires.map(w=>{const r=route(w.a,w.b,O);mark(r.marks,1);return r});
+    for(let pass=0;pass<2;pass++)for(let i=0;i<wires.length;i++){mark(R[i].marks,-1);R[i]=route(wires[i].a,wires[i].b,O);mark(R[i].marks,1)}
+    routeCache={key,paths:wirePaths(R.map(r=>r.pts.map(q=>q.slice())))};return routeCache.paths;
+  }
+  // 1) couloirs : deux fils sur la même ligne sont écartés côte à côte ; 2) ponts : un fil horizontal saute par-dessus les fils verticaux qu'il croise
+  const LANE=6,HOP=5;
+  function wirePaths(P){
+    const segs=[];
