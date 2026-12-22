@@ -1,11 +1,11 @@
 {
- "build": 20,
- "label": "1.5.3",
+ "build": 21,
+ "label": "1.5.4",
  "notes": [
-  "Vue « Armoire » améliorée : deux goulottes fixes, une grise pour la puissance 400 V (à gauche) et une bleue pour la commande 24 V (à droite). Chaque fil va de sa borne à sa goulotte."
+  "Correction : les numéros des fils ne sont plus cachés par les vis des bornes."
  ],
  "parts": [
-  "c3f3a4053615d65f",
+  "114fe6423987be07",
   "9576d37b87e5edce",
   "1524626c7930f31b",
   "7d0b3c56eb62cd55",
@@ -21,7 +21,7 @@
   "9e33dadc9162026e",
   "da29eaf634232b72",
   "7dcdf8109ff25222",
-  "217941b65a2578b3",
+  "d8ab03572e82f2de",
   "0761426d7fc21565",
   "132217f99451c672",
   "8c955bad4df6151a",
@@ -85,7 +85,8 @@
   "54988d7bfb14c47a",
   "51b0bb7f716ae8bc",
   "4e496f75b673b89c",
-  "dcd8e692e8d8d2be",
+  "1894ab4690f74c8c",
+  "4de34d9a5b652167",
   "1b6d86d0bacba1d6",
   "3a9dc40f7c90b5de",
   "a7b8fce439e9f19d",
