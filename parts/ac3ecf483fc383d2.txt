@@ -1,0 +1,22 @@
+  const UNIF={
+    simple:uSheet(170,uQ(40,40,"Q1 · 10 A")+uL("M40 54V80H150")+uTk(70,80,3,false)+uBox(150,80)+uL("M150 80H240V112")+uTk(200,80,2,false)+uInter(240,122,"",'S1')+uL("M150 80V122")+uTk(150,104,3,true)+uLamp(150,132,"E1"))
+    ,va:uSheet(180,uQ(150,22,"Q1 · 10 A")+uL("M150 36V80")+uTk(150,58,3,true)+uBox(150,80)+uL("M150 80H70V120")+uTk(105,80,3,false)+uL("M150 80H240V120")+uTk(200,80,3,false)+uInter(70,130,"va","S1")+uInter(240,130,"va","S2")+uL("M150 80V125")+uTk(150,105,3,true)+uLamp(150,135,"E1"))
+    ,double:uSheet(170,uQ(40,40,"Q1 · 10 A")+uL("M40 54V80H150")+uTk(80,80,3,false)+uBox(150,80)+uL("M150 80H250V112")+uTk(205,80,3,false)+uInter(250,122,"double","S1")+uL("M150 80V100H100V122M150 100H200V122")+uTk(125,100,3,false)+uTk(175,100,3,false)+uLamp(100,132,"E1")+uLamp(200,132,"E2"))
+    ,prises:uSheet(150,uQ(40,40,"Q2 · 20 A")+uL("M40 54V90H260")+uTk(70,90,3,false)+uT(70,108,"2,5 mm²",{s:8,w:600})+uL("M120 90V108M190 90V108M260 90V108")+uPrise(120,118,"X1")+uPrise(190,118,"X2")+uPrise(260,118,"X3"))
+    ,tele:uSheet(185,uQ(40,40,"")+uT(26,18,"Q1 · 10 A",{a:"start",s:9})+uL("M54 40H100")+`<rect x="100" y="26" width="44" height="28" rx="3" stroke="${UK}" stroke-width="1.7" fill="#fff"/>`+uT(122,44,"TL",{s:10,w:800})+uT(116,70,"télérupteur",{a:"end",s:8,w:600})+uL("M144 40H240")+uTk(195,40,3,false)+uLamp(250,40,"")+uT(250,70,"E1",{s:9})+uL("M122 54V100")+uTk(122,84,2,true)+uL("M60 100H240V128M60 100V128M150 100V128")+uBox(122,100)+uInter(60,138,"bp","S1")+uInter(150,138,"bp","S2")+uInter(240,138,"bp","S3"))
+    ,mot:uSheet(260,uL("M150 14V40")+uTk(150,26,3,true)+uT(162,22,"L1 L2 L3",{a:"start",s:8,w:600})+uSect(150,40,"Q1 · sectionneur")+uL("M150 70V84")+uKM(150,84,"KM1")+uL("M150 114V128")+uRT(150,128,"F1 · relais thermique")+uL("M150 148V200")+uTk(150,172,3,true)+uMot(150,218,"M1"))
+    ,inv:uSheet(270,uL("M150 6V60")+uTk(150,16,3,true)+uSect(150,30,"")+uT(162,48,"Q1",{a:"start",s:9})+uL("M150 60V70H100V84M150 70H200V84")+uKM(100,84,"KM1 avant")+uKM(200,84,"KM2 arrière")+uL("M100 114V130H150M200 114V130H150")+uL("M192 120l16 0M196 116l8 8M204 116l-8 8")+uT(214,128,"L1 ↔ L3",{a:"start",s:8,w:700})+uL("M150 130V144")+uRT(150,144,"F1")+uL("M150 164V210")+uTk(150,186,3,true)+uMot(150,228,"M1"))
+    ,yd:uSheet(270,uL("M110 14V30")+uKM(110,30,"KM1 ligne")+uL("M110 60V74")+uRT(110,74,"F1")+uL("M110 94V193")+uTk(110,160,3,true)+uT(98,164,"U1 V1 W1",{a:"end",s:8,w:600})+uMot(110,210,"")+uT(110,244,"M1",{s:9})
+      +uL("M127 210H250")+uTk(150,210,3,false)+uT(150,228,"W2 U2 V2",{s:8,w:600})+uL("M190 210V184")+uKM(190,154,"")+uT(190,146,"Y",{s:11,w:800})+uT(178,170,"KM2",{a:"end",s:9})+uT(178,180,"étoile",{a:"end",s:8,w:600})
+      +uL("M110 120H250V134")+uKM(250,134,"")+uT(262,150,"KM3",{a:"start",s:9})+uT(262,160,"triangle",{a:"start",s:8,w:600})+uL("M250 164V210")+uBox(110,120)+uBox(190,210)+uBox(250,210))
+  };
+  // tableau des symboles : le dessin à gauche, le nom et le rôle à droite
+  const uMini=(b,h)=>`<svg viewBox="0 0 64 ${h||44}" width="64" height="${h||44}" role="img" aria-hidden="true" style="background:#fff;border-radius:8px">${b}</svg>`;
+  const symTab=rows=>`<div class="symtab">${rows.map(([g,n,d])=>`<div class="sym-g">${g}</div><div><b>${n}</b><br><small>${d}</small></div>`).join("")}</div>`;
+  const SYMTAB_BAT=symTab([
+    [uMini(uQ(32,22,"")),"Disjoncteur","Dans le tableau : il protège le circuit (ici Q1, avec son calibre)."],
+    [uMini(uL("M6 22H58")+uBox(32,22)),"Boîte de dérivation","Le point noir : c'est là que les fils se raccordent."],
+    [uMini(uL("M4 26H60")+uTk(32,26,3,false)),"Conducteurs","Chaque petit trait oblique compte un conducteur : ici 3 fils."],
+    [uMini(uLamp(32,22,"")),"Point lumineux","Une lampe (cercle barré d'une croix)."],
+    [uMini(uInter(26,28,"","")),"Interrupteur simple","Un crochet au bout du trait : il commande une lampe."],
+    [uMini(uInter(26,28,"double","")),"Interrupteur double","Deux crochets : deux touches, deux lampes."],
