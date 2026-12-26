@@ -1,18 +1,18 @@
 {
- "build": 25,
- "label": "1.5.8",
+ "build": 26,
+ "label": "1.5.9",
  "notes": [
-  "Nouveau cours et test en industriel : « Schéma de commande ». Tous les symboles en image (contacts NO et NF, boutons, arrêt d'urgence, bobine, 95-96, voyant, temporisé, fin de course) et 3 schémas développés à lire."
+  "Correction : sur les téléphones avec boutons de navigation en bas, « Tout débrancher » et « Tester mon circuit » ne sont plus cachés derrière."
  ],
  "parts": [
-  "b519a54a06c9aa0f",
+  "f8b4835d48bc893d",
   "9576d37b87e5edce",
   "7a19379d2033bd3d",
-  "7d0b3c56eb62cd55",
+  "7807d461d7016cc7",
   "d16a47682377088a",
   "3a06603e2d9ec746",
   "2ea3869e911cd0e5",
-  "a77563d04e252afa",
+  "1953c9838c23f30c",
   "d1e82e9b532c3f7a",
   "1d2d427f1fd87781",
   "f955e6b010a154c3",
@@ -68,7 +68,7 @@
   "41c3a70fc1c806b2",
   "2ce42249b7d78df0",
   "6e9844cfb35c3ff1",
-  "9d13e3dd368721c7",
+  "aaf6d5f98566cee1",
   "42f353fd5ee09e21",
   "052fda3d11a90b54",
   "e3f3643f6146fd64",
